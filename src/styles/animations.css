@@ -1,0 +1,17 @@
+/* Global keyframes. Copied verbatim from App.jsx. */
+
+@keyframes float   {0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes floatB  {0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse   {0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.7}}
+@keyframes fadeUp  {from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes tpSlide {from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes fadeIn  {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes spin    {to{transform:rotate(360deg)}}
+
+/* Marquees. hvTicker and ticker-scroll are byte-identical - kept as separate
+   names so feature CSS is untouched this step. Consolidate in Step 4. */
+@keyframes hvTicker      {0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes ticker-scroll {0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+@keyframes catUp   {from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes catFade {from{opacity:0}to{opacity:1}}

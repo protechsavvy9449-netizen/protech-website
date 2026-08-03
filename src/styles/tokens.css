@@ -1,0 +1,18 @@
+/* Design tokens. Values copied verbatim from the :root block in App.jsx.
+   Never put class selectors or component rules in this file. */
+
+:root {
+  --ivory:#FAF8F5; --cream:#F2EDE4;
+  --navy:#0B1E3D; --navy2:#1A3560;
+  --blue:#0052FF; --blue2:#4D7CFF; --bp:rgba(0,82,255,.06); --bb:rgba(0,82,255,.18);
+  --gold:#B8924A; --gold2:#D4AE72; --gold3:#8A6A2E;
+  --ink:#0F172A; --muted:#64748B;
+  --bdr:rgba(184,146,74,.2); --bdrH:#E2E8F0;
+  --r:4px; --rl:14px;
+
+  /* Additive: font stacks were repeated ~60 times as string literals.
+     Existing feature CSS still uses the literals, so nothing shifts. */
+  --font-serif:'Cormorant Garamond', serif;
+  --font-sans:'DM Sans', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+}

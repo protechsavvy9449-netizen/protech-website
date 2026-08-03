@@ -1,0 +1,36 @@
+/* Base reset. Copied verbatim from App.jsx. */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background: var(--ivory);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+
+button {
+  font-family:'DM Sans',sans-serif;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+/* ACCESSIBILITY NOTE
+   The rule below removes the keyboard focus ring from every button on the
+   site. It is kept verbatim so this refactor changes zero pixels.
+
+   Recommended fix: uncomment the :focus-visible rule underneath. It is
+   invisible to mouse users and only appears during keyboard navigation,
+   so it restores keyboard access without changing the mouse experience. */
+button:focus { outline: none; }
+
+/* button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+} */

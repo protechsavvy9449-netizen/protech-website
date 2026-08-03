@@ -3878,303 +3878,67 @@ const SkillStreamPage = ({ navigate }) => {
 };
 
 /* ════════════════════════════════════════════════════════════════════════════
-   FULL CATALOG PAGE  ·  /catalog
-   Complete training catalog — every domain, track and topic in one place.
+   FULL CATALOG PAGE · /catalog  —  v2 (continuous scroll)
    ════════════════════════════════════════════════════════════════════════════ */
-const FC_CATALOG = [
-  { name: "Virtualization & Hyperconverged (HCI)", isNew: false, groups: [
-    { group: "VMware (Broadcom)", items: ["vSphere/ESXi", "vCenter", "vSAN", "NSX", "Horizon (VDI)", "Workspace ONE", "Site Recovery Manager"] },
-    { group: "Citrix", items: ["Virtual Apps & Desktops", "Citrix ADC (NetScaler)", "Citrix DaaS", "Citrix Cloud", "Citrix Workspace", "Citrix Hypervisor"] },
-    { group: "Nutanix", items: ["AHV", "Prism Central/Element", "Nutanix Files", "Nutanix Move", "Nutanix Era/NDB", "Nutanix Cloud Clusters"] },
-    { group: "Microsoft", items: ["Hyper-V", "Azure Stack HCI", "Windows Server", "System Center (SCCM/SCOM/SCO)"] },
-    { group: "Red Hat", items: ["RHV (Red Hat Virtualization)", "OpenShift Virtualization", "RHEL"] },
-    { group: "Scale Computing", items: ["HC3 Platform"] },
-  ]},
-  { name: "Compute / Servers", isNew: false, groups: [
-    { group: "Dell Technologies", items: ["PowerEdge Servers", "VxRail (HCI)", "OpenManage"] },
-    { group: "HPE", items: ["ProLiant Servers", "Synergy", "SimpliVity (HCI)", "OneView"] },
-    { group: "Cisco", items: ["UCS (Unified Computing System)", "HyperFlex (HCI)", "Intersight"] },
-    { group: "Lenovo", items: ["ThinkSystem Servers", "ThinkAgile (HCI)"] },
-    { group: "IBM", items: ["Power Systems", "IBM Z (Mainframe)", "LinuxONE"] },
-  ]},
-  { name: "Storage", isNew: false, groups: [
-    { group: "Dell", items: ["PowerStore", "PowerMax", "Unity", "Isilon/PowerScale"] },
-    { group: "NetApp", items: ["ONTAP", "FAS/AFF Systems", "StorageGRID"] },
-    { group: "Pure Storage", items: ["FlashArray", "FlashBlade"] },
-    { group: "HPE", items: ["Nimble Storage", "Alletra", "3PAR"] },
-    { group: "IBM", items: ["FlashSystem", "Spectrum family"] },
-    { group: "Hitachi Vantara", items: ["VSP Storage"] },
-  ]},
-  { name: "Networking", isNew: false, groups: [
-    { group: "Cisco", items: ["Routing & Switching", "ACI (SDN)", "Cisco DNA"] },
-    { group: "Juniper Networks", items: ["Switching", "Routing", "Mist AI"] },
-    { group: "F5 Networks", items: ["BIG-IP", "Load Balancer", "Application Delivery"] },
-    { group: "Broadcom", items: ["Networking chipsets", "VMware NSX (post-acquisition)", "CA/Symantec enterprise software"] },
-    { group: "Aruba (HPE)", items: ["Wireless", "SD-Branch"] },
-  ]},
-  { name: "Security (Network & Endpoint)", isNew: false, groups: [
-    { group: "Palo Alto Networks", items: ["Prisma Cloud", "NGFW", "Cortex"] },
-    { group: "Fortinet", items: ["FortiGate", "FortiSIEM"] },
-    { group: "Check Point", items: ["NGFW", "CloudGuard"] },
-    { group: "Zscaler", items: ["ZIA/ZPA (Zero Trust)"] },
-    { group: "Okta", items: ["Identity & Access Management (IAM)"] },
-    { group: "Tenable", items: ["Vulnerability Management"] },
-  ]},
-  { name: "Backup, DR & Data Protection", isNew: false, groups: [
-    { group: "Veeam", items: ["Backup & Replication", "Cloud Backup"] },
-    { group: "Commvault", items: ["Data Protection Suite"] },
-    { group: "Rubrik", items: ["Cloud Data Management"] },
-    { group: "Zerto", items: ["Disaster Recovery/Ransomware Resilience"] },
-  ]},
-  { name: "Enterprise Software / Middleware", isNew: false, groups: [
-    { group: "IBM", items: ["WebSphere", "DB2", "MQ", "Sterling (B2B Integration)"] },
-    { group: "Oracle", items: ["Oracle VM", "Exadata", "WebLogic", "Oracle Cloud Infrastructure (OCI)"] },
-    { group: "Broadcom", items: ["CA Technologies suite (mainframe & enterprise software)"] },
-  ]},
-  { name: "Public Cloud (Hyperscalers)", isNew: false, groups: [
-    { group: "Microsoft Azure", items: ["Azure Administration", "Azure Security (AZ-500)", "Azure Virtual Desktop (AVD)"] },
-    { group: "Amazon Web Services (AWS)", items: ["AWS Solutions Architect", "AWS Security"] },
-    { group: "Google Cloud Platform (GCP)", items: ["GCP Fundamentals", "GCP Terraform"] },
-  ]},
-  { name: "Containers & Kubernetes", isNew: true, groups: [
-    { group: "Orchestration Platforms", items: ["Kubernetes", "Red Hat OpenShift", "VMware Tanzu", "SUSE Rancher"] },
-    { group: "Containers & Packaging", items: ["Docker", "Helm", "Kustomize"] },
-    { group: "Managed Kubernetes", items: ["Amazon EKS", "Azure AKS", "Google GKE"] },
-  ]},
-  { name: "DevOps, Platform Engineering & SRE", isNew: true, groups: [
-    { group: "Infrastructure as Code", items: ["Terraform", "OpenTofu", "Ansible", "Crossplane"] },
-    { group: "CI/CD & GitOps", items: ["GitHub Actions", "GitLab CI", "Jenkins", "Argo CD", "Flux"] },
-    { group: "Internal Developer Platforms", items: ["Backstage", "Port", "Cortex"] },
-  ]},
-  { name: "Observability & Monitoring", isNew: true, groups: [
-    { group: "Monitoring & APM", items: ["Datadog", "Grafana", "Prometheus", "Dynatrace", "New Relic"] },
-    { group: "Logs & Incident", items: ["Elastic (ELK)", "Splunk", "PagerDuty"] },
-    { group: "Standards", items: ["OpenTelemetry"] },
-  ]},
-  { name: "Web & Full Stack Development", isNew: false, groups: [
-    { group: "Frontend Frameworks", items: ["Next.js", "SvelteKit", "Astro", "Remix", "SolidJS"] },
-    { group: "Languages & Styling", items: ["TypeScript", "Tailwind CSS"] },
-    { group: "Runtimes", items: ["Bun", "Deno"] },
-    { group: "Backend Frameworks", items: ["Spring Boot", "ASP.NET Core", "Go", "Rust", "Django", "FastAPI"] },
-    { group: "AI-Assisted Development", items: ["Cursor", "Windsurf", "Tabnine", "Sourcegraph Cody"] },
-  ]},
-  { name: "Database Tools", isNew: false, groups: [
-    { group: "Vector Databases", items: ["Pinecone", "Milvus", "Weaviate", "Qdrant", "pgvector"] },
-    { group: "Lakehouse Formats", items: ["Apache Iceberg", "Delta Lake", "Apache Hudi"] },
-    { group: "NoSQL & Graph", items: ["Redis", "Cassandra", "Neo4j", "DuckDB"] },
-    { group: "Cloud Warehouses", items: ["Google BigQuery", "Amazon Redshift", "Azure Fabric"] },
-  ]},
-  { name: "AI & Generative AI", isNew: false, groups: [
-    { group: "Foundation Models", items: ["OpenAI GPT", "Google Gemini", "Mistral", "Meta Llama", "Amazon Bedrock"] },
-    { group: "Agent Frameworks", items: ["LangGraph", "OpenAI Agents SDK", "CrewAI", "AutoGen", "LlamaIndex", "Semantic Kernel"] },
-    { group: "Enterprise Agent Platforms", items: ["Microsoft Copilot Studio", "Salesforce Agentforce", "ServiceNow AI Agents", "IBM watsonx Orchestrate"] },
-    { group: "RAG & Orchestration", items: ["LangChain", "Haystack"] },
-    { group: "MLOps / LLMOps", items: ["MLflow", "LangSmith", "Weights & Biases"] },
-    { group: "Model Serving", items: ["Ollama", "vLLM", "Hugging Face"] },
-    { group: "AI Governance", items: ["IBM watsonx.governance", "Credo AI", "OneTrust", "NIST AI RMF", "EU AI Act"] },
-  ]},
-  { name: "Testing / QA Automation", isNew: false, groups: [
-    { group: "Modern E2E", items: ["Playwright", "Playwright MCP (AI Testing)"] },
-    { group: "API Testing", items: ["Postman", "REST Assured", "Karate"] },
-    { group: "Performance Testing", items: ["JMeter", "k6", "Gatling", "Locust"] },
-    { group: "Mobile Testing", items: ["Appium", "Espresso", "XCUITest"] },
-    { group: "AI & Visual Testing", items: ["Applitools", "Autify", "testRigor"] },
-  ]},
-  { name: "Data, Analytics & Emerging Tech", isNew: false, groups: [
-    { group: "BI & Visualization", items: ["Tableau", "Power BI", "Looker", "Qlik"] },
-    { group: "Data Engineering", items: ["dbt", "Apache Airflow", "Dagster", "Fivetran", "Airbyte"] },
-    { group: "Lakehouse & Warehouse", items: ["Snowflake", "Databricks", "Microsoft Fabric"] },
-    { group: "Streaming & Processing", items: ["Apache Kafka", "Apache Spark", "Apache Flink"] },
-    { group: "Data Observability & Governance", items: ["Monte Carlo", "Great Expectations", "Collibra", "Alation"] },
-  ]},
-  { name: "Enterprise Applications, ERP, CRM & ITSM", isNew: false, groups: [
-    { group: "ERP Platforms", items: ["SAP S/4HANA", "Oracle Fusion / NetSuite", "Microsoft Dynamics 365", "Workday"] },
-    { group: "CRM Platforms", items: ["Salesforce Data Cloud + Agentforce", "HubSpot"] },
-    { group: "ITSM & Collaboration", items: ["BMC Helix", "Jira Service Management"] },
-    { group: "iPaaS / Integration", items: ["Boomi", "Workato", "SnapLogic"] },
-    { group: "RPA & Automation", items: ["UiPath", "Automation Anywhere", "Power Automate"] },
-  ]},
-  { name: "Microsoft Power Platform", isNew: false, groups: [
-    { group: "Platform Expansion", items: ["Power Automate", "Power Pages", "Dataverse", "Copilot Studio"] },
-  ]},
-  { name: "Leadership & Management", isNew: false, groups: [
-    { group: "AI-Era Leadership", items: ["Leading AI Transformation", "Data-Driven Decision Making"] },
-    { group: "Modern Team Leadership", items: ["Hybrid / Distributed Teams", "Inclusive Leadership", "First-Time Manager"] },
-  ]},
-  { name: "Soft Skills & Interpersonal Effectiveness", isNew: false, groups: [
-    { group: "Communication", items: ["Business Writing (with AI)", "Presentation & Public Speaking"] },
-    { group: "Thinking Skills", items: ["Critical Thinking", "Design Thinking"] },
-    { group: "Workplace Effectiveness", items: ["Feedback & Difficult Conversations", "Cross-Cultural Communication", "Prompt Literacy"] },
-  ]},
+
+const CATALOG = [
+  { name: "Artificial Intelligence & Generative AI", items: ["Generative AI", "Agentic AI", "Machine Learning", "Deep Learning", "Prompt Engineering", "Large Language Models (LLMs)", "AI Agents", "Retrieval Augmented Generation (RAG)", "AI Automation", "AI in SDLC", "AI for Testing", "AI Security", "Responsible AI", "AI Governance", "Computer Vision", "Natural Language Processing (NLP)", "MLOps", "AI for Business Users", "Microsoft Copilot", "GitHub Copilot", "Google Gemini", "Azure AI", "OpenAI APIs", "LangChain", "LangGraph", "Vector Databases"] },
+  { name: "Cloud Computing", items: ["Amazon Web Services (AWS)", "Microsoft Azure", "Google Cloud Platform (GCP)", "Oracle Cloud Infrastructure (OCI)", "IBM Cloud", "Alibaba Cloud", "Hybrid Cloud", "Multi Cloud", "Cloud Security", "Cloud Migration", "Cloud Architecture", "Containers", "Serverless Computing", "Cloud Networking", "Cloud Storage"] },
+  { name: "Cyber Security", items: ["Ethical Hacking", "Penetration Testing", "SOC Analyst", "SIEM", "Incident Response", "Threat Hunting", "Vulnerability Assessment", "Digital Forensics", "Identity & Access Management (IAM)", "Zero Trust", "Network Security", "Cloud Security", "Endpoint Security", "Application Security", "Secure Coding", "Governance Risk & Compliance (GRC)", "ISO 27001", "PCI DSS", "CEH", "CISSP", "CompTIA Security+", "EC-Council"] },
+  { name: "Data Engineering", items: ["Apache Spark", "Hadoop", "Kafka", "Databricks", "Snowflake", "Data Warehouse", "Data Lake", "Data Lakehouse", "ETL", "ELT", "Data Integration", "Data Modeling", "Data Pipelines", "Airflow", "dbt", "Data Fabric", "Data Mesh", "Azure Data Factory", "AWS Glue", "BigQuery"] },
+  { name: "Data Science & Analytics", items: ["Python for Data Science", "R Programming", "Statistics", "Predictive Analytics", "Data Visualization", "Power BI", "Tableau", "Qlik Sense", "Excel Analytics", "SQL Analytics", "Machine Learning", "Deep Learning", "Time Series Forecasting", "Business Analytics", "Data Mining"] },
+  { name: "DevOps", items: ["CI/CD", "Jenkins", "Git", "GitHub Actions", "GitLab CI", "Azure DevOps", "Docker", "Kubernetes", "Helm", "Terraform", "Ansible", "Puppet", "Chef", "ArgoCD", "OpenShift", "Infrastructure as Code (IaC)", "DevSecOps", "Monitoring & Logging", "Prometheus", "Grafana"] },
+  { name: "Software Development", items: ["Java", ".NET", "Python", "C#", "C++", "JavaScript", "TypeScript", "Node.js", "React", "Angular", "Vue.js", "Spring Boot", "ASP.NET Core", "Microservices", "REST APIs", "GraphQL", "Full Stack Development", "Mobile App Development", "Flutter", "React Native"] },
+  { name: "Software Testing & QA", items: ["Manual Testing", "Automation Testing", "Selenium", "Playwright", "Cypress", "Appium", "TestNG", "JUnit", "Cucumber", "BDD", "API Testing", "Postman", "Rest Assured", "Performance Testing", "JMeter", "LoadRunner", "Security Testing", "Mobile Testing", "Test Management"] },
+  { name: "Microsoft Technologies", items: ["Windows Server", "Active Directory", "Microsoft Entra ID", "Microsoft Intune", "Microsoft 365", "Exchange Online", "SharePoint", "Teams Administration", "Power Platform", "Power Apps", "Power Automate", "Power BI", "Azure Administration", "Azure Security", "AVD", "SCCM", "Microsoft Defender"] },
+  { name: "VMware & Virtualization", items: ["VMware vSphere", "ESXi", "vCenter", "vSAN", "NSX", "VMware Aria", "Horizon VDI", "VMware Cloud Foundation", "Hyper-V", "Citrix Virtual Apps & Desktops", "Virtual Desktop Infrastructure (VDI)", "Disaster Recovery"] },
+  { name: "Networking", items: ["Cisco CCNA", "CCNP", "CCIE", "Juniper", "Palo Alto", "Fortinet", "SD-WAN", "Routing & Switching", "Wireless Networking", "Network Automation", "DNS", "DHCP", "TCP/IP", "VPN", "Firewalls", "Load Balancers"] },
+  { name: "Linux & Open Source", items: ["Linux Administration", "Red Hat Enterprise Linux (RHEL)", "RHCSA", "RHCE", "Ubuntu", "SUSE Linux", "Shell Scripting", "Bash", "Linux Security", "OpenShift", "Apache", "Nginx", "Ansible", "Open Source Tools"] },
+  { name: "Database Technologies", items: ["Oracle Database", "SQL Server", "MySQL", "PostgreSQL", "MongoDB", "Cassandra", "Redis", "MariaDB", "DynamoDB", "Cosmos DB", "NoSQL", "PL/SQL", "Database Administration", "Performance Tuning", "Backup & Recovery"] },
+  { name: "ERP & SAP", items: ["SAP S/4HANA", "SAP BTP", "SAP ABAP", "SAP Fiori", "SAP Basis", "SAP MM", "SAP SD", "SAP FICO", "SAP PP", "SAP HCM", "SAP SuccessFactors", "SAP Ariba", "SAP Analytics Cloud", "Oracle ERP", "Oracle Fusion"] },
+  { name: "Salesforce & CRM", items: ["Salesforce Administration", "Salesforce Development", "Apex", "Lightning Web Components (LWC)", "Salesforce Integration", "Sales Cloud", "Service Cloud", "Marketing Cloud", "Experience Cloud", "MuleSoft", "CRM Fundamentals", "Dynamics 365 CRM"] },
+  { name: "Service Management (ITSM)", items: ["ServiceNow Administration", "ServiceNow Development", "ITIL Foundation", "ITSM Processes", "Incident Management", "Change Management", "Problem Management", "CMDB", "Asset Management", "Discovery", "HRSD", "CSM", "Jira Service Management", "BMC Remedy"] },
+  { name: "Project Management & Agile", items: ["PMP", "PRINCE2", "Agile Fundamentals", "Scrum Master", "Product Owner", "SAFe", "Kanban", "Lean", "Jira", "Confluence", "Risk Management", "Program Management", "Portfolio Management", "Change Management"] },
+  { name: "Business Intelligence", items: ["Power BI", "Tableau", "Qlik Sense", "SAP BusinessObjects", "SSRS", "SSIS", "SSAS", "Microsoft Fabric", "Data Visualization", "Dashboard Design", "DAX", "Power Query", "Excel BI"] },
+  { name: "Low Code / No Code", items: ["Microsoft Power Apps", "Power Automate", "Power Pages", "Mendix", "OutSystems", "Appian", "ServiceNow App Engine", "Salesforce Flow", "Zoho Creator", "Bubble", "Retool", "UiPath Apps"] },
+  { name: "Emerging Technologies", items: ["Blockchain", "Web3", "Internet of Things (IoT)", "Edge Computing", "Digital Twin", "Quantum Computing", "Post Quantum Cryptography", "Augmented Reality (AR)", "Virtual Reality (VR)", "Mixed Reality (MR)", "Robotics Process Automation (RPA)", "Industry 4.0", "5G", "Green IT", "Sustainable Computing"] },
+  {
+    name: "Soft Skills",
+    groups: [
+      { group: "Communication Skills", items: ["Business Communication", "Professional Email Writing", "Verbal Communication", "Written Communication", "Interpersonal Communication", "Presentation Skills", "Public Speaking", "Storytelling for Business", "Listening Skills", "Cross-Cultural Communication"] },
+      { group: "Leadership & Management", items: ["Leadership Fundamentals", "First-Time Manager Training", "People Management", "Team Leadership", "Strategic Leadership", "Executive Presence", "Decision Making", "Delegation Skills", "Coaching & Mentoring", "Managing High-Performance Teams"] },
+      { group: "Teamwork & Collaboration", items: ["Team Building", "Collaboration Skills", "Conflict Resolution", "Relationship Management", "Stakeholder Management", "Working in Cross-Functional Teams", "Virtual Team Collaboration", "Trust Building in Teams"] },
+      { group: "Personal Effectiveness", items: ["Time Management", "Prioritization Techniques", "Productivity Improvement", "Goal Setting & Achievement", "Self-Management", "Personal Branding", "Workplace Etiquette", "Professionalism at Work", "Adaptability & Flexibility", "Resilience Building"] },
+      { group: "Emotional Intelligence", items: ["Emotional Intelligence (EQ)", "Self-Awareness", "Self-Regulation", "Empathy in the Workplace", "Social Awareness", "Relationship Management", "Managing Emotions Under Pressure", "Building Emotional Resilience"] },
+      { group: "Workplace Excellence", items: ["Business Etiquette", "Corporate Grooming", "Customer Service Excellence", "Client Relationship Management", "Telephone & Virtual Meeting Etiquette", "Office Communication Skills", "Professional Networking"] },
+      { group: "Problem Solving & Critical Thinking", items: ["Critical Thinking", "Analytical Thinking", "Problem Solving Techniques", "Creative Thinking", "Innovation Mindset", "Root Cause Analysis", "Design Thinking Fundamentals", "Data-Driven Decision Making"] },
+      { group: "Negotiation & Influence", items: ["Negotiation Skills", "Persuasion & Influencing", "Consultative Communication", "Handling Difficult Conversations", "Conflict Negotiation", "Influencing Without Authority", "Vendor & Client Negotiation"] },
+      { group: "Sales & Customer-Facing Skills", items: ["Sales Communication", "Consultative Selling", "Customer Engagement", "Handling Customer Objections", "Presentation for Sales Teams", "Account Management Skills", "Relationship Selling", "Customer Retention Strategies"] },
+      { group: "Workplace Wellness & Stress Management", items: ["Stress Management", "Work-Life Balance", "Mindfulness at Work", "Managing Burnout", "Mental Wellbeing in the Workplace", "Building Resilience", "Positive Psychology at Work"] },
+      { group: "Diversity, Equity & Inclusion (DEI)", items: ["Diversity & Inclusion Awareness", "Unconscious Bias Training", "Inclusive Leadership", "Respectful Workplace Practices", "Cross-Cultural Sensitivity", "Gender Sensitization", "Inclusive Communication"] },
+      { group: "Career Development", items: ["Career Planning", "Interview Skills", "Resume Building", "LinkedIn Profile Optimization", "Networking Skills", "Personal Branding for Professionals", "Career Transition Readiness", "Leadership Readiness Program"] },
+      { group: "Trainer & Facilitation Skills", items: ["Train-the-Trainer (TTT)", "Facilitation Skills", "Adult Learning Principles", "Instructional Delivery Skills", "Virtual Training Facilitation", "Workshop Design & Delivery", "Engaging Learners Effectively"] },
+      { group: "Agile & Modern Workplace Skills", items: ["Agile Mindset", "Remote Work Effectiveness", "Digital Collaboration Skills", "Managing Hybrid Teams", "Agile Communication", "Adaptability in Digital Transformation", "Change Agility"] },
+    ],
+  },
+  {
+    name: "Recommended Corporate Bundles",
+    bundles: true,
+    groups: [
+      { group: "Freshers Employability Program", meta: "16–24 Hours", items: ["Business Communication", "Email Writing", "Presentation Skills", "Teamwork", "Time Management", "Workplace Etiquette"] },
+      { group: "Emerging Leaders Program", meta: "24–32 Hours", items: ["Leadership Fundamentals", "Emotional Intelligence", "Conflict Resolution", "Coaching & Mentoring", "Decision Making", "Stakeholder Management"] },
+      { group: "Manager Effectiveness Program", meta: "32–40 Hours", items: ["People Management", "Delegation", "Performance Conversations", "Difficult Conversations", "Team Leadership", "Strategic Thinking", "Executive Presence"] },
+      { group: "Customer Excellence Program", meta: "16–24 Hours", items: ["Customer Communication", "Handling Difficult Customers", "Relationship Management", "Negotiation Skills", "Service Excellence"] },
+    ],
+  },
 ];
 
-const FC_META = [
-  { main: "Virtualization & Hyperconverged", accent: "(HCI)", blurb: "Enterprise virtualization, VDI, and hyperconverged infrastructure across the leading platforms." },
-  { main: "Compute /", accent: "Servers", blurb: "Server platforms, blade systems, and vendor management fabrics powering the datacentre." },
-  { main: "Storage", accent: "", blurb: "Primary, all-flash, object and unified storage systems." },
-  { main: "Networking", accent: "", blurb: "Enterprise routing, switching, SD-WAN, and application delivery fabrics." },
-  { main: "Security", accent: "(Network & Endpoint)", blurb: "Next-generation firewalls, endpoint, identity, and zero-trust security platforms." },
-  { main: "Backup, DR &", accent: "Data Protection", blurb: "Backup, replication, disaster recovery, and ransomware resilience." },
-  { main: "Enterprise Software /", accent: "Middleware", blurb: "Application servers, integration, and enterprise middleware stacks." },
-  { main: "Public Cloud", accent: "(Hyperscalers)", blurb: "Training tracks across the three major public cloud providers." },
-  { main: "Containers &", accent: "Kubernetes", blurb: "Orchestration, packaging, and managed Kubernetes across every cloud." },
-  { main: "DevOps, Platform", accent: "Engineering & SRE", blurb: "Infrastructure as code, CI/CD, GitOps, and internal developer platforms." },
-  { main: "Observability &", accent: "Monitoring", blurb: "Monitoring, APM, logging, incident response, and open telemetry standards." },
-  { main: "Web & Full Stack", accent: "Development", blurb: "Modern frontend, backend, runtimes, and AI-assisted development workflows." },
-  { main: "Database", accent: "Tools", blurb: "Vector, lakehouse, NoSQL, graph, and cloud warehouse technologies." },
-  { main: "AI &", accent: "Generative AI", blurb: "Foundation models, agents, RAG, MLOps, serving, and AI governance." },
-  { main: "Testing /", accent: "QA Automation", blurb: "End-to-end, API, performance, mobile, and AI-driven testing disciplines." },
-  { main: "Data, Analytics &", accent: "Emerging Tech", blurb: "BI, data engineering, lakehouse, streaming, and data governance." },
-  { main: "Enterprise Apps,", accent: "ERP, CRM & ITSM", blurb: "ERP, CRM, ITSM, integration, and enterprise automation platforms." },
-  { main: "Microsoft", accent: "Power Platform", blurb: "Low-code apps, automation, and Copilot Studio for the modern enterprise." },
-  { main: "Leadership &", accent: "Management", blurb: "AI-era leadership and modern team management programs." },
-  { main: "Soft Skills &", accent: "Effectiveness", blurb: "Communication, thinking skills, and workplace effectiveness." },
-];
+/* helpers */
+const catTopicCount = (c) => (c.groups ? c.groups.reduce((n, g) => n + g.items.length, 0) : c.items.length);
+const catPad2 = (n) => String(n).padStart(2, "0");
+const catSlug = (s) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-const FC_CSS = `
-.fc-root{
-  --fc-dark:#0F1712; --fc-cream:#F3EEE4; --fc-card:#FFFFFF;
-  --fc-ink:#20211C; --fc-ink2:#4A4C43; --fc-muted:#6C6E62;
-  --fc-gold:#B8924A; --fc-gold2:#C9A86A; --fc-gold3:#8C6E38;
-  --fc-pill:#ECE7DC; --fc-pillBd:rgba(30,30,20,.09); --fc-line:rgba(30,30,20,.10);
-  background:var(--fc-cream); color:var(--fc-ink); min-height:100vh;
-}
-.fc-root *{box-sizing:border-box}
-.fc-root button{font-family:'DM Sans',sans-serif;cursor:pointer;background:none;border:none}
-
-@keyframes fcPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.35)}}
-@keyframes fcUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes fcFade{from{opacity:0}to{opacity:1}}
-
-.fc-hero{position:relative;overflow:hidden;background:
-  radial-gradient(900px 420px at 82% 8%, rgba(184,146,74,.16), transparent 60%),
-  linear-gradient(160deg,#101913 0%, #0d130f 55%, #0b0f0c 100%);
-  padding:64px 5% 46px}
-.fc-hero-inner{max-width:1280px;margin:0 auto;position:relative;z-index:1}
-.fc-hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:48px;flex-wrap:wrap}
-.fc-badge{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(201,168,106,.4);
-  border-radius:100px;padding:7px 18px;margin-bottom:30px;animation:fcUp .5s ease both}
-.fc-badge span{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
-  letter-spacing:.2em;text-transform:uppercase;color:var(--fc-gold2)}
-.fc-badge i{width:7px;height:7px;border-radius:50%;background:var(--fc-gold2);
-  animation:fcPulse 2.4s ease-in-out infinite;flex-shrink:0}
-.fc-title{font-family:'Cormorant Garamond',serif;font-weight:300;color:#F5F1E8;
-  font-size:clamp(38px,5.6vw,72px);line-height:1.04;letter-spacing:-.01em;max-width:14ch;
-  animation:fcUp .5s ease .06s both}
-.fc-title em{font-style:italic;color:var(--fc-gold2)}
-.fc-sub{color:rgba(245,241,232,.62);font-size:clamp(15px,1.4vw,18px);line-height:1.7;
-  max-width:560px;margin-top:26px;animation:fcUp .5s ease .14s both}
-.fc-sub b{color:rgba(245,241,232,.9);font-weight:400}
-
-.fc-stats{display:flex;gap:clamp(28px,4vw,56px);align-items:flex-start;padding-top:8px;
-  animation:fcUp .5s ease .2s both}
-.fc-stat-num{font-family:'Cormorant Garamond',serif;font-weight:300;color:#F5F1E8;
-  font-size:clamp(38px,4vw,58px);line-height:.9;white-space:nowrap}
-.fc-stat-num span{color:var(--fc-gold2)}
-.fc-stat-lbl{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;
-  text-transform:uppercase;color:rgba(245,241,232,.42);margin-top:12px}
-
-.fc-search{margin-top:44px;max-width:880px;display:flex;align-items:center;gap:14px;
-  background:rgba(255,255,255,.05);border:1.5px solid rgba(245,241,232,.14);
-  border-radius:100px;padding:6px 8px 6px 24px;transition:border-color .2s,background .2s;
-  animation:fcUp .5s ease .26s both}
-.fc-search:focus-within{border-color:rgba(201,168,106,.5);background:rgba(255,255,255,.08)}
-.fc-search svg{stroke:rgba(245,241,232,.5);flex-shrink:0}
-.fc-search input{flex:1;background:none;border:none;outline:none;color:#F5F1E8;
-  font-family:'DM Sans',sans-serif;font-size:16px;padding:14px 0}
-.fc-search input::placeholder{color:rgba(245,241,232,.4)}
-.fc-search-clr{width:30px;height:30px;border-radius:50%;background:rgba(245,241,232,.12);
-  color:#F5F1E8;display:flex;align-items:center;justify-content:center;flex-shrink:0;
-  transition:background .16s}
-.fc-search-clr:hover{background:rgba(245,241,232,.22)}
-
-.fc-tabs-wrap{position:sticky;top:68px;z-index:40;background:var(--fc-cream);
-  border-bottom:1px solid var(--fc-line);padding-top:14px}
-.fc-tabs-row{position:relative;display:flex;align-items:center;max-width:1280px;margin:0 auto;padding:0 5%}
-.fc-tabs-arrow{flex-shrink:0;width:26px;height:26px;display:flex;align-items:center;justify-content:center;
-  color:var(--fc-ink2);border-radius:50%;transition:background .16s}
-.fc-tabs-arrow:hover{background:rgba(30,30,20,.06)}
-.fc-tabs-arrow:disabled{opacity:.25;cursor:default}
-.fc-tabs{display:flex;gap:10px;overflow-x:auto;scroll-behavior:smooth;padding:2px 6px 0;
-  scrollbar-width:none;flex:1}
-.fc-tabs::-webkit-scrollbar{display:none}
-.fc-tab{white-space:nowrap;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;
-  letter-spacing:.06em;text-transform:uppercase;color:var(--fc-ink2);padding:11px 20px;
-  border:1px solid var(--fc-pillBd);border-radius:100px;background:transparent;transition:all .16s;
-  display:inline-flex;align-items:center;gap:8px}
-.fc-tab:hover{border-color:rgba(30,30,20,.28);color:var(--fc-ink)}
-.fc-tab.active{background:#1E241B;border-color:#1E241B;color:#F3EEE4}
-.fc-tab-new{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.1em;
-  background:var(--fc-gold);color:#fff;border-radius:3px;padding:2px 5px}
-.fc-tab.active .fc-tab-new{background:var(--fc-gold2);color:#1E241B}
-.fc-scrollbar{max-width:1280px;margin:10px auto 0;padding:0 5%;height:16px;display:flex;align-items:center}
-.fc-scrollbar-track{flex:1;height:6px;border-radius:100px;background:rgba(30,30,20,.08);position:relative}
-.fc-scrollbar-thumb{position:absolute;top:0;height:6px;border-radius:100px;background:rgba(30,30,20,.4)}
-
-.fc-body{max-width:1280px;margin:0 auto;padding:52px 5% 90px;
-  display:grid;grid-template-columns:340px 1fr;gap:56px;align-items:start}
-.fc-detail{position:sticky;top:170px}
-.fc-detail-idx{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.14em;
-  color:var(--fc-gold3);margin-bottom:26px}
-.fc-detail-title{font-family:'Cormorant Garamond',serif;font-weight:500;color:#1B1C17;
-  font-size:clamp(32px,3.4vw,46px);line-height:1.08;letter-spacing:-.01em}
-.fc-detail-title em{font-style:italic;color:var(--fc-gold);font-weight:500}
-.fc-detail-blurb{color:var(--fc-muted);font-size:16px;line-height:1.7;margin-top:24px;max-width:34ch}
-.fc-detail-count{display:flex;align-items:center;gap:16px;margin-top:34px;
-  font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--fc-ink2)}
-.fc-detail-count::before{content:"";width:44px;height:1.5px;background:var(--fc-gold);border-radius:2px}
-
-.fc-cards{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;animation:fcFade .3s ease}
-.fc-card{background:var(--fc-card);border:1px solid rgba(30,30,20,.05);border-radius:20px;
-  padding:28px 30px;box-shadow:0 6px 24px rgba(30,30,20,.05)}
-.fc-card-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
-.fc-card-hd h3{font-family:'Cormorant Garamond',serif;font-weight:600;color:#1B1C17;
-  font-size:24px;line-height:1.1}
-.fc-card-badge{flex-shrink:0;min-width:30px;height:30px;padding:0 9px;border-radius:100px;
-  background:var(--fc-pill);color:var(--fc-gold3);font-family:'JetBrains Mono',monospace;font-size:12px;
-  font-weight:500;display:flex;align-items:center;justify-content:center}
-.fc-pills{display:flex;flex-wrap:wrap;gap:10px}
-.fc-pill{font-family:'DM Sans',sans-serif;font-size:14px;color:var(--fc-ink);background:var(--fc-pill);
-  border:1px solid var(--fc-pillBd);border-radius:100px;padding:9px 17px;line-height:1.2;
-  transition:all .15s}
-button.fc-pill{cursor:pointer}
-button.fc-pill:hover{background:#1E241B;border-color:#1E241B;color:#F3EEE4;transform:translateY(-1px)}
-
-.fc-results{max-width:1280px;margin:0 auto;padding:44px 5% 90px}
-.fc-results-hd{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--fc-ink2);margin-bottom:24px}
-.fc-results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.fc-result{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--fc-card);
-  border:1px solid rgba(30,30,20,.06);border-radius:14px;padding:16px 18px;cursor:pointer;
-  transition:all .16s;box-shadow:0 3px 12px rgba(30,30,20,.04)}
-.fc-result:hover{border-color:rgba(184,146,74,.4);transform:translateY(-2px);
-  box-shadow:0 8px 24px rgba(184,146,74,.12)}
-.fc-result-name{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:#1B1C17;line-height:1.1}
-.fc-result-path{font-size:12.5px;color:var(--fc-muted)}
-.fc-empty{text-align:center;padding:60px 20px;color:var(--fc-muted)}
-.fc-empty h4{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;color:#1B1C17;margin-bottom:8px}
-.fc-empty button{color:var(--fc-gold3);font-weight:600;font-family:'DM Sans',sans-serif}
-
-@media(max-width:1024px){
-  .fc-body{grid-template-columns:1fr;gap:34px}
-  .fc-detail{position:static}
-  .fc-results-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:760px){
-  .fc-hero-top{flex-direction:column;gap:32px}
-  .fc-stats{gap:32px}
-  .fc-cards{grid-template-columns:1fr}
-  .fc-results-grid{grid-template-columns:1fr}
-}
-`;
-
-const FcSearchIc = ({ s = 20 }) => (
-  <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
-);
-const FcXIc = ({ s = 16 }) => (
-  <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
-);
+/* Small chevron icons */
 const FcChevL = ({ s = 16 }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
 );
@@ -4182,103 +3946,253 @@ const FcChevR = ({ s = 16 }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
 );
 
-const fcTopicsOf = (cat) => cat.groups.reduce((n, g) => n + g.items.length, 0);
-const fcPad2 = (n) => String(n).padStart(2, "0");
+/* ─── CATALOG STYLES (navy / gold / blue system) ─────────────────────────── */
+const CAT_CSS = `
+.cat-root{background:var(--ivory);min-height:100vh}
+.cat-root *{box-sizing:border-box}
 
+@keyframes catUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes catFade{from{opacity:0}to{opacity:1}}
+
+/* ── HERO ── */
+.cat-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1E3A7A 100%);
+  padding:64px 5% 52px;position:relative;overflow:hidden}
+.cat-hero::before{content:'';position:absolute;top:-90px;right:-90px;width:520px;height:520px;
+  border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.13),transparent 70%);pointer-events:none}
+.cat-hero::after{content:'';position:absolute;bottom:-120px;left:-70px;width:360px;height:360px;
+  border-radius:50%;background:radial-gradient(circle,rgba(184,146,74,.09),transparent 70%);pointer-events:none}
+.cat-hero-inner{max-width:1280px;margin:0 auto;position:relative;z-index:1}
+.cat-hero .hero-badge{margin-bottom:26px}
+.cat-title{font-family:'Cormorant Garamond',serif;font-weight:300;color:#fff;
+  font-size:clamp(38px,5.4vw,68px);line-height:1.06;letter-spacing:-.01em;max-width:16ch;
+  margin-bottom:22px;animation:catUp .5s ease .06s both}
+.cat-title em{font-style:italic;color:#80C4FF}
+.cat-sub{color:rgba(255,255,255,.62);font-size:clamp(15px,1.3vw,17px);line-height:1.75;
+  max-width:560px;animation:catUp .5s ease .14s both}
+.cat-sub b{color:rgba(255,255,255,.9);font-weight:400}
+
+/* hero search */
+.cat-search{margin-top:38px;max-width:760px;display:flex;align-items:center;gap:13px;
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);
+  border-radius:100px;padding:6px 8px 6px 22px;transition:border-color .2s,background .2s;
+  animation:catUp .5s ease .22s both}
+.cat-search:focus-within{border-color:rgba(128,196,255,.6);background:rgba(255,255,255,.1)}
+.cat-search svg{stroke:rgba(255,255,255,.55);flex-shrink:0}
+.cat-search input{flex:1;background:none;border:none;outline:none;color:#fff;
+  font-family:'DM Sans',sans-serif;font-size:15.5px;padding:12px 0}
+.cat-search input::placeholder{color:rgba(255,255,255,.42)}
+.cat-search-clr{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.14);
+  color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:background .16s;cursor:pointer;border:none}
+.cat-search-clr:hover{background:rgba(255,255,255,.26)}
+
+/* ── STICKY TOPIC PILL BAR ── */
+.cat-tabs-wrap{position:sticky;top:68px;z-index:150;background:rgba(250,248,245,.96);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);padding:12px 0 0}
+.cat-tabs-row{position:relative;display:flex;align-items:center;max-width:1280px;margin:0 auto;padding:0 5%}
+.cat-tabs-arrow{flex-shrink:0;width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  color:var(--muted);border-radius:50%;transition:background .16s,color .16s;background:none;border:none;cursor:pointer}
+.cat-tabs-arrow:hover{background:var(--cream);color:var(--navy)}
+.cat-tabs-arrow:disabled{opacity:.25;cursor:default}
+.cat-tabs{display:flex;gap:9px;overflow-x:auto;scroll-behavior:smooth;padding:2px 6px 12px;
+  scrollbar-width:none;flex:1}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{white-space:nowrap;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 18px;
+  border:1px solid var(--bdrH);border-radius:100px;background:#fff;transition:all .16s;cursor:pointer}
+.cat-tab:hover{border-color:rgba(0,82,255,.35);color:var(--blue)}
+.cat-tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* ── CONTINUOUS BODY ── */
+.cat-body{max-width:1280px;margin:0 auto;padding:26px 5% 80px}
+.cat-section{display:grid;grid-template-columns:320px 1fr;gap:52px;align-items:start;
+  padding:56px 0;border-bottom:1px solid var(--bdrH);scroll-margin-top:150px}
+.cat-section:last-child{border-bottom:none}
+.cat-left{position:sticky;top:170px}
+.cat-idx{font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.14em;
+  color:var(--gold3);margin-bottom:20px}
+.cat-sec-title{font-family:'Cormorant Garamond',serif;font-weight:500;color:var(--navy);
+  font-size:clamp(28px,3vw,40px);line-height:1.1;letter-spacing:-.01em}
+.cat-sec-title em{font-style:italic;color:var(--blue);font-weight:500}
+.cat-count{display:flex;align-items:center;gap:14px;margin-top:26px;
+  font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted)}
+.cat-count::before{content:"";width:40px;height:1.5px;background:var(--gold);border-radius:2px}
+
+/* right side */
+.cat-card{background:#fff;border:1px solid var(--bdr);border-radius:20px;
+  padding:28px 30px;box-shadow:0 6px 24px rgba(11,30,61,.05)}
+.cat-pills{display:flex;flex-wrap:wrap;gap:10px}
+.cat-pill{font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--ink);background:var(--cream);
+  border:1px solid var(--bdr);border-radius:100px;padding:9px 17px;line-height:1.25;
+  transition:all .15s;cursor:pointer}
+.cat-pill:hover{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-1px);
+  box-shadow:0 6px 16px rgba(0,82,255,.22)}
+
+/* grouped sections (Soft Skills / Bundles) */
+.cat-groups{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.cat-gcard{background:#fff;border:1px solid var(--bdr);border-radius:20px;
+  padding:26px 28px;box-shadow:0 6px 24px rgba(11,30,61,.05)}
+.cat-gcard-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.cat-gcard-hd h3{font-family:'Cormorant Garamond',serif;font-weight:600;color:var(--navy);
+  font-size:21px;line-height:1.15}
+.cat-gcard-badge{flex-shrink:0;min-width:28px;height:28px;padding:0 9px;border-radius:100px;
+  background:var(--bp);color:var(--blue);font-family:'JetBrains Mono',monospace;font-size:11.5px;
+  font-weight:500;display:flex;align-items:center;justify-content:center;border:1px solid var(--bb)}
+.cat-gcard-meta{flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--gold3);
+  background:rgba(184,146,74,.1);border:1px solid rgba(184,146,74,.3);border-radius:100px;padding:5px 12px}
+.cat-gcard.bundle{border-top:3px solid var(--gold)}
+
+/* ── SEARCH RESULTS ── */
+.cat-results{max-width:1280px;margin:0 auto;padding:44px 5% 90px;animation:catFade .25s ease}
+.cat-results-hd{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:22px}
+.cat-results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cat-result{display:flex;flex-direction:column;gap:4px;text-align:left;background:#fff;
+  border:1px solid var(--bdr);border-radius:14px;padding:16px 18px;cursor:pointer;
+  transition:all .16s;box-shadow:0 3px 12px rgba(11,30,61,.04)}
+.cat-result:hover{border-color:rgba(0,82,255,.4);transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(0,82,255,.12)}
+.cat-result-name{font-family:'Cormorant Garamond',serif;font-size:18.5px;font-weight:600;
+  color:var(--navy);line-height:1.15}
+.cat-result-path{font-size:12.5px;color:var(--muted)}
+.cat-empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.cat-empty h4{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;
+  color:var(--navy);margin-bottom:8px}
+.cat-empty button{color:var(--blue);font-weight:600;font-family:'DM Sans',sans-serif;
+  background:none;border:none;cursor:pointer}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .cat-section{grid-template-columns:1fr;gap:26px}
+  .cat-left{position:static}
+  .cat-groups{grid-template-columns:1fr}
+  .cat-results-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+  .cat-results-grid{grid-template-columns:1fr}
+  .cat-card,.cat-gcard{padding:20px}
+}
+`;
+
+/* ─── PAGE ────────────────────────────────────────────────────────────────── */
 const FullCatalogPage = ({ navigate }) => {
-  const [active, setActive] = useState(0);
   const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
   const tabsRef = useRef(null);
-  const activeTabRef = useRef(null);
-  const [scroll, setScroll] = useState({ pos: 0, max: 0, w: 1 });
+  const sectionRefs = useRef([]);
+  const spyLock = useRef(false);
 
   const q = query.trim().toLowerCase();
-  const onSelectTech = (name) => navigate("course", { name });
+  const onSelectTopic = (name) => navigate("course", { name });
 
-  const stats = useMemo(() => {
-    const domains = FC_CATALOG.length;
-    const tracks = FC_CATALOG.reduce((n, c) => n + c.groups.length, 0);
-    const topics = FC_CATALOG.reduce((n, c) => n + fcTopicsOf(c), 0);
-    return { domains, tracks, topics };
-  }, []);
-
+  /* search results across everything */
   const results = useMemo(() => {
     if (!q) return [];
     const out = [];
-    FC_CATALOG.forEach((cat) => cat.groups.forEach((g) => g.items.forEach((it) => {
-      if (it.toLowerCase().includes(q) || g.group.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q))
-        out.push({ item: it, cat: cat.name, group: g.group });
-    })));
+    CATALOG.forEach((cat) => {
+      if (cat.groups) {
+        cat.groups.forEach((g) =>
+          g.items.forEach((it) => {
+            if (it.toLowerCase().includes(q) || g.group.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q))
+              out.push({ item: it, path: `${cat.name} · ${g.group}` });
+          })
+        );
+      } else {
+        cat.items.forEach((it) => {
+          if (it.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q))
+            out.push({ item: it, path: cat.name });
+        });
+      }
+    });
     return out;
   }, [q]);
 
-  const syncScroll = () => {
-    const el = tabsRef.current;
-    if (!el) return;
-    setScroll({ pos: el.scrollLeft, max: el.scrollWidth - el.clientWidth, w: el.clientWidth / el.scrollWidth });
-  };
-  useEffect(() => { syncScroll(); }, []);
+  /* scrollspy — highlight the pill for the section currently in view */
   useEffect(() => {
-    activeTabRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    setTimeout(syncScroll, 350);
+    if (q) return;
+    const onScroll = () => {
+      if (spyLock.current) return;
+      const marker = 200; // px below viewport top (nav 68 + sticky bar)
+      let current = 0;
+      sectionRefs.current.forEach((el, i) => {
+        if (el && el.getBoundingClientRect().top <= marker) current = i;
+      });
+      setActive(current);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [q]);
+
+  /* keep the active pill visible in the sticky bar */
+  useEffect(() => {
+    const bar = tabsRef.current;
+    const btn = bar?.children?.[active];
+    if (bar && btn) {
+      const left = btn.offsetLeft - bar.clientWidth / 2 + btn.clientWidth / 2;
+      bar.scrollTo({ left, behavior: "smooth" });
+    }
   }, [active]);
 
-  const nudge = (dir) => { tabsRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" }); setTimeout(syncScroll, 350); };
+  const jumpTo = (i) => {
+    setActive(i);
+    spyLock.current = true;
+    sectionRefs.current[i]?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => { spyLock.current = false; }, 800);
+  };
 
-  const cat = FC_CATALOG[active];
-  const meta = FC_META[active];
-  const thumbW = Math.max(scroll.w * 100, 8);
-  const thumbLeft = scroll.max > 0 ? (scroll.pos / scroll.max) * (100 - thumbW) : 0;
+  const nudgeTabs = (dir) => tabsRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
 
   return (
-    <div className="fc-root">
+    <div className="cat-root">
       <TopBar />
       <Nav onNavigate={navigate} scrollToForm={() => navigate("home")} />
-      <style>{FC_CSS}</style>
+      <style>{CAT_CSS}</style>
 
-      <section className="fc-hero">
-        <div className="fc-hero-inner">
-          <div className="fc-hero-top">
-            <div>
-              <div className="fc-badge"><i /><span>Course Outline · 2026</span></div>
-              <h1 className="fc-title">A Complete <em>Training Catalog</em> for the Enterprise of Tomorrow.</h1>
-              <p className="fc-sub">Explore every technology and platform we deliver — from <b>datacentre and cloud</b> to <b>AI, security, data and leadership</b>.</p>
-            </div>
-            <div className="fc-stats">
-              <div className="fc-stat"><div className="fc-stat-num">{stats.domains}<span>+</span></div><div className="fc-stat-lbl">Domains</div></div>
-              <div className="fc-stat"><div className="fc-stat-num">{stats.tracks}<span>+</span></div><div className="fc-stat-lbl">Tracks</div></div>
-              <div className="fc-stat"><div className="fc-stat-num">{stats.topics}<span>+</span></div><div className="fc-stat-lbl">Topics</div></div>
-            </div>
+      {/* HERO */}
+      <section className="cat-hero">
+        <div className="cat-hero-inner">
+          <div className="hero-badge">
+            <span className="hero-badge-dot" />
+            <span>Course Outline · 2026</span>
           </div>
-
-          <div className="fc-search">
-            <FcSearchIc s={20} />
+          <h1 className="cat-title">A Complete <em>Training Catalog</em> for the Enterprise of Tomorrow.</h1>
+          <p className="cat-sub">Explore every technology and skill we deliver — from <b>AI, cloud and security</b> to <b>data, enterprise platforms and soft skills</b>.</p>
+          <div className="cat-search">
+            <IcSearch s={19} />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search topics, vendors or technologies…"
               aria-label="Search the catalog"
             />
-            {query && <button className="fc-search-clr" onClick={() => setQuery("")} aria-label="Clear"><FcXIc s={15} /></button>}
+            {query && (
+              <button className="cat-search-clr" onClick={() => setQuery("")} aria-label="Clear">
+                <IcX s={14} />
+              </button>
+            )}
           </div>
         </div>
       </section>
 
       {q ? (
-        <div className="fc-results">
+        /* SEARCH RESULTS */
+        <div className="cat-results">
           {results.length === 0 ? (
-            <div className="fc-empty">
+            <div className="cat-empty">
               <h4>No matches for "{query}"</h4>
               <p>Try another keyword, or <button onClick={() => setQuery("")}>browse the full catalog</button>.</p>
             </div>
           ) : (
             <>
-              <div className="fc-results-hd">{results.length} result{results.length > 1 ? "s" : ""}</div>
-              <div className="fc-results-grid">
+              <div className="cat-results-hd">{results.length} result{results.length > 1 ? "s" : ""}</div>
+              <div className="cat-results-grid">
                 {results.slice(0, 90).map((r, i) => (
-                  <button key={`${r.item}-${i}`} className="fc-result" onClick={() => onSelectTech(r.item)}>
-                    <span className="fc-result-name">{r.item}</span>
-                    <span className="fc-result-path">{r.cat} · {r.group}</span>
+                  <button key={`${r.item}-${i}`} className="cat-result" onClick={() => onSelectTopic(r.item)}>
+                    <span className="cat-result-name">{r.item}</span>
+                    <span className="cat-result-path">{r.path}</span>
                   </button>
                 ))}
               </div>
@@ -4287,56 +4201,69 @@ const FullCatalogPage = ({ navigate }) => {
         </div>
       ) : (
         <>
-          <div className="fc-tabs-wrap">
-            <div className="fc-tabs-row">
-              <button className="fc-tabs-arrow" onClick={() => nudge(-1)} disabled={scroll.pos <= 2} aria-label="Scroll left"><FcChevL /></button>
-              <div className="fc-tabs" ref={tabsRef} onScroll={syncScroll}>
-                {FC_CATALOG.map((c, i) => (
+          {/* STICKY TOPIC PILL BAR (jump-nav) */}
+          <div className="cat-tabs-wrap">
+            <div className="cat-tabs-row">
+              <button className="cat-tabs-arrow" onClick={() => nudgeTabs(-1)} aria-label="Scroll topics left"><FcChevL /></button>
+              <div className="cat-tabs" ref={tabsRef}>
+                {CATALOG.map((c, i) => (
                   <button
                     key={c.name}
-                    ref={i === active ? activeTabRef : null}
-                    className={`fc-tab ${i === active ? "active" : ""}`}
-                    onClick={() => setActive(i)}
+                    className={`cat-tab ${i === active ? "active" : ""}`}
+                    onClick={() => jumpTo(i)}
                   >
                     {c.name}
-                    {c.isNew && <span className="fc-tab-new">NEW</span>}
                   </button>
                 ))}
               </div>
-              <button className="fc-tabs-arrow" onClick={() => nudge(1)} disabled={scroll.pos >= scroll.max - 2} aria-label="Scroll right"><FcChevR /></button>
-            </div>
-            <div className="fc-scrollbar">
-              <div className="fc-scrollbar-track">
-                <div className="fc-scrollbar-thumb" style={{ width: `${thumbW}%`, left: `${thumbLeft}%` }} />
-              </div>
+              <button className="cat-tabs-arrow" onClick={() => nudgeTabs(1)} aria-label="Scroll topics right"><FcChevR /></button>
             </div>
           </div>
 
-          <div className="fc-body">
-            <aside className="fc-detail">
-              <div className="fc-detail-idx">{fcPad2(active + 1)} / {fcPad2(FC_CATALOG.length)}</div>
-              <h2 className="fc-detail-title">
-                {meta.main}{meta.accent && <> <em>{meta.accent}</em></>}
-              </h2>
-              <p className="fc-detail-blurb">{meta.blurb}</p>
-              <div className="fc-detail-count">{fcTopicsOf(cat)} Topics</div>
-            </aside>
+          {/* CONTINUOUS SECTIONS — everything on one scroll */}
+          <div className="cat-body">
+            {CATALOG.map((cat, i) => (
+              <section
+                key={cat.name}
+                id={`cat-${catSlug(cat.name)}`}
+                className="cat-section"
+                ref={(el) => (sectionRefs.current[i] = el)}
+              >
+                <aside className="cat-left">
+                  <div className="cat-idx">{catPad2(i + 1)} / {catPad2(CATALOG.length)}</div>
+                  <h2 className="cat-sec-title">{cat.name}</h2>
+                  <div className="cat-count">{catTopicCount(cat)} Topics</div>
+                </aside>
 
-            <div className="fc-cards" key={active}>
-              {cat.groups.map((g) => (
-                <div key={g.group} className="fc-card">
-                  <div className="fc-card-hd">
-                    <h3>{g.group}</h3>
-                    <span className="fc-card-badge">{g.items.length}</span>
-                  </div>
-                  <div className="fc-pills">
-                    {g.items.map((it) => (
-                      <button key={it} className="fc-pill" onClick={() => onSelectTech(it)}>{it}</button>
+                {cat.groups ? (
+                  <div className="cat-groups">
+                    {cat.groups.map((g) => (
+                      <div key={g.group} className={`cat-gcard ${cat.bundles ? "bundle" : ""}`}>
+                        <div className="cat-gcard-hd">
+                          <h3>{g.group}</h3>
+                          {g.meta
+                            ? <span className="cat-gcard-meta">{g.meta}</span>
+                            : <span className="cat-gcard-badge">{g.items.length}</span>}
+                        </div>
+                        <div className="cat-pills">
+                          {g.items.map((it) => (
+                            <button key={it} className="cat-pill" onClick={() => onSelectTopic(it)}>{it}</button>
+                          ))}
+                        </div>
+                      </div>
                     ))}
                   </div>
-                </div>
-              ))}
-            </div>
+                ) : (
+                  <div className="cat-card">
+                    <div className="cat-pills">
+                      {cat.items.map((it) => (
+                        <button key={it} className="cat-pill" onClick={() => onSelectTopic(it)}>{it}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </section>
+            ))}
           </div>
         </>
       )}
@@ -4371,7 +4298,6 @@ function InnerApp() {
 
   return (
     <>
-      <FontLoader />
       <style>{CSS}</style>
       <style>{GIFT_CSS}</style>
       <style>{HOME_V2_CSS}</style>
