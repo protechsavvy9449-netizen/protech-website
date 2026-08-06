@@ -1,5 +1,11 @@
 ﻿import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation } from "react-router-dom";
+import "./styles/index.css";
+import { routes, routePatterns } from "./config/routes";
+import CategoryPage from "./features/gifting/pages/CategoryPage";
+import ProductDetailPage from "./features/gifting/pages/ProductDetailPage";
+import { GiftNav } from "./features/gifting/components/GiftNav";
+import { GiftFooter } from "./features/gifting/components/GiftFooter";
 
 /* ─── FONT LOADER ─────────────────────────────────────────────────────────── */
 function FontLoader() {
@@ -14,453 +20,6 @@ function FontLoader() {
 }
 
 /* ─── GLOBAL CSS ──────────────────────────────────────────────────────────── */
-const CSS = `
-:root {
-  --ivory:#FAF8F5; --cream:#F2EDE4;
-  --navy:#0B1E3D; --navy2:#1A3560;
-  --blue:#0052FF; --blue2:#4D7CFF; --bp:rgba(0,82,255,.06); --bb:rgba(0,82,255,.18);
-  --gold:#B8924A; --gold2:#D4AE72; --gold3:#8A6A2E;
-  --ink:#0F172A; --muted:#64748B;
-  --bdr:rgba(184,146,74,.2); --bdrH:#E2E8F0;
-  --r:4px; --rl:14px;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',sans-serif;background:var(--ivory);color:var(--ink);font-size:15px;line-height:1.6;overflow-x:hidden}
-a{text-decoration:none;color:inherit}
-button{font-family:'DM Sans',sans-serif;cursor:pointer;background:transparent;border:none;padding:0}
-button:focus{outline:none}
-
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-@keyframes floatB{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.7}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@keyframes tpSlide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* TOPBAR */
-.topbar{background:var(--navy);padding:9px 5%;display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
-.tb-item{display:flex;align-items:center;gap:7px;font-size:12px;color:rgba(255,255,255,.55)}
-.tb-item svg{color:var(--gold2);stroke:var(--gold2)}
-.tb-sep{width:1px;height:13px;background:rgba(255,255,255,.15)}
-
-/* NAV */
-.main-nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 5%;height:68px;background:rgba(250,248,245,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr)}
-.nav-logo{font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:600;color:var(--navy);letter-spacing:.02em;display:inline-flex;align-items:center;gap:9px}
-.nav-logo span{color:var(--blue)}
-.nav-logo-img{height:34px;width:auto;display:block}
-.nav-links{display:flex;gap:2px;list-style:none;align-items:center}
-.nav-links a{font-size:13.5px;color:var(--muted);padding:7px 13px;border-radius:8px;transition:color .18s,background .18s;display:block}
-.nav-links a:hover{color:var(--navy);background:var(--cream)}
-.nav-train-btn{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:400;color:var(--muted);background:none;border:none;padding:7px 13px;border-radius:8px;transition:color .18s,background .18s}
-.nav-train-btn:hover,.nav-train-btn.open{color:var(--blue);background:var(--bp)}
-.nav-train-btn .chev{transition:transform .22s;stroke:currentColor}
-.nav-train-btn.open .chev{transform:rotate(180deg)}
-.nav-cta{background:var(--navy);color:#fff;border:none;padding:10px 22px;border-radius:var(--r);font-size:13.5px;font-weight:500;transition:background .2s;cursor:pointer}
-.nav-cta:hover{background:var(--blue)}
-
-/* NAV DROPDOWN MENU (Training / About) */
-.nav-item-drop{position:relative}
-.nav-drop-btn{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:400;color:var(--muted);background:none;border:none;padding:7px 13px;border-radius:8px;transition:color .18s,background .18s;cursor:pointer;font-family:'DM Sans',sans-serif}
-.nav-drop-btn:hover,.nav-drop-btn.open{color:var(--blue);background:var(--bp)}
-.nav-drop-btn .chev{transition:transform .22s;stroke:currentColor}
-.nav-drop-btn.open .chev{transform:rotate(180deg)}
-.nav-drop-overlay{position:fixed;inset:0;z-index:198;background:transparent}
-.nav-drop-menu{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:199;background:var(--navy);border-radius:14px;box-shadow:0 20px 50px rgba(11,30,61,.35);min-width:230px;padding:8px;animation:tpSlide .18s cubic-bezier(.16,1,.3,1)}
-.nav-drop-link{display:block;width:100%;text-align:left;background:transparent;border:none;color:rgba(255,255,255,.72);font-size:14px;font-family:'DM Sans',sans-serif;padding:11px 16px;border-radius:9px;transition:all .14s;cursor:pointer}
-.nav-drop-link:hover{background:rgba(0,82,255,.14);color:#fff;padding-left:20px}
-
-/* TRAINING MEGA MENU — all branches + all courses */
-.nm-menu{position:fixed;top:68px;left:0;right:0;z-index:199;background:var(--navy);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 24px 60px rgba(0,0,0,.45);animation:tpSlide .2s cubic-bezier(.16,1,.3,1)}
-.nm-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:250px 1fr;max-height:72vh}
-.nm-sidebar{background:#071428;border-right:1px solid rgba(255,255,255,.06);padding:14px 0;overflow-y:auto}
-.nm-sidebar-label{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:0 20px 12px;border-bottom:1px solid rgba(255,255,255,.05);margin-bottom:4px}
-.nm-branch-btn{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:13px 20px;background:transparent;border:none;border-left:3px solid transparent;font-size:13px;font-family:'DM Sans',sans-serif;color:rgba(255,255,255,.58);transition:all .14s;gap:10px;cursor:pointer}
-.nm-branch-btn:hover{background:rgba(0,82,255,.1);color:rgba(255,255,255,.9)}
-.nm-branch-btn.active{background:#0055CC;color:#fff;font-weight:500;border-left-color:#3399FF}
-.nm-branch-count{font-size:10.5px;color:rgba(255,255,255,.4);font-family:'JetBrains Mono',monospace}
-.nm-branch-btn.active .nm-branch-count{color:rgba(255,255,255,.65)}
-.nm-panel{padding:22px 30px;overflow-y:auto}
-.nm-panel-hdr{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);margin-bottom:16px}
-.nm-course-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
-.nm-clink{display:block;padding:10px 0;padding-right:16px;border-bottom:1px solid rgba(255,255,255,.06);background:transparent;border-top:none;border-left:none;border-right:none;color:rgba(255,255,255,.78);font-size:13.5px;font-family:'DM Sans',sans-serif;transition:all .14s;text-align:left;cursor:pointer;width:100%}
-.nm-clink:hover{color:#fff;padding-left:6px}
-.nm-clink:nth-child(odd){border-right:1px solid rgba(255,255,255,.04)}
-.nm-footer{border-top:1px solid rgba(255,255,255,.07);padding-top:16px;margin-top:16px}
-.nm-explore-btn{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1.5px solid rgba(184,146,74,.4);color:var(--gold2);padding:9px 20px;border-radius:var(--r);font-size:12.5px;font-weight:500;transition:all .2s}
-.nm-explore-btn:hover{background:rgba(184,146,74,.1);border-color:var(--gold2)}
-@media(max-width:900px){
-  .nm-inner{grid-template-columns:1fr;max-height:80vh}
-  .nm-sidebar{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap;padding:10px 0}
-  .nm-branch-btn{white-space:nowrap;border-left:none;border-bottom:3px solid transparent}
-  .nm-branch-btn.active{border-left:none!important;border-bottom-color:#3399FF}
-  .nm-sidebar-label{display:none}
-  .nm-course-grid{grid-template-columns:1fr}
-  .nm-clink:nth-child(odd){border-right:none;padding-right:0}
-}
-
-/* HERO */
-.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;padding:0 5%;padding-top:68px;gap:64px;background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1E3A7A 100%);position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.12),transparent 70%);pointer-events:none}
-.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,82,255,.18);border:1px solid rgba(0,82,255,.4);border-radius:100px;padding:6px 16px;margin-bottom:24px;animation:fadeUp .5s ease both}
-.hero-badge-dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--blue2),#80A8FF);animation:pulse 2s ease-in-out infinite;flex-shrink:0}
-.hero-badge span{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.85)}
-.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(42px,5.2vw,68px);font-weight:300;line-height:1.1;color:#fff;margin-bottom:22px;animation:fadeUp .5s ease .1s both}
-.hero-title em{font-style:italic;color:#80C4FF}
-.hero-sub{color:rgba(255,255,255,.68);font-size:16px;margin-bottom:36px;line-height:1.75;max-width:510px;animation:fadeUp .5s ease .2s both}
-.hero-btns{display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp .5s ease .3s both}
-.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;padding:14px 28px;border-radius:var(--r);font-weight:500;font-size:14.5px;border:none;box-shadow:0 4px 20px rgba(0,82,255,.35);transition:all .2s;display:inline-flex;align-items:center;gap:8px}
-.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.1)}
-.btn-primary svg{stroke:#fff}
-.btn-outline-w{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35);padding:14px 28px;border-radius:var(--r);font-weight:400;font-size:14.5px;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
-.btn-outline-w:hover{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.07)}
-
-/* Hero visual */
-.hero-visual{position:relative;height:520px;animation:fadeUp .6s ease .3s both}
-.hero-card-main{position:absolute;right:0;top:50%;transform:translateY(-50%);width:320px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:20px;padding:32px;backdrop-filter:blur(8px);box-shadow:40px 40px 80px rgba(0,0,0,.3)}
-.hc-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:20px}
-.hs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
-.hs-item{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:15px}
-.hs-num{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:#fff;line-height:1}
-.hs-num span{color:#80A8FF}
-.hs-label{font-size:11.5px;color:rgba(255,255,255,.48);margin-top:3px}
-.hero-tags{display:flex;flex-wrap:wrap;gap:7px}
-.hero-tag{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);font-size:11px;padding:5px 11px;border-radius:20px;border:1px solid rgba(255,255,255,.12);font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
-.hero-accent{position:absolute;right:-20px;top:52px;width:158px;height:96px;background:linear-gradient(135deg,var(--blue),var(--blue2));border-radius:14px;padding:17px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:16px 16px 32px rgba(0,82,255,.4);animation:floatB 6s ease-in-out .8s infinite}
-.acc-top{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7)}
-.acc-val{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:#fff}
-.hero-sm{position:absolute;left:-10px;bottom:90px;width:185px;background:var(--ivory);border:1px solid var(--bdr);border-radius:16px;padding:18px;box-shadow:20px 20px 40px rgba(0,0,0,.12);animation:floatB 6s ease-in-out 1.5s infinite;display:flex;flex-direction:column;gap:8px}
-.sm-ico{color:var(--blue)}
-.sm-ico svg{stroke:var(--blue)}
-.sm-label{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-.sm-val{font-size:13.5px;font-weight:500;color:var(--navy)}
-
-/* STATS */
-.stats-bar{background:#fff;border-bottom:1px solid var(--bdrH);border-top:1px solid var(--bdrH);display:grid;grid-template-columns:repeat(4,1fr)}
-.stat-item{padding:22px 24px;text-align:center;position:relative}
-.stat-item+.stat-item::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);height:44px;width:1px;background:var(--bdrH)}
-.stat-num{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;color:var(--navy);line-height:1;margin-bottom:4px}
-.stat-num span{color:var(--blue)}
-.stat-label{font-size:12.5px;color:var(--muted)}
-
-/* SECTION COMMONS */
-.sec{padding:80px 5%}
-.sec-wrap{max-width:1200px;margin:0 auto}
-.sec-tag{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;font-weight:500;display:flex;align-items:center;gap:7px}
-.sec-tag::before{content:'✦';font-size:9px}
-.sec-title{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,3.8vw,50px);font-weight:300;line-height:1.15;color:var(--navy);margin-bottom:14px}
-.sec-title em{font-style:italic;color:var(--blue)}
-.sec-sub{font-size:15px;color:var(--muted);line-height:1.75;max-width:520px}
-
-/* INDUSTRIES */
-.industries{background:var(--cream);border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr)}
-.ind-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
-.ind-card{display:flex;align-items:center;gap:13px;padding:15px 17px;background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);transition:all .22s}
-.ind-card:hover{border-color:rgba(0,82,255,.3);background:var(--bp);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,82,255,.07)}
-.ind-icon{width:40px;height:40px;background:var(--cream);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--bdr);color:var(--muted);transition:all .22s}
-.ind-card:hover .ind-icon{background:var(--bp);color:var(--blue);border-color:var(--bb)}
-.ind-icon svg{stroke:currentColor}
-.ind-name{font-size:13.5px;font-weight:500;color:var(--navy)}
-
-/* PILLARS */
-.pillars{background:var(--ivory)}
-.pillars-hdr{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:44px}
-.pillar-link{font-size:13px;color:var(--blue);font-weight:500}
-.pillar-link:hover{text-decoration:underline}
-.pillars-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
-.pillar-card{background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);padding:28px;transition:all .25s;position:relative;overflow:hidden;display:flex;flex-direction:column}
-.pillar-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(to right,var(--blue),var(--blue2));transform:scaleX(0);transform-origin:left;transition:transform .25s}
-.pillar-card:hover{box-shadow:0 10px 40px rgba(0,82,255,.1);border-color:rgba(0,82,255,.25);transform:translateY(-3px)}
-.pillar-card:hover::before{transform:scaleX(1)}
-.pillar-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--blue),var(--blue2));border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;box-shadow:0 4px 14px rgba(0,82,255,.25);color:#fff;flex-shrink:0}
-.pillar-icon svg{stroke:#fff}
-.pillar-card h3{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;color:var(--navy);margin-bottom:10px}
-.pillar-card p{color:var(--muted);font-size:13.5px;line-height:1.65;margin-bottom:14px}
-.pillar-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
-.ptag{background:var(--cream);color:var(--muted);font-size:11.5px;padding:4px 11px;border-radius:6px;border:1px solid var(--bdr)}
-.pillar-cta{display:inline-flex;align-items:center;gap:6px;color:var(--blue);font-size:13.5px;font-weight:500;margin-top:auto;background:none;border:none;padding:0;transition:gap .18s}
-.pillar-cta:hover{gap:10px}
-.pillar-cta svg{stroke:var(--blue)}
-
-/* WHY */
-.why-sec{background:var(--navy);padding:80px 5%}
-.why-sec .sec-title{color:#fff}
-.why-sec .sec-sub{color:rgba(255,255,255,.5)}
-.why-sec .sec-tag{color:var(--gold2)}
-.why-hdr{max-width:560px;margin-bottom:52px}
-.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
-.why-card{background:rgba(255,255,255,.04);padding:34px 30px;border:1px solid rgba(255,255,255,.07);transition:background .3s}
-.why-card:hover{background:rgba(255,255,255,.08)}
-.why-icon{width:46px;height:46px;background:rgba(0,82,255,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;border:1px solid rgba(0,82,255,.3);color:#80A8FF}
-.why-icon svg{stroke:#80A8FF}
-.why-title{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:400;color:#fff;margin-bottom:10px}
-.why-desc{font-size:13.5px;color:rgba(255,255,255,.45);line-height:1.7}
-
-/* MARKETS */
-.markets{background:var(--ivory)}
-.markets-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
-.market-card{border-radius:var(--rl);overflow:hidden;border:1px solid var(--bdr);transition:all .22s;background:#fff}
-.market-card:hover{box-shadow:0 12px 40px rgba(0,0,0,.1);transform:translateY(-3px)}
-.market-hdr{padding:20px 22px;font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;display:flex;align-items:center;gap:10px}
-.m-india .market-hdr{background:linear-gradient(135deg,#EEF4FF,#DBE8FF);color:#1E3A8A;border-bottom:2px solid #3B82F6}
-.m-india .mh-icon{background:rgba(59,130,246,.15);color:#3B82F6}
-.m-india .mh-icon svg{stroke:#3B82F6}
-.m-me .market-hdr{background:linear-gradient(135deg,#FFFBEB,#FEF3C7);color:#78350F;border-bottom:2px solid var(--gold)}
-.m-me .mh-icon{background:rgba(184,146,74,.15);color:var(--gold)}
-.m-me .mh-icon svg{stroke:var(--gold)}
-.m-eu .market-hdr{background:linear-gradient(135deg,#ECFDF5,#D1FAE5);color:#064E3B;border-bottom:2px solid #10B981}
-.m-eu .mh-icon{background:rgba(16,185,129,.15);color:#10B981}
-.m-eu .mh-icon svg{stroke:#10B981}
-.mh-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.market-body{padding:16px 20px}
-.market-body ul{list-style:none;display:flex;flex-direction:column}
-.market-body ul li{font-size:13.5px;color:var(--muted);padding:6px 0;border-bottom:1px solid rgba(0,0,0,.05);display:flex;gap:9px;align-items:flex-start;line-height:1.5}
-.market-body ul li:last-child{border-bottom:none}
-.m-india li::before{content:'';width:7px;height:7px;border-radius:50%;background:#3B82F6;margin-top:5px;flex-shrink:0}
-.m-me li::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--gold);margin-top:5px;flex-shrink:0}
-.m-eu li::before{content:'';width:7px;height:7px;border-radius:50%;background:#10B981;margin-top:5px;flex-shrink:0}
-.market-stat{display:flex;align-items:center;gap:8px;padding:10px 13px;background:var(--cream);border-radius:8px;margin-top:12px;font-size:12.5px;color:var(--muted)}
-.market-stat strong{font-weight:600;color:var(--navy)}
-.market-stat svg{stroke:var(--blue);flex-shrink:0}
-
-/* CTA BANNER */
-.cta-banner{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);padding:90px 5%;display:flex;align-items:center;justify-content:space-between;gap:48px;flex-wrap:wrap;position:relative;overflow:hidden}
-.cta-banner::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.15),transparent 70%);pointer-events:none}
-.cta-text h2{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,3.8vw,50px);font-weight:300;color:#fff;line-height:1.15;margin-bottom:12px;position:relative;z-index:1}
-.cta-text h2 em{font-style:italic;color:#80C4FF}
-.cta-text p{font-size:15px;color:rgba(255,255,255,.6);max-width:460px;position:relative;z-index:1}
-.cta-actions{display:flex;flex-direction:column;gap:12px;align-items:flex-start;position:relative;z-index:1}
-.btn-cta{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;padding:15px 36px;border-radius:var(--r);font-size:14.5px;font-weight:500;transition:all .2s;box-shadow:0 4px 20px rgba(0,82,255,.4)}
-.btn-cta:hover{filter:brightness(1.1);transform:translateY(-1px)}
-.cta-tel{font-size:13px;color:rgba(255,255,255,.45)}
-
-/* FORM */
-.form-sec{background:var(--ivory);border-top:1px solid var(--bdr);padding:90px 5%}
-.form-card{background:#fff;border:1px solid var(--bdr);border-radius:20px;box-shadow:0 4px 40px rgba(0,82,255,.07);overflow:hidden;max-width:1100px;margin:0 auto}
-.form-grid{display:grid;grid-template-columns:1fr 1.6fr}
-.form-info{padding:48px 40px;background:linear-gradient(160deg,var(--navy),var(--navy2));position:relative;overflow:hidden}
-.form-info::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.15),transparent 70%);pointer-events:none}
-.fi-inner{position:relative;z-index:1}
-.fi-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.38);margin-bottom:14px}
-.form-info h2{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:#fff;margin-bottom:12px;line-height:1.2}
-.form-info p{color:rgba(255,255,255,.6);font-size:14.5px;line-height:1.7;margin-bottom:28px}
-.form-perk{display:flex;align-items:flex-start;gap:13px;margin-bottom:16px}
-.fp-icon{width:37px;height:37px;background:rgba(255,255,255,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.8)}
-.fp-icon svg{stroke:rgba(255,255,255,.8)}
-.fp-text strong{font-weight:500;color:#fff;display:block;font-size:14px}
-.fp-text span{font-size:12.5px;color:rgba(255,255,255,.48)}
-.prop-form{padding:40px 44px;background:#fff}
-.prop-form h3{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;color:var(--navy);margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--bdrH)}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.form-group{margin-bottom:14px}
-.form-group label{display:block;font-size:13px;font-weight:500;color:var(--ink);margin-bottom:6px}
-.req{color:var(--blue)}
-.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 14px;border:1.5px solid var(--bdrH);border-radius:9px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--ink);outline:none;transition:border-color .18s,box-shadow .18s;background:#fff;appearance:none}
-.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--bp)}
-.form-group textarea{resize:vertical;min-height:84px}
-.cb-group{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
-.cb-label{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;background:var(--ivory);border:1.5px solid var(--bdrH);border-radius:9px;padding:10px 13px;transition:all .18s;user-select:none}
-.cb-label:hover{border-color:var(--blue);background:var(--bp);color:var(--blue)}
-.cb-label input{width:15px;height:15px;accent-color:var(--blue);flex-shrink:0;cursor:pointer}
-.form-submit{width:100%;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;border-radius:10px;padding:14px 24px;font-size:15px;font-weight:500;font-family:'DM Sans',sans-serif;box-shadow:0 4px 18px rgba(0,82,255,.25);transition:all .2s;margin-top:8px}
-.form-submit:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.form-note{text-align:center;font-size:12px;color:var(--muted);margin-top:10px;display:flex;align-items:center;justify-content:center;gap:5px}
-.form-note svg{stroke:var(--muted)}
-.form-success{text-align:center;padding:48px 24px}
-.suc-ico{width:54px;height:54px;background:linear-gradient(135deg,#16A34A,#22C55E);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 4px 16px rgba(22,163,74,.3)}
-.suc-ico svg{stroke:#fff}
-.form-success h4{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;color:var(--navy);margin-bottom:10px}
-.form-success p{color:var(--muted);font-size:15px;line-height:1.7}
-.form-success a{color:var(--blue)}
-
-/* FOOTER */
-.footer{background:var(--navy);padding:56px 5% 28px;color:rgba(255,255,255,.55)}
-.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:44px}
-.footer-logo{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:9px;margin-bottom:13px}
-.footer-logo span{color:var(--blue2)}
-.footer-tagline{font-size:13.5px;line-height:1.75;color:rgba(255,255,255,.38);max-width:260px}
-.footer-col h4{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.38);margin-bottom:16px;font-weight:500}
-.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
-.footer-col a{font-size:13.5px;color:rgba(255,255,255,.48);transition:color .2s}
-.footer-col a:hover{color:#80A8FF}
-.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.footer-copy{font-size:12.5px;color:rgba(255,255,255,.28)}
-.footer-legal{display:flex;gap:18px}
-.footer-legal a{font-size:12.5px;color:rgba(255,255,255,.28);transition:color .2s}
-.footer-legal a:hover{color:#80A8FF}
-
-/* ─── COURSE DETAIL ─────────────────────────────────────────────────────── */
-.cd-topbar{background:var(--navy);padding:8px 5%;display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
-.cd-nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 5%;height:64px;background:rgba(250,248,245,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr)}
-.cd-nav-right{display:flex;align-items:center;gap:16px}
-.cd-back{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);background:none;border:none;transition:color .2s;cursor:pointer}
-.cd-back:hover{color:var(--navy)}
-.cd-back svg{stroke:currentColor}
-.cd-enq-btn{background:var(--navy);color:#fff;border:none;padding:9px 20px;border-radius:var(--r);font-size:13px;font-weight:500;transition:background .2s}
-.cd-enq-btn:hover{background:var(--blue)}
-.breadcrumb{background:#fff;border-bottom:1px solid var(--bdrH);padding:11px 5%;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.breadcrumb button{background:none;border:none;color:var(--muted);font-size:12.5px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:color .18s}
-.breadcrumb button:hover{color:var(--blue)}
-.bc-sep svg{stroke:var(--muted)}
-.cd-hero{background:linear-gradient(135deg,#232F3E 0%,#2D3F55 100%);padding:52px 5%;position:relative;overflow:hidden}
-.cd-hero::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,153,0,.1),transparent 70%);pointer-events:none}
-.cd-hero-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 340px;gap:48px;align-items:start;position:relative;z-index:1}
-.aws-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,153,0,.12);border:1px solid rgba(255,153,0,.3);border-radius:50px;padding:5px 14px;margin-bottom:16px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#FF9900}
-.cd-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,4vw,46px);font-weight:300;color:#fff;line-height:1.15;margin-bottom:18px}
-.cd-hero h1 em{font-style:normal;color:#FF9900}
-.cd-desc{color:rgba(255,255,255,.65);font-size:15px;line-height:1.75;max-width:580px;margin-bottom:24px}
-.cd-meta-row{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:24px}
-.cd-meta{display:flex;align-items:center;gap:7px;font-size:12.5px;color:rgba(255,255,255,.52)}
-.cd-meta svg{stroke:rgba(255,255,255,.38);flex-shrink:0}
-.cd-meta strong{color:#fff;font-weight:500}
-.feat-chips{display:flex;flex-wrap:wrap;gap:7px}
-.feat-chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:7px 13px;font-size:11.5px;color:rgba(255,255,255,.68)}
-.feat-chip svg{stroke:rgba(255,255,255,.45);flex-shrink:0}
-/* Enquiry card */
-.enq-card{background:#fff;border-radius:var(--rl);padding:26px;box-shadow:0 8px 40px rgba(0,0,0,.25);position:sticky;top:84px}
-.enq-card-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
-.enq-card h3{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:400;color:var(--navy);margin-bottom:18px}
-.enq-field{margin-bottom:12px}
-.enq-field input,.enq-field select{width:100%;padding:10px 13px;border:1.5px solid var(--bdrH);border-radius:9px;font-size:13.5px;font-family:'DM Sans',sans-serif;color:var(--ink);outline:none;transition:border-color .18s;appearance:none;background:#fff}
-.enq-field input:focus,.enq-field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--bp)}
-.enq-submit{width:100%;background:linear-gradient(135deg,#FF9900,#F5A623);color:#232F3E;border:none;border-radius:9px;padding:13px;font-size:14.5px;font-weight:700;font-family:'DM Sans',sans-serif;transition:filter .2s;margin-top:4px}
-.enq-submit:hover{filter:brightness(1.08)}
-.enq-note{text-align:center;font-size:11.5px;color:var(--muted);margin-top:9px;display:flex;align-items:center;justify-content:center;gap:5px}
-.enq-note svg{stroke:var(--muted)}
-.enq-suc{text-align:center;padding:20px 0}
-.enq-suc-ico{width:44px;height:44px;background:linear-gradient(135deg,#16A34A,#22C55E);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;box-shadow:0 4px 14px rgba(22,163,74,.3)}
-.enq-suc-ico svg{stroke:#fff}
-/* Content area */
-.cd-content{max-width:1200px;margin:0 auto;padding:52px 5%;display:grid;grid-template-columns:1fr 340px;gap:48px;align-items:start}
-.cd-main{}
-.cd-sticky{position:sticky;top:84px}
-.cd-block{margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid var(--bdrH)}
-.cd-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
-.sec-lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:10px;display:flex;align-items:center;gap:6px}
-.sec-lbl::before{content:'';width:18px;height:2px;background:linear-gradient(to right,var(--blue),var(--blue2));border-radius:2px}
-h2.cd-sec-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;color:var(--navy);margin-bottom:16px;line-height:1.2}
-h2.cd-sec-title em{font-style:italic;color:var(--blue)}
-.cd-block p{color:var(--muted);font-size:15px;line-height:1.8}
-.cd-block p+p{margin-top:10px}
-.feats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:22px}
-.feat-card{background:#fff;border:1px solid var(--bdrH);border-radius:var(--rl);padding:18px;transition:all .2s}
-.feat-card:hover{border-color:var(--bb);box-shadow:0 4px 16px var(--bp);transform:translateY(-2px)}
-.fc-icon{width:38px;height:38px;background:var(--bp);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;border:1px solid var(--bb);color:var(--blue)}
-.fc-icon svg{stroke:var(--blue)}
-.feat-card h4{font-size:13.5px;font-weight:500;color:var(--navy);margin-bottom:4px}
-.feat-card p{font-size:12.5px;color:var(--muted);line-height:1.55}
-.who-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:18px}
-.who-chip{display:flex;align-items:center;gap:10px;padding:12px 15px;background:#fff;border:1px solid var(--bdrH);border-radius:var(--rl);transition:all .2s}
-.who-chip:hover{border-color:var(--bb);background:var(--bp)}
-.wc-ico{width:32px;height:32px;background:var(--bp);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--bb)}
-.wc-ico svg{stroke:var(--blue)}
-.who-chip span{font-size:13px;font-weight:500;color:var(--navy)}
-.prereq-list{display:flex;flex-direction:column;gap:9px;margin-top:16px}
-.prereq-item{display:flex;align-items:flex-start;gap:11px;padding:13px 16px;background:#fff;border:1px solid var(--bdrH);border-radius:10px;font-size:14px;color:var(--muted)}
-.prereq-item svg{stroke:var(--blue);flex-shrink:0;margin-top:2px}
-/* Accordion */
-.curriculum{margin-top:18px;border:1px solid var(--bdrH);border-radius:var(--rl);overflow:hidden}
-.acc-item{border-bottom:1px solid var(--bdrH)}
-.acc-item:last-child{border-bottom:none}
-.acc-hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;cursor:pointer;background:#fff;transition:background .15s;gap:12px;width:100%;border:none;text-align:left}
-.acc-hdr:hover{background:var(--cream)}
-.acc-hdr.open{background:var(--bp);border-left:3px solid var(--blue)}
-.acc-hl{display:flex;align-items:center;gap:11px}
-.acc-num{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;font-size:10.5px;font-weight:600;width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace}
-.acc-title{font-size:14px;font-weight:500;color:var(--navy);font-family:'DM Sans',sans-serif}
-.acc-hr{display:flex;align-items:center;gap:9px;flex-shrink:0}
-.acc-count{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace}
-.acc-chev{color:var(--muted);display:inline-flex;transition:transform .2s}
-.acc-chev.open{transform:rotate(180deg)}
-.acc-chev svg{stroke:currentColor}
-.acc-body{padding:4px 18px 16px 52px;background:#fff;display:none}
-.acc-body.open{display:block}
-.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;padding-top:8px}
-.topic-item{font-size:12.5px;color:var(--muted);display:flex;align-items:flex-start;gap:7px;padding:3px 0}
-.topic-item::before{content:'▸';color:var(--blue);flex-shrink:0;font-size:11px;margin-top:3px}
-/* Batches */
-.batches-wrap{overflow-x:auto;border-radius:var(--rl);border:1px solid var(--bdrH);margin-top:18px}
-.batches-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:540px}
-.batches-table th{background:#232F3E;color:rgba(255,255,255,.72);padding:11px 14px;text-align:left;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
-.batches-table td{padding:12px 14px;border-bottom:1px solid var(--bdrH);vertical-align:middle;background:#fff;transition:background .12s}
-.batches-table tr:last-child td{border-bottom:none}
-.batches-table tr:hover td{background:var(--cream)}
-.mode-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace}
-.mode-vilt{background:#EBF5FB;color:#1A6A9A}
-.mode-class{background:#EAFAF1;color:#15803D}
-.seats-low{color:#DC2626;font-weight:600}
-.seats-ok{color:#16A34A}
-.enroll-btn{background:#FF9900;color:#232F3E;border:none;border-radius:6px;padding:7px 15px;font-size:12px;font-weight:700;font-family:'DM Sans',sans-serif;transition:filter .15s}
-.enroll-btn:hover{filter:brightness(1.08)}
-/* Related */
-.related-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:18px}
-.rel-card{background:#fff;border:1px solid var(--bdrH);border-radius:var(--rl);padding:18px;display:flex;justify-content:space-between;align-items:center;gap:14px;transition:all .2s;cursor:pointer;width:100%;border:none;text-align:left;border:1px solid var(--bdrH)}
-.rel-card:hover{border-color:var(--bb);box-shadow:0 4px 16px var(--bp);transform:translateY(-2px)}
-.rel-name{font-size:14px;font-weight:500;color:var(--navy);margin-bottom:3px;font-family:'DM Sans',sans-serif}
-.rel-meta{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace}
-.rel-card svg{stroke:var(--blue2);flex-shrink:0;transition:transform .18s}
-.rel-card:hover svg{transform:translateX(4px)}
-/* Side more */
-.side-card{background:#fff;border:1px solid var(--bdrH);border-radius:var(--rl);padding:22px;margin-bottom:14px}
-.side-card h4{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:400;color:var(--navy);margin-bottom:12px}
-.side-link{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bdrH);font-size:13.5px;color:var(--muted);background:none;border-top:none;border-left:none;border-right:none;width:100%;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;transition:color .18s;gap:8px}
-.side-link:last-child{border-bottom:none}
-.side-link:hover{color:var(--navy)}
-.side-link svg{stroke:var(--blue2);flex-shrink:0;transition:transform .18s}
-.side-link:hover svg{transform:translateX(3px)}
-.group-card{background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:var(--rl);padding:22px;text-align:center}
-.group-card p:first-child{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.38);margin-bottom:8px}
-.group-card h4{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:300;color:#fff;margin-bottom:7px;line-height:1.3}
-.group-card p.sub{font-size:13px;color:rgba(255,255,255,.48);margin-bottom:16px;line-height:1.6}
-.group-btn{display:inline-block;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border-radius:var(--r);padding:11px 22px;font-size:13.5px;font-weight:500;font-family:'DM Sans',sans-serif;border:none;cursor:pointer;transition:filter .2s}
-.group-btn:hover{filter:brightness(1.1)}
-
-/* IMPACT AT A GLANCE */
-.impact-sec{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#1E3A7A 100%);padding:64px 5%;position:relative;overflow:hidden}
-.impact-sec::before{content:'';position:absolute;top:-80px;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.1),transparent 70%);pointer-events:none}
-.impact-inner{max-width:900px;margin:0 auto;position:relative;z-index:1}
-.impact-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:28px}
-.impact-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
-.impact-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:24px 26px;transition:background .2s,border-color .2s}
-.impact-card:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
-.impact-num{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,5vw,54px);font-weight:300;color:var(--gold2);line-height:1;margin-bottom:6px}
-.impact-num span{color:var(--gold2)}
-.impact-lbl{font-size:13px;color:rgba(255,255,255,.55);letter-spacing:.01em}
-.impact-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.impact-pill{font-size:11.5px;color:rgba(255,255,255,.5);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:100px;padding:5px 14px;font-family:'DM Sans',sans-serif;letter-spacing:.02em;transition:background .18s,color .18s}
-.impact-pill:hover{background:rgba(255,255,255,.1);color:rgba(255,255,255,.75)}
-
-/* RESPONSIVE */
-@media(max-width:960px){
-  .hero{grid-template-columns:1fr}.hero-visual{display:none}
-  .cd-hero-inner,.cd-content{grid-template-columns:1fr}.enq-card,.cd-sticky{position:static}
-  .why-grid{grid-template-columns:1fr 1fr}.footer-grid{grid-template-columns:1fr 1fr}
-  .ind-grid{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}
-  .markets-grid{grid-template-columns:1fr 1fr}
-  .tp-inner{grid-template-columns:1fr}
-  .tp-sidebar{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid rgba(255,255,255,.07);padding:10px 0}
-  .tp-cat{white-space:nowrap;padding:11px 18px;border-left:none;border-bottom:3px solid transparent}
-  .tp-cat.active{background:rgba(0,85,204,.2)!important;border-left:none!important;border-bottom-color:#3399FF}
-  .tp-sidebar-label{display:none}
-  .tp-panel{padding:20px}
-  .tp-course-grid{grid-template-columns:1fr}
-  .tp-clink:nth-child(odd){border-right:none;padding-right:0}
-}
-@media(max-width:600px){
-  .nav-links{display:none}
-  .pillars-grid{grid-template-columns:1fr}
-  .why-grid{grid-template-columns:1fr}
-  .markets-grid{grid-template-columns:1fr}
-  .stats-bar{grid-template-columns:1fr 1fr}
-  .feats-grid,.who-grid,.related-grid{grid-template-columns:1fr}
-  .topic-grid{grid-template-columns:1fr}
-  .form-row,.cb-group{grid-template-columns:1fr}
-  .prop-form{padding:28px}
-  .form-info{padding:32px 26px}
-  .footer-grid{grid-template-columns:1fr}
-}
-
-`;
 
 /* ─── DATA ────────────────────────────────────────────────────────────────── */
 const INDUSTRIES = [
@@ -528,242 +87,144 @@ const IcPlay = ({ s = 14 }) => <Ic size={s} d={<><circle cx="12" cy="12" r="10"/
 /* ─── TOPBAR ──────────────────────────────────────────────────────────────── */
 const TopBar = () => (
   <div className="topbar">
-    <span className="tb-item"><IcMail /> training@protecht-savvy.com</span>
+    <span className="tb-item"><IcMail /> training@protechsavvy.com</span>
     <span className="tb-sep" />
-    <span className="tb-item"><IcPhone /> 080-31535341 </span>
-    <span className="tb-sep" />
-    <span className="tb-item"><IcGlobe /> India · Middle East · Europe</span>
+    <span className="tb-item"><IcPhone /> 080-3153534</span>
   </div>
 );
 
-/* ─── ABOUT SECTIONS DATA ─────────────────────────────────────────────────── */
-const ABOUT_SECTIONS = [
-  { id: "company", name: "Company" },
-  { id: "leadership", name: "Leadership" },
-  { id: "customers", name: "Customers" },
-  { id: "testimonials", name: "Testimonials" },
-  { id: "partners", name: "Partners" },
-  { id: "gallery", name: "Gallery" },
-  { id: "media", name: "Media" },
-  { id: "contact", name: "Contact" },
-  { id: "careers", name: "Careers", page: "careers" },
-];
-
-/* ─── NAV DROPDOWN (generic, used for Training & About) ──────────────────── */
-const NavDropdown = ({ label, items, onPick }) => {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    const fn = e => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("keydown", fn);
-    return () => document.removeEventListener("keydown", fn);
-  }, [open]);
-
-  return (
-    <li className="nav-item-drop">
-      <button className={`nav-drop-btn ${open ? "open" : ""}`} onClick={() => setOpen(o => !o)} aria-expanded={open}>
-        {label} <IcChevD s={14} className="chev" />
-      </button>
-      {open && (
-        <>
-          <div className="nav-drop-overlay" onClick={() => setOpen(false)} />
-          <div className="nav-drop-menu">
-            {items.map(item => (
-              <button key={item.id} className="nav-drop-link" onClick={() => { onPick(item.id); setOpen(false); }}>
-                {item.name}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </li>
-  );
-};
-
-/* ─── TECH CATALOG (full mega-menu data: 21 categories, ~80 sub-groups, 278 techs) ── */
+/* ─── TECH CATALOG (full mega-menu data: 22 categories, 22 sub-groups, 353 techs — source: Technology_Categories_Matrix.pdf) ── */
 const TECH_CATALOG = [
   {
-    id: "virtualization-and-hyperconverged-hci", name: "Virtualization & Hyperconverged (HCI)", isNew: false,
+    id: "artificial-intelligence-and-generative-ai", name: "Artificial Intelligence & Generative AI", isNew: false,
     groups: [
-    { group: "VMware (Broadcom)", items: ["vSphere/ESXi", "vCenter", "vSAN", "NSX", "Horizon (VDI)", "Workspace ONE", "Site Recovery Manager"] },
-    { group: "Citrix", items: ["Virtual Apps & Desktops", "Citrix ADC (NetScaler)", "Citrix DaaS", "Citrix Cloud", "Citrix Workspace", "Citrix Hypervisor"] },
-    { group: "Nutanix", items: ["AHV", "Prism Central/Element", "Nutanix Files", "Nutanix Move", "Nutanix Era/NDB", "Nutanix Cloud Clusters"] },
-    { group: "Microsoft", items: ["Hyper-V", "Azure Stack HCI", "Windows Server", "System Center (SCCM/SCOM/SCO)"] },
-    { group: "Red Hat", items: ["RHV (Red Hat Virtualization)", "OpenShift Virtualization", "RHEL"] },
-    { group: "Scale Computing", items: ["HC3 Platform"] },
+    { group: "", items: ["Generative AI", "Agentic AI", "Machine Learning", "Deep Learning", "Prompt Engineering", "Large Language Models (LLMs)", "AI Agents", "Retrieval Augmented Generation (RAG)", "AI Automation", "AI in SDLC", "AI for Testing", "AI Security", "Responsible AI", "AI Governance", "Computer Vision", "Natural Language Processing (NLP)", "MLOps", "AI for Business Users", "Microsoft Copilot", "GitHub Copilot", "Google Gemini", "Azure AI", "OpenAI APIs", "LangChain", "LangGraph", "Vector Databases"] },
     ],
   },
   {
-    id: "compute-servers", name: "Compute / Servers", isNew: false,
+    id: "cloud-computing", name: "Cloud Computing", isNew: false,
     groups: [
-    { group: "Dell Technologies", items: ["PowerEdge Servers", "VxRail (HCI)", "OpenManage"] },
-    { group: "HPE", items: ["ProLiant Servers", "Synergy", "SimpliVity (HCI)", "OneView"] },
-    { group: "Cisco", items: ["UCS (Unified Computing System)", "HyperFlex (HCI)", "Intersight"] },
-    { group: "Lenovo", items: ["ThinkSystem Servers", "ThinkAgile (HCI)"] },
-    { group: "IBM", items: ["Power Systems", "IBM Z (Mainframe)", "LinuxONE"] },
+    { group: "", items: ["Amazon Web Services (AWS)", "Microsoft Azure", "Google Cloud Platform (GCP)", "Oracle Cloud Infrastructure (OCI)", "IBM Cloud", "Alibaba Cloud", "Hybrid Cloud", "Multi Cloud", "Cloud Security", "Cloud Migration", "Cloud Architecture", "Containers", "Serverless Computing", "Cloud Networking", "Cloud Storage"] },
     ],
   },
   {
-    id: "storage", name: "Storage", isNew: false,
+    id: "cyber-security", name: "Cyber Security", isNew: false,
     groups: [
-    { group: "Dell", items: ["PowerStore", "PowerMax", "Unity", "Isilon/PowerScale"] },
-    { group: "NetApp", items: ["ONTAP", "FAS/AFF Systems", "StorageGRID"] },
-    { group: "Pure Storage", items: ["FlashArray", "FlashBlade"] },
-    { group: "HPE", items: ["Nimble Storage", "Alletra", "3PAR"] },
-    { group: "IBM", items: ["FlashSystem", "Spectrum family"] },
-    { group: "Hitachi Vantara", items: ["VSP Storage"] },
+    { group: "", items: ["Ethical Hacking", "Penetration Testing", "SOC Analyst", "SIEM", "Incident Response", "Threat Hunting", "Vulnerability Assessment", "Digital Forensics", "Identity & Access Management (IAM)", "Zero Trust", "Network Security", "Cloud Security", "Endpoint Security", "Application Security", "Secure Coding", "Governance Risk & Compliance (GRC)", "ISO 27001", "PCI DSS", "CEH", "CISSP", "CompTIA Security+", "EC-Council"] },
+    ],
+  },
+  {
+    id: "data-engineering", name: "Data Engineering", isNew: false,
+    groups: [
+    { group: "", items: ["Apache Spark", "Hadoop", "Kafka", "Databricks", "Snowflake", "Data Warehouse", "Data Lake", "Data Lakehouse", "ETL", "ELT", "Data Integration", "Data Modeling", "Data Pipelines", "Airflow", "dbt", "Data Fabric", "Data Mesh", "Azure Data Factory", "AWS Glue", "BigQuery"] },
+    ],
+  },
+  {
+    id: "data-science-and-analytics", name: "Data Science & Analytics", isNew: false,
+    groups: [
+    { group: "", items: ["Python for Data Science", "R Programming", "Statistics", "Predictive Analytics", "Data Visualization", "Power BI", "Tableau", "Qlik Sense", "Excel Analytics", "SQL Analytics", "Machine Learning", "Deep Learning", "Time Series Forecasting", "Business Analytics", "Data Mining"] },
+    ],
+  },
+  {
+    id: "devops", name: "DevOps", isNew: false,
+    groups: [
+    { group: "", items: ["CI/CD", "Jenkins", "Git", "GitHub Actions", "GitLab CI", "Azure DevOps", "Docker", "Kubernetes", "Helm", "Terraform", "Ansible", "Puppet", "Chef", "ArgoCD", "OpenShift", "Infrastructure as Code (IaC)", "DevSecOps", "Monitoring & Logging", "Prometheus", "Grafana"] },
+    ],
+  },
+  {
+    id: "software-development", name: "Software Development", isNew: false,
+    groups: [
+    { group: "", items: ["Java", ".NET", "Python", "C#", "C++", "JavaScript", "TypeScript", "Node.js", "React", "Angular", "Vue.js", "Spring Boot", "ASP.NET Core", "Microservices", "REST APIs", "GraphQL", "Full Stack Development", "Mobile App Development", "Flutter", "React Native"] },
+    ],
+  },
+  {
+    id: "software-testing-and-qa", name: "Software Testing & QA", isNew: false,
+    groups: [
+    { group: "", items: ["Manual Testing", "Automation Testing", "Selenium", "Playwright", "Cypress", "Appium", "TestNG", "JUnit", "Cucumber", "BDD", "API Testing", "Postman", "Rest Assured", "Performance Testing", "JMeter", "LoadRunner", "Security Testing", "Mobile Testing", "Test Management"] },
+    ],
+  },
+  {
+    id: "microsoft-technologies", name: "Microsoft Technologies", isNew: false,
+    groups: [
+    { group: "", items: ["Windows Server", "Active Directory", "Microsoft Entra ID", "Microsoft Intune", "Microsoft 365", "Exchange Online", "SharePoint", "Teams Administration", "Power Platform", "Power Apps", "Power Automate", "Power BI", "Azure Administration", "Azure Security", "AVD", "SCCM", "Microsoft Defender"] },
+    ],
+  },
+  {
+    id: "vmware-and-virtualization", name: "VMware & Virtualization", isNew: false,
+    groups: [
+    { group: "", items: ["VMware vSphere", "ESXi", "vCenter", "vSAN", "NSX", "VMware Aria", "Horizon VDI", "VMware Cloud Foundation", "Hyper-V", "Citrix Virtual Apps & Desktops", "Virtual Desktop Infrastructure (VDI)", "Disaster Recovery"] },
     ],
   },
   {
     id: "networking", name: "Networking", isNew: false,
     groups: [
-    { group: "Cisco", items: ["Routing & Switching", "ACI (SDN)", "Cisco DNA"] },
-    { group: "Juniper Networks", items: ["Switching", "Routing", "Mist AI"] },
-    { group: "F5 Networks", items: ["BIG-IP", "Load Balancer", "Application Delivery"] },
-    { group: "Broadcom", items: ["Networking chipsets", "VMware NSX (post-acquisition)", "CA/Symantec enterprise software"] },
-    { group: "Aruba (HPE)", items: ["Wireless", "SD-Branch"] },
+    { group: "", items: ["Cisco CCNA", "CCNP", "CCIE", "Juniper", "Palo Alto", "Fortinet", "SD-WAN", "Routing & Switching", "Wireless Networking", "Network Automation", "DNS", "DHCP", "TCP/IP", "VPN", "Firewalls", "Load Balancers"] },
     ],
   },
   {
-    id: "security-network-and-endpoint", name: "Security (Network & Endpoint)", isNew: false,
+    id: "linux-and-open-source", name: "Linux & Open Source", isNew: false,
     groups: [
-    { group: "Palo Alto Networks", items: ["Prisma Cloud", "NGFW", "Cortex"] },
-    { group: "Fortinet", items: ["FortiGate", "FortiSIEM"] },
-    { group: "Check Point", items: ["NGFW", "CloudGuard"] },
-    { group: "Zscaler", items: ["ZIA/ZPA (Zero Trust)"] },
-    { group: "Okta", items: ["Identity & Access Management (IAM)"] },
-    { group: "Tenable", items: ["Vulnerability Management"] },
+    { group: "", items: ["Linux Administration", "Red Hat Enterprise Linux (RHEL)", "RHCSA", "RHCE", "Ubuntu", "SUSE Linux", "Shell Scripting", "Bash", "Linux Security", "OpenShift", "Apache", "Nginx", "Ansible", "Open Source Tools"] },
     ],
   },
   {
-    id: "backup-dr-and-data-protection", name: "Backup, DR & Data Protection", isNew: false,
+    id: "database-technologies", name: "Database Technologies", isNew: false,
     groups: [
-    { group: "Veeam", items: ["Backup & Replication", "Cloud Backup"] },
-    { group: "Commvault", items: ["Data Protection Suite"] },
-    { group: "Rubrik", items: ["Cloud Data Management"] },
-    { group: "Zerto", items: ["Disaster Recovery/Ransomware Resilience"] },
+    { group: "", items: ["Oracle Database", "SQL Server", "MySQL", "PostgreSQL", "MongoDB", "Cassandra", "Redis", "MariaDB", "DynamoDB", "Cosmos DB", "NoSQL", "PL/SQL", "Database Administration", "Performance Tuning", "Backup & Recovery"] },
     ],
   },
   {
-    id: "enterprise-software-middleware", name: "Enterprise Software / Middleware", isNew: false,
+    id: "erp-and-sap", name: "ERP & SAP", isNew: false,
     groups: [
-    { group: "IBM", items: ["WebSphere", "DB2", "MQ", "Sterling (B2B Integration)"] },
-    { group: "Oracle", items: ["Oracle VM", "Exadata", "WebLogic", "Oracle Cloud Infrastructure (OCI)"] },
-    { group: "Broadcom", items: ["CA Technologies suite (mainframe & enterprise software)"] },
+    { group: "", items: ["SAP S/4HANA", "SAP BTP", "SAP ABAP", "SAP Fiori", "SAP Basis", "SAP MM", "SAP SD", "SAP FICO", "SAP PP", "SAP HCM", "SAP SuccessFactors", "SAP Ariba", "SAP Analytics Cloud", "Oracle ERP", "Oracle Fusion"] },
     ],
   },
   {
-    id: "public-cloud-hyperscalers", name: "Public Cloud (Hyperscalers)", isNew: false,
+    id: "salesforce-and-crm", name: "Salesforce & CRM", isNew: false,
     groups: [
-    { group: "Microsoft Azure", items: ["Azure Administration", "Azure Security (AZ-500)", "Azure Virtual Desktop (AVD)"] },
-    { group: "Amazon Web Services (AWS)", items: ["AWS Solutions Architect", "AWS Security"] },
-    { group: "Google Cloud Platform (GCP)", items: ["GCP Fundamentals", "GCP Terraform"] },
+    { group: "", items: ["Salesforce Administration", "Salesforce Development", "Apex", "Lightning Web Components (LWC)", "Salesforce Integration", "Sales Cloud", "Service Cloud", "Marketing Cloud", "Experience Cloud", "MuleSoft", "CRM Fundamentals", "Dynamics 365 CRM"] },
     ],
   },
   {
-    id: "containers-and-kubernetes", name: "Containers & Kubernetes", isNew: false,
+    id: "service-management-itsm", name: "Service Management (ITSM)", isNew: false,
     groups: [
-    { group: "Orchestration Platforms", items: ["Kubernetes", "Red Hat OpenShift", "VMware Tanzu", "SUSE Rancher"] },
-    { group: "Containers & Packaging", items: ["Docker", "Helm", "Kustomize"] },
-    { group: "Managed Kubernetes", items: ["Amazon EKS", "Azure AKS", "Google GKE"] },
+    { group: "", items: ["ServiceNow Administration", "ServiceNow Development", "ITIL Foundation", "ITSM Processes", "Incident Management", "Change Management", "Problem Management", "CMDB", "Asset Management", "Discovery", "HRSD", "CSM", "Jira Service Management", "BMC Remedy"] },
     ],
   },
   {
-    id: "devops-platform-engineering-and-sre", name: "DevOps, Platform Engineering & SRE", isNew: false,
+    id: "project-management-and-agile", name: "Project Management & Agile", isNew: false,
     groups: [
-    { group: "Infrastructure as Code", items: ["Terraform", "OpenTofu", "Ansible", "Crossplane"] },
-    { group: "CI/CD & GitOps", items: ["GitHub Actions", "GitLab CI", "Jenkins", "Argo CD", "Flux"] },
-    { group: "Internal Developer Platforms", items: ["Backstage", "Port", "Cortex"] },
+    { group: "", items: ["PMP", "PRINCE2", "Agile Fundamentals", "Scrum Master", "Product Owner", "SAFe", "Kanban", "Lean", "Jira", "Confluence", "Risk Management", "Program Management", "Portfolio Management", "Change Management"] },
     ],
   },
   {
-    id: "observability-and-monitoring", name: "Observability & Monitoring", isNew: false,
+    id: "business-intelligence", name: "Business Intelligence", isNew: false,
     groups: [
-    { group: "Monitoring & APM", items: ["Datadog", "Grafana", "Prometheus", "Dynatrace", "New Relic"] },
-    { group: "Logs & Incident", items: ["Elastic (ELK)", "Splunk", "PagerDuty"] },
-    { group: "Standards", items: ["OpenTelemetry"] },
+    { group: "", items: ["Power BI", "Tableau", "Qlik Sense", "SAP BusinessObjects", "SSRS", "SSIS", "SSAS", "Microsoft Fabric", "Data Visualization", "Dashboard Design", "DAX", "Power Query", "Excel BI"] },
     ],
   },
   {
-    id: "web-and-full-stack-development", name: "Web & Full Stack Development", isNew: false,
+    id: "low-code-no-code", name: "Low Code / No Code", isNew: false,
     groups: [
-    { group: "Frontend Frameworks", items: ["Next.js", "SvelteKit", "Astro", "Remix", "SolidJS"] },
-    { group: "Languages & Styling", items: ["TypeScript", "Tailwind CSS"] },
-    { group: "Runtimes", items: ["Bun", "Deno"] },
-    { group: "Backend Frameworks", items: ["Spring Boot", "ASP.NET Core", "Go", "Rust", "Django", "FastAPI"] },
-    { group: "AI-Assisted Development", items: ["Cursor", "Windsurf", "Tabnine", "Sourcegraph Cody"] },
+    { group: "", items: ["Microsoft Power Apps", "Power Automate", "Power Pages", "Mendix", "OutSystems", "Appian", "ServiceNow App Engine", "Salesforce Flow", "Zoho Creator", "Bubble", "Retool", "UiPath Apps"] },
     ],
   },
   {
-    id: "database-tools", name: "Database Tools", isNew: false,
+    id: "emerging-technologies", name: "Emerging Technologies", isNew: false,
     groups: [
-    { group: "Vector Databases", items: ["Pinecone", "Milvus", "Weaviate", "Qdrant", "pgvector"] },
-    { group: "Lakehouse Formats", items: ["Apache Iceberg", "Delta Lake", "Apache Hudi"] },
-    { group: "NoSQL & Graph", items: ["Redis", "Cassandra", "Neo4j", "DuckDB"] },
-    { group: "Cloud Warehouses", items: ["Google BigQuery", "Amazon Redshift", "Azure Fabric"] },
+    { group: "", items: ["Blockchain", "Web3", "Internet of Things (IoT)", "Edge Computing", "Digital Twin", "Quantum Computing", "Post Quantum Cryptography", "Augmented Reality (AR)", "Virtual Reality (VR)", "Mixed Reality (MR)", "Robotics Process Automation (RPA)", "Industry 4.0", "5G", "Green IT", "Sustainable Computing"] },
     ],
   },
   {
-    id: "ai-and-generative-ai", name: "AI & Generative AI", isNew: false,
+    id: "soft-skill", name: "Soft Skill", isNew: false,
     groups: [
-    { group: "Foundation Models", items: ["OpenAI GPT", "Google Gemini", "Mistral", "Meta Llama", "Amazon Bedrock"] },
-    { group: "Agent Frameworks", items: ["LangGraph", "OpenAI Agents SDK", "CrewAI", "AutoGen", "LlamaIndex", "Semantic Kernel"] },
-    { group: "Enterprise Agent Platforms", items: ["Microsoft Copilot Studio", "Salesforce Agentforce", "ServiceNow AI Agents", "IBM watsonx Orchestrate"] },
-    { group: "RAG & Orchestration", items: ["LangChain", "Haystack"] },
-    { group: "MLOps / LLMOps", items: ["MLflow", "LangSmith", "Weights & Biases"] },
-    { group: "Model Serving", items: ["Ollama", "vLLM", "Hugging Face"] },
-    { group: "AI Governance", items: ["IBM watsonx.governance", "Credo AI", "OneTrust", "NIST AI RMF", "EU AI Act"] },
+    { group: "", items: ["Communication Skills", "Leadership & Management", "Teamwork & Collaboration", "Influencing", "Personal Skills", "Professional Skills", "Creativity", "Interpersonal Skills"] },
     ],
   },
   {
-    id: "testing-qa-automation", name: "Testing / QA Automation", isNew: false,
+    id: "niche", name: "Niche", isNew: false,
     groups: [
-    { group: "Modern E2E", items: ["Playwright", "Playwright MCP (AI Testing)"] },
-    { group: "API Testing", items: ["Postman", "REST Assured", "Karate"] },
-    { group: "Performance Testing", items: ["JMeter", "k6", "Gatling", "Locust"] },
-    { group: "Mobile Testing", items: ["Appium", "Espresso", "XCUITest"] },
-    { group: "AI & Visual Testing", items: ["Applitools", "Autify", "testRigor"] },
-    ],
-  },
-  {
-    id: "data-analytics-and-emerging-tech", name: "Data, Analytics & Emerging Tech", isNew: false,
-    groups: [
-    { group: "BI & Visualization", items: ["Tableau", "Power BI", "Looker", "Qlik"] },
-    { group: "Data Engineering", items: ["dbt", "Apache Airflow", "Dagster", "Fivetran", "Airbyte"] },
-    { group: "Lakehouse & Warehouse", items: ["Snowflake", "Databricks", "Microsoft Fabric"] },
-    { group: "Streaming & Processing", items: ["Apache Kafka", "Apache Spark", "Apache Flink"] },
-    { group: "Data Observability & Governance", items: ["Monte Carlo", "Great Expectations", "Collibra", "Alation"] },
-    ],
-  },
-  {
-    id: "enterprise-applications-erp-crm-and-itsm", name: "Enterprise Applications, ERP, CRM & ITSM", isNew: false,
-    groups: [
-    { group: "ERP Platforms", items: ["SAP S/4HANA", "Oracle Fusion / NetSuite", "Microsoft Dynamics 365", "Workday"] },
-    { group: "CRM Platforms", items: ["Salesforce Data Cloud + Agentforce", "HubSpot"] },
-    { group: "ITSM & Collaboration", items: ["BMC Helix", "Jira Service Management"] },
-    { group: "iPaaS / Integration", items: ["Boomi", "Workato", "SnapLogic"] },
-    { group: "RPA & Automation", items: ["UiPath", "Automation Anywhere", "Power Automate"] },
-    ],
-  },
-  {
-    id: "microsoft-power-platform", name: "Microsoft Power Platform", isNew: false,
-    groups: [
-    { group: "Platform Expansion", items: ["Power Automate", "Power Pages", "Dataverse", "Copilot Studio"] },
-    ],
-  },
-  {
-    id: "leadership-and-management", name: "Leadership & Management", isNew: false,
-    groups: [
-    { group: "AI-Era Leadership", items: ["Leading AI Transformation", "Data-Driven Decision Making"] },
-    { group: "Modern Team Leadership", items: ["Hybrid / Distributed Teams", "Inclusive Leadership", "First-Time Manager"] },
-    ],
-  },
-  {
-    id: "soft-skills-and-interpersonal-effectiveness", name: "Soft Skills & Interpersonal Effectiveness", isNew: false,
-    groups: [
-    { group: "Communication", items: ["Business Writing (with AI)", "Presentation & Public Speaking"] },
-    { group: "Thinking Skills", items: ["Critical Thinking", "Design Thinking"] },
-    { group: "Workplace Effectiveness", items: ["Feedback & Difficult Conversations", "Cross-Cultural Communication", "Prompt Literacy"] },
+    { group: "", items: ["APIGEE", "Sales Force PSA Certinia", "Blue Yonder", "Ranorex", "Revit", "informatica-IICS", "Saas Informatica MDM", "Okta", "DLMS", "IBM Sterling", "Icefaces", "Kapow", "Dynatrace", "Snaplogic", "Panzure", "Axiom", "Kotlin", "US GAAP", "Semarchy MDM"] },
     ],
   },
 ];
@@ -937,150 +398,75 @@ const TrainingNavMenu = ({ onNavigate }) => {
 };
 
 /* ─── TRAINING NAV MEGA MENU STYLES ───────────────────────────────────────── */
-const TRAIN_MEGA_CSS = `
-.nm2-item{position:static}
-.nm2-menu{position:fixed;top:68px;left:0;right:0;z-index:199;background:var(--navy);
-  border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);
-  box-shadow:0 26px 60px rgba(0,0,0,.45);animation:tpSlide .18s cubic-bezier(.16,1,.3,1)}
-
-.nm2-searchrow{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:16px;
-  padding:14px 30px;border-bottom:1px solid rgba(255,255,255,.07)}
-.nm2-search{flex:1;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);
-  border:1.5px solid rgba(255,255,255,.16);border-radius:100px;padding:6px 8px 6px 18px;
-  transition:border-color .18s,background .18s;max-width:620px}
-.nm2-search:focus-within{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)}
-.nm2-search svg{stroke:rgba(255,255,255,.55);flex-shrink:0}
-.nm2-search input{flex:1;border:none;outline:none;background:none;color:#fff;
-  font-family:'DM Sans',sans-serif;font-size:14px;padding:6px 0}
-.nm2-search input::placeholder{color:rgba(255,255,255,.45)}
-.nm2-search-clear{background:rgba(255,255,255,.14);border:none;color:rgba(255,255,255,.85);
-  width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  flex-shrink:0;cursor:pointer;transition:background .16s}
-.nm2-search-clear:hover{background:rgba(255,255,255,.26)}
-.nm2-openall{display:inline-flex;align-items:center;gap:7px;color:var(--gold2);font-size:12.5px;
-  font-weight:600;font-family:'DM Sans',sans-serif;white-space:nowrap;border:1.5px solid rgba(184,146,74,.4);
-  padding:9px 18px;border-radius:var(--r);transition:all .2s}
-.nm2-openall:hover{background:rgba(184,146,74,.1);border-color:var(--gold2)}
-.nm2-openall svg{stroke:var(--gold2)}
-
-.nm2-inner{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:280px 1fr;max-height:70vh}
-.nm2-sidebar{background:#071428;border-right:1px solid rgba(255,255,255,.06);padding:12px 0;overflow-y:auto}
-.nm2-sidebar-label{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.16em;
-  text-transform:uppercase;color:rgba(255,255,255,.3);padding:0 20px 10px;
-  border-bottom:1px solid rgba(255,255,255,.05);margin-bottom:4px}
-.nm2-cat{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;
-  padding:10px 20px;background:transparent;border:none;border-left:3px solid transparent;
-  font-size:12.5px;font-family:'DM Sans',sans-serif;color:rgba(255,255,255,.6);transition:all .14s;cursor:pointer}
-.nm2-cat:hover{background:rgba(0,82,255,.1);color:rgba(255,255,255,.92)}
-.nm2-cat.active{background:#0055CC;color:#fff;font-weight:500;border-left-color:#3399FF}
-.nm2-cat-name{line-height:1.3}
-.nm2-cat-count{font-size:10.5px;color:rgba(255,255,255,.4);font-family:'JetBrains Mono',monospace;flex-shrink:0}
-.nm2-cat.active .nm2-cat-count{color:rgba(255,255,255,.7)}
-.nm2-new{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.1em;
-  background:var(--gold);color:#fff;border-radius:3px;padding:1px 5px;margin-left:7px;vertical-align:middle}
-
-.nm2-panel{padding:18px 30px 26px;overflow-y:auto}
-.nm2-panel-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;
-  font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:#fff;
-  padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.08)}
-.nm2-panel-all{display:inline-flex;align-items:center;gap:5px;font-family:'DM Sans',sans-serif;
-  font-size:12px;font-weight:500;color:var(--gold2)}
-.nm2-panel-all svg{stroke:var(--gold2)}
-.nm2-cols{column-count:4;column-gap:26px}
-.nm2-group{break-inside:avoid;margin-bottom:18px}
-.nm2-group-title{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;
-  letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);margin-bottom:8px}
-.nm2-group-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.nm2-tech{display:block;width:100%;text-align:left;background:none;border:none;
-  color:rgba(255,255,255,.74);font-family:'DM Sans',sans-serif;font-size:12.5px;
-  padding:4px 0;cursor:pointer;transition:color .13s,padding .13s;line-height:1.35}
-.nm2-tech:hover{color:#fff;padding-left:5px}
-
-.nm2-results{max-width:1320px;margin:0 auto;padding:16px 30px 26px;max-height:70vh;overflow-y:auto}
-.nm2-results-count{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;
-  text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:14px}
-.nm2-results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.nm2-result{display:flex;flex-direction:column;gap:2px;text-align:left;background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:11px 14px;cursor:pointer;transition:all .15s}
-.nm2-result:hover{background:rgba(0,82,255,.14);border-color:rgba(0,82,255,.4);transform:translateY(-1px)}
-.nm2-result-name{font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;color:#fff}
-.nm2-result-path{font-size:11px;color:rgba(255,255,255,.45)}
-.nm2-empty{color:rgba(255,255,255,.55);font-size:14px;padding:20px 0}
-.nm2-more{margin-top:14px;font-size:12px;color:rgba(255,255,255,.45);font-style:italic}
-
-@media(max-width:1100px){.nm2-cols{column-count:3}.nm2-results-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:900px){
-  .nm2-inner{grid-template-columns:1fr;max-height:78vh}
-  .nm2-sidebar{flex-direction:row;overflow-x:auto;border-right:none;
-    border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap;padding:10px 0}
-  .nm2-cat{white-space:nowrap;border-left:none;border-bottom:3px solid transparent}
-  .nm2-cat.active{border-left:none;border-bottom-color:#3399FF}
-  .nm2-sidebar-label{display:none}
-  .nm2-cols{column-count:2}
-  .nm2-results-grid{grid-template-columns:1fr}
-  .nm2-openall{display:none}
-}
-@media(max-width:600px){.nm2-cols{column-count:1}}
-`;
 
 /* ─── TRAINING SUB-NAV + SKILLSTREAM STYLES ──────────────────────────────── */
-const TR_SUBNAV_CSS = `
-/* ── TRAINING SUB-NAV ─────────────────────────────────────────────────────── */
-.tsn{position:sticky;top:68px;z-index:150;background:var(--navy);border-bottom:1px solid rgba(255,255,255,.08)}
-.tsn-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 5%;height:52px}
-.tsn-label{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);white-space:nowrap}
-.tsn-links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
-.tsn-links::-webkit-scrollbar{display:none}
-.tsn-link{display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:rgba(255,255,255,.7);padding:8px 16px;border-radius:8px;transition:all .16s;white-space:nowrap;cursor:pointer;background:none;border:none}
-.tsn-link:hover,.tsn-link.open{color:#fff;background:rgba(0,82,255,.18)}
-.tsn-link .chev{transition:transform .22s;stroke:currentColor}
-.tsn-link.open .chev{transform:rotate(180deg)}
-/* the Courses mega panel reuses nm2-* styles — just pushed below the sub-nav */
-.nm2-menu.nm2-menu--sub{top:120px}
-@media(max-width:600px){.tsn-label{display:none}}
 
-/* ── SKILLSTREAM SERVICES STRIP ───────────────────────────────────────────── */
-.tsv{background:#fff;border-top:1px solid var(--bdrH);border-bottom:1px solid var(--bdr);padding:72px 5% 66px}
-.tsv-hdr{text-align:center;max-width:640px;margin:0 auto}
-.tsv-hdr .sec-tag{justify-content:center}
-.tsv-hdr .sec-sub{margin:0 auto;text-align:center}
-.tsv-cta-row{display:flex;justify-content:center;margin-top:24px}
-.tsv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:48px;max-width:1200px;margin-left:auto;margin-right:auto}
-.tsv-card{display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 14px 24px;border-radius:var(--rl);border:1px solid transparent;background:transparent;cursor:pointer;transition:all .22s;font-family:'DM Sans',sans-serif}
-.tsv-card:hover{border-color:var(--bb);background:var(--bp);transform:translateY(-3px)}
-.tsv-card.featured{background:var(--cream);border:1px solid var(--bdr)}
-.tsv-card.featured:hover{border-color:rgba(184,146,74,.45);background:rgba(184,146,74,.07)}
-.tsv-ic{width:66px;height:66px;border-radius:50%;background:var(--cream);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;color:var(--navy);transition:all .22s;flex-shrink:0}
-.tsv-card:hover .tsv-ic{background:var(--bp);border-color:var(--bb);color:var(--blue)}
-.tsv-card.featured .tsv-ic{background:#fff;color:var(--gold3)}
-.tsv-ic svg{stroke:currentColor}
-.tsv-name{font-size:13.5px;font-weight:600;color:var(--blue);text-align:center;line-height:1.4}
-.tsv-card.featured .tsv-name{color:var(--gold3)}
-@media(max-width:960px){.tsv-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){.tsv-grid{grid-template-columns:repeat(2,1fr)}}
-`;
+/* ─── ABOUT NAV DROPDOWN ──────────────────────────────────────────────────── */
+const ABOUT_NAV_ITEMS = ["Company", "Testimonials", "Gallery", "Contact Us"];
+
+const AboutNavDropdown = () => {
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef(null);
+  const rootRef = useRef(null);
+
+  const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
+  const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 120); };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = e => { if (e.key === "Escape") setOpen(false); };
+    const onClickOutside = e => { if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClickOutside);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClickOutside);
+    };
+  }, [open]);
+
+  useEffect(() => () => cancelClose(), []);
+
+  return (
+    <li
+      className="nav-item-drop"
+      ref={rootRef}
+      onMouseEnter={() => { cancelClose(); setOpen(true); }}
+      onMouseLeave={scheduleClose}
+    >
+      <button
+        className={`nav-drop-btn ${open ? "open" : ""}`}
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen(o => !o)}
+      >
+        About <IcChevD s={14} className="chev" />
+      </button>
+      {open && (
+        <div className="nav-drop-menu">
+          {ABOUT_NAV_ITEMS.map(name => (
+            <a key={name} href="#" className="nav-drop-link" onClick={e => e.preventDefault()}>
+              {name}
+            </a>
+          ))}
+        </div>
+      )}
+    </li>
+  );
+};
 
 /* ─── NAV ─────────────────────────────────────────────────────────────────── */
 const Nav = ({ onNavigate, scrollToForm }) => {
   return (
     <nav className="main-nav">
       <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => onNavigate("home")}>
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
-        Protech<span>Savvy</span>
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
+        ProTech<span>savvy</span>
       </button>
       <ul className="nav-links">
         <li><a href="#" onClick={e => { e.preventDefault(); onNavigate("home"); }}>Home</a></li>
         <li><a href="#" onClick={e => { e.preventDefault(); onNavigate("training"); }}>Training</a></li>
         <li><a href="#" onClick={e => { e.preventDefault(); onNavigate("gifting"); }}>Gifting</a></li>
-        <NavDropdown
-          label="About"
-          items={ABOUT_SECTIONS}
-          onPick={id => {
-            const item = ABOUT_SECTIONS.find(s => s.id === id);
-            if (item?.page) onNavigate(item.page);
-            else onNavigate("about", { section: id });
-          }}
-        />
+        <AboutNavDropdown />
       </ul>
       <button className="nav-cta" onClick={scrollToForm}>Request a Proposal</button>
     </nav>
@@ -1104,7 +490,7 @@ const Hero = ({ scrollToForm }) => (
         <span>B2B Corporate Training Specialists</span>
       </div>
       <h1 className="hero-title">Building <em>Future-Ready</em><br />Teams for Global<br />Organisations</h1>
-      <p className="hero-sub">ProtechSavvy delivers customised induction programs, project-based training, and new-age technology learning — across India, Middle East and Europe.</p>
+      <p className="hero-sub">ProTechsavvy delivers customised induction programs, project-based training, and new-age technology learning.</p>
       <div className="hero-btns">
         <button className="btn-primary" onClick={scrollToForm}>Request a Training Proposal <IcArrow s={15} /></button>
         <button className="btn-outline-w" onClick={() => document.getElementById("pillars")?.scrollIntoView({ behavior: "smooth" })}>Explore Programs</button>
@@ -1213,7 +599,7 @@ const Pillars = ({ scrollToForm }) => (
 /* ─── WHY US ──────────────────────────────────────────────────────────────── */
 const WHY = [
   { icon: <IcEdit s={20} />, title: "100% Customised Programs", desc: "No two organisations are the same. Every training program is designed from scratch around your team's skill gaps, objectives, and culture." },
-  { icon: <IcGlobe s={20} />, title: "Multi-Market Expertise", desc: "Deep experience across India, UAE, Saudi Arabia, Qatar, UK, and Europe — with cultural adaptation, language support, and local compliance knowledge." },
+  { icon: <IcGlobe s={20} />, title: "Multi-Market Expertise", desc: "Deep experience across multiple markets — with cultural adaptation, language support, and local compliance knowledge." },
   { icon: <IcTrend s={20} />, title: "Measurable ROI", desc: "Every program includes pre/post assessments, skill gap reporting, and business impact metrics so L&D leaders can demonstrate training value." },
   { icon: <IcMon s={20} />, title: "Flexible Delivery Modes", desc: "Instructor-led classroom, live virtual, blended learning, or self-paced e-learning. We work with your LMS or provide our own platform." },
   { icon: <IcAward s={20} />, title: "Expert Trainers", desc: "Our faculty are industry practitioners with an average of 15+ years of real-world corporate experience each." },
@@ -1224,7 +610,7 @@ const WhyUs = () => (
   <section className="why-sec">
     <div className="sec-wrap">
       <div className="why-hdr">
-        <div className="sec-tag">Why ProtechSavvy</div>
+        <div className="sec-tag">Why ProTechsavvy</div>
         <h2 className="sec-title">What Makes<br /><em>Us Different</em></h2>
         <p className="sec-sub">Companies with formalised training programs see a 218% increase in income per employee. We make that outcome our responsibility.</p>
       </div>
@@ -1275,11 +661,11 @@ const CtaBanner = ({ scrollToForm }) => (
   <div className="cta-banner">
     <div className="cta-text">
       <h2>Ready to build a<br /><em>future-ready team?</em></h2>
-      <p>Tell us your training needs and we'll craft a customised program proposal within 24 hours. Complimentary needs assessment included.</p>
+      <p>Tell us your training needs and we'll craft a customised program proposal within 24 hours.</p>
     </div>
     <div className="cta-actions">
       <button className="btn-cta" onClick={scrollToForm}>Request a Training Proposal</button>
-      <span className="cta-tel">or call us at 080-31535341</span>
+      <span className="cta-tel">or call us at 080-3153534</span>
     </div>
   </div>
 );
@@ -1299,12 +685,11 @@ const ProposalForm = ({ formRef }) => {
           <div className="form-grid">
             <div className="form-info">
               <div className="fi-inner">
-                <p className="fi-eyebrow">Why ProtechSavvy</p>
+                <p className="fi-eyebrow">Why ProTechsavvy</p>
                 <h2>Everything Handled.<br />End to End.</h2>
                 <p>We respond within 24 hours with a program outline tailored to your organisation's goals, team size, and industry.</p>
                 {[
                   [<IcZap s={15} />, "24-Hour Response Guarantee", "Training consultants respond within one business day"],
-                  [<IcTarget s={15} />, "Free Needs Assessment", "Every new client gets a complimentary 60-min consultation"],
                   [<span style={{stroke:"rgba(255,255,255,.8)"}}><Ic size={15} d={<><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></>} /></span>, "Custom Proposal Included", "Detailed program outline and investment range at no cost"],
                   [<IcLock s={15} />, "100% Confidential", "All enquiries handled with complete discretion. No spam."],
                 ].map(([icon, strong, text]) => (
@@ -1321,7 +706,7 @@ const ProposalForm = ({ formRef }) => {
                 <div className="form-success">
                   <div className="suc-ico"><IcCheck s={22} /></div>
                   <h4>Your Request Is Submitted</h4>
-                  <p>One of our training consultants will reach out within <strong>24 business hours</strong>.<br /><br />Email us at <a href="mailto:training@protecht-savvy.com">training@protecht-savvy.com</a></p>
+                  <p>One of our training consultants will reach out within <strong>24 business hours</strong>.<br /><br />Email us at <a href="mailto:training@protechsavvy.com">training@protechsavvy.com</a></p>
                 </div>
               ) : (
                 <form onSubmit={e => { e.preventDefault(); setSent(true); }}>
@@ -1334,7 +719,7 @@ const ProposalForm = ({ formRef }) => {
                   <div className="form-group"><label>Your Role</label><input type="text" placeholder="HR Director / L&D Manager" /></div>
                   <div className="form-row">
                     <div className="form-group"><label>Team Size</label><select><option value="">Select size</option>{["< 25", "25 – 100", "100 – 500", "500 – 1,000", "> 1,000"].map(o => <option key={o}>{o}</option>)}</select></div>
-                    <div className="form-group"><label>Region</label><input type="text" placeholder="e.g. India, UAE, Europe" /></div>
+                    <div className="form-group"><label>Region</label><input type="text" placeholder="e.g. Your city or country" /></div>
                   </div>
                   <div className="form-group">
                     <label>Training Areas of Interest</label>
@@ -1354,42 +739,73 @@ const ProposalForm = ({ formRef }) => {
 };
 
 /* ─── FOOTER ──────────────────────────────────────────────────────────────── */
-const Footer = ({ onNavigate, scrollToForm }) => (
+const FOOTER_COLS = [
+  {
+    h: "About Us",
+    links: [
+      { l: "Company", go: "careers" },
+      { l: "Testimonials", go: "careers" },
+      { l: "Gallery", go: "careers" },
+      { l: "Contact Us", go: "careers" },
+    ],
+  },
+  {
+    h: "Training",
+    links: [
+      { l: "Catalog", go: "catalog" },
+      { l: "Become a Trainer", go: "careers" },
+    ],
+  },
+  {
+    h: "Gifting",
+    links: [
+      { l: "Printing Methods", go: "printing-methods" },
+    ],
+  },
+  {
+    h: "Work With Us",
+    links: [
+      { l: "Careers", go: "careers" },
+    ],
+  },
+];
+
+const Footer = ({ onNavigate }) => (
   <footer className="footer">
     <div className="sec-wrap">
       <div className="footer-grid">
-        <div>
+        <div className="footer-brand">
           <button className="footer-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => onNavigate("home")}>
-            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
-            Protech<span>Savvy</span>
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
+            ProTech<span>savvy</span>
           </button>
-          <p className="footer-tagline">B2B corporate training specialists helping organisations across India, the Middle East, and Europe build future-ready, high-performing teams.</p>
+          <p className="footer-tagline">B2B corporate training specialists helping organisations build future-ready, high-performing teams.</p>
         </div>
+        {FOOTER_COLS.map(col => (
+          <div key={col.h} className="footer-col">
+            <h4>{col.h}</h4>
+            <ul>
+              {col.links.map(({ l, go, section }) => (
+                <li key={l}>
+                  <a href="#" onClick={e => { e.preventDefault(); onNavigate(go, section ? { section } : undefined); }}>{l}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
         <div className="footer-col">
-          <h4>Training</h4>
+          <h4>Connect With Us</h4>
           <ul>
-            {["New-Age Technology", "Project-Based Training", "Induction Training", "Custom Programs"].map(l => <li key={l}><a href="#" onClick={scrollToForm}>{l}</a></li>)}
-          </ul>
-        </div>
-        <div className="footer-col">
-          <h4>AWS Programs</h4>
-          <ul>
-            {["Cloud Practitioner", "Solutions Architect", "Developer Associate", "DevOps Professional", "Security Specialty"].map(l => <li key={l}><a href="#">{l}</a></li>)}
-          </ul>
-        </div>
-        <div className="footer-col">
-          <h4>Company</h4>
-          <ul>
-            {["About Us", "Our Trainers", "Industries", "Global Markets", "Contact Us"].map(l => <li key={l}><a href="#">{l}</a></li>)}
+            <li><a href="tel:+9108031535534" className="footer-contact-link"><span className="footer-flag">🇮🇳</span> 080-3153534</a></li>
+            <li><a href="mailto:info@protechsavvy.com" className="footer-contact-link">info@protechsavvy.com</a></li>
           </ul>
         </div>
       </div>
       <div className="footer-bottom">
-        <span className="footer-copy">© 2026 ProtechSavvy. All rights reserved.</span>
+        <span className="footer-copy">© 2026 ProTechsavvy. All rights reserved.</span>
         <div className="footer-legal">
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Use</a>
-          <a href="#">Sitemap</a>
+          <a href="#" onClick={e => { e.preventDefault(); onNavigate("terms"); }}>Terms of Use</a>
+          <a href="#" onClick={e => { e.preventDefault(); onNavigate("privacy"); }}>Privacy Policy</a>
         </div>
       </div>
     </div>
@@ -1401,275 +817,6 @@ const Footer = ({ onNavigate, scrollToForm }) => (
    design system (Cormorant Garamond · DM Sans · JetBrains Mono).
    ════════════════════════════════════════════════════════════════════════════ */
 
-const HOME_V2_CSS = `
-/* ── 1. TICKER ─────────────────────────────────────────────────────────── */
-@keyframes hvTicker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-.hv-ticker{background:var(--navy);border-bottom:1px solid rgba(255,255,255,.07);overflow:hidden;position:relative}
-.hv-ticker-track{display:flex;width:max-content;animation:hvTicker 28s linear infinite}
-.hv-ticker-track:hover{animation-play-state:paused}
-.hv-ticker-seg{display:flex;align-items:center;gap:18px;padding:9px 34px;white-space:nowrap;
-  font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;color:rgba(255,255,255,.62)}
-.hv-ticker-seg em{font-style:normal;color:var(--gold2)}
-.hv-ticker-btn{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;
-  border-radius:100px;padding:4px 15px;font-size:11px;font-weight:600;font-family:'DM Sans',sans-serif;
-  letter-spacing:.02em;cursor:pointer;transition:filter .18s;flex-shrink:0}
-.hv-ticker-btn:hover{filter:brightness(1.12)}
-
-/* ── 3. HERO V2 ────────────────────────────────────────────────────────── */
-.hv-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center;
-  padding:76px 5% 70px;background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1E3A7A 100%);
-  position:relative;overflow:hidden}
-.hv-hero::before{content:'';position:absolute;top:-90px;right:-90px;width:540px;height:540px;border-radius:50%;
-  background:radial-gradient(circle,rgba(0,82,255,.12),transparent 70%);pointer-events:none}
-.hv-hero-left{position:relative;z-index:1}
-.hv-hero .hero-badge{margin-bottom:26px}
-.hv-hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(42px,5.4vw,70px);font-weight:300;
-  line-height:1.06;color:#fff;margin-bottom:22px;animation:fadeUp .5s ease .08s both}
-.hv-hero-title em{font-style:italic;color:#80C4FF}
-.hv-hero-sub{color:rgba(255,255,255,.66);font-size:16px;line-height:1.75;max-width:520px;
-  margin-bottom:34px;animation:fadeUp .5s ease .16s both}
-.hv-hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:36px;animation:fadeUp .5s ease .24s both}
-.hv-trust{display:flex;align-items:center;gap:16px;flex-wrap:wrap;animation:fadeUp .5s ease .32s both}
-.hv-trust-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;
-  text-transform:uppercase;color:rgba(255,255,255,.35)}
-.hv-trust-item{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:400;color:#fff;white-space:nowrap}
-.hv-trust-item b{color:var(--gold2);font-weight:600}
-.hv-trust-sep{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.25);flex-shrink:0}
-
-/* right rail — vertical quick-cards */
-.hv-rail{position:relative;z-index:1;animation:fadeUp .6s ease .3s both}
-.hv-rail-lbl{display:flex;align-items:center;justify-content:space-between;
-  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
-  color:rgba(255,255,255,.38);margin-bottom:14px;padding:0 4px}
-.hv-rail-lbl em{font-style:normal;color:var(--gold2)}
-.hv-vcards{display:flex;flex-direction:column;gap:10px}
-.hv-vcard{display:flex;align-items:center;gap:15px;width:100%;text-align:left;
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;
-  padding:16px 18px;backdrop-filter:blur(6px);cursor:pointer;transition:all .2s}
-.hv-vcard:hover{background:rgba(0,82,255,.16);border-color:rgba(0,82,255,.45);transform:translateX(4px)}
-.hv-vcard-ic{width:42px;height:42px;border-radius:11px;background:rgba(0,82,255,.2);
-  border:1px solid rgba(0,82,255,.35);display:flex;align-items:center;justify-content:center;
-  color:#80A8FF;flex-shrink:0}
-.hv-vcard-ic svg{stroke:#80A8FF}
-.hv-vcard-name{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:500;color:#fff;line-height:1.15}
-.hv-vcard-meta{font-size:11.5px;color:rgba(255,255,255,.48);margin-top:3px;
-  font-family:'JetBrains Mono',monospace;letter-spacing:.03em}
-.hv-vcard>svg{margin-left:auto;stroke:rgba(255,255,255,.4);flex-shrink:0;transition:transform .2s}
-.hv-vcard:hover>svg{transform:translateX(4px);stroke:#80C4FF}
-.hv-rail-cta{margin-top:12px;width:100%;background:transparent;border:1.5px solid rgba(184,146,74,.45);
-  color:var(--gold2);border-radius:var(--r);padding:12px;font-size:13px;font-weight:500;
-  font-family:'DM Sans',sans-serif;transition:all .2s;cursor:pointer}
-.hv-rail-cta:hover{background:rgba(184,146,74,.12);border-color:var(--gold2)}
-
-/* ── 5. LOGO MARQUEE ───────────────────────────────────────────────────── */
-.hv-logos{background:#fff;border-bottom:1px solid var(--bdrH);padding:34px 0 30px}
-.hv-logos-lbl{text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;
-  letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
-.hv-logos-wrap{overflow:hidden;width:100%;
-  mask-image:linear-gradient(to right,transparent 0%,#000 8%,#000 92%,transparent 100%);
-  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 8%,#000 92%,transparent 100%)}
-.hv-logos-track{display:flex;gap:18px;width:max-content;animation:hvTicker 24s linear infinite}
-.hv-logos-track:hover{animation-play-state:paused}
-.hv-logo-badge{background:var(--ivory);border:1px solid var(--bdrH);border-radius:12px;
-  padding:12px 26px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
-  min-width:160px;height:76px}
-.hv-logo-badge img{max-width:130px;max-height:50px;object-fit:contain;display:block;
-  filter:grayscale(1);opacity:.75;transition:filter .2s,opacity .2s}
-.hv-logo-badge:hover img{filter:none;opacity:1}
-
-/* ── 6. BRAND ARCHITECTURE ─────────────────────────────────────────────── */
-.hv-brand{background:var(--cream);border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);padding:84px 5%}
-.hv-brand-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:46px}
-.hv-bcard{position:relative;overflow:hidden;border-radius:var(--rl);padding:30px 28px 34px;
-  min-height:250px;display:flex;flex-direction:column;transition:transform .22s,box-shadow .22s}
-.hv-bcard:hover{transform:translateY(-4px);box-shadow:0 16px 44px rgba(11,30,61,.14)}
-.hv-bcard-tag{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.15em;
-  text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:7px}
-.hv-bcard h3{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:500;margin-bottom:5px;line-height:1.1}
-.hv-bcard-sub{font-size:12.5px;font-family:'JetBrains Mono',monospace;letter-spacing:.05em;margin-bottom:16px}
-.hv-bcard p{font-size:13.5px;line-height:1.7;max-width:290px}
-.hv-bcard-mono{position:absolute;right:-14px;bottom:-34px;font-family:'Cormorant Garamond',serif;
-  font-size:150px;font-weight:600;line-height:1;pointer-events:none;user-select:none}
-.hv-bcard.parent{background:linear-gradient(150deg,var(--navy),var(--navy2));color:rgba(255,255,255,.6)}
-.hv-bcard.parent .hv-bcard-tag{color:var(--gold2)}
-.hv-bcard.parent h3{color:#fff}
-.hv-bcard.parent .hv-bcard-sub{color:rgba(255,255,255,.45)}
-.hv-bcard.parent .hv-bcard-mono{color:rgba(255,255,255,.06)}
-.hv-bcard.train{background:#fff;border:1px solid var(--bdr);border-top:3px solid var(--blue);color:var(--muted)}
-.hv-bcard.train .hv-bcard-tag{color:var(--blue)}
-.hv-bcard.train h3{color:var(--navy)}
-.hv-bcard.train .hv-bcard-sub{color:var(--muted)}
-.hv-bcard.train .hv-bcard-mono{color:rgba(0,82,255,.06)}
-.hv-bcard.gift{background:#fff;border:1px solid var(--bdr);border-top:3px solid var(--gold);color:var(--muted)}
-.hv-bcard.gift .hv-bcard-tag{color:var(--gold3)}
-.hv-bcard.gift h3{color:var(--navy)}
-.hv-bcard.gift .hv-bcard-sub{color:var(--muted)}
-.hv-bcard.gift .hv-bcard-mono{color:rgba(184,146,74,.1)}
-
-/* ── 7. SERVICES TABS ──────────────────────────────────────────────────── */
-.hv-svc{background:var(--ivory);padding:84px 5%}
-.hv-svc-tabs{display:flex;gap:10px;margin:40px 0 34px;flex-wrap:wrap}
-.hv-svc-tab{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--bdr);
-  border-radius:100px;padding:11px 24px 11px 14px;cursor:pointer;transition:all .18s;
-  font-family:'DM Sans',sans-serif}
-.hv-svc-tab:hover{border-color:rgba(0,82,255,.3)}
-.hv-svc-tab.active{background:var(--navy);border-color:var(--navy)}
-.hv-svc-tab-num{width:30px;height:30px;border-radius:50%;background:var(--cream);
-  display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;
-  font-size:11px;font-weight:600;color:var(--gold3);flex-shrink:0;transition:all .18s}
-.hv-svc-tab.active .hv-svc-tab-num{background:rgba(184,146,74,.22);color:var(--gold2)}
-.hv-svc-tab-name{font-size:14px;font-weight:500;color:var(--navy)}
-.hv-svc-tab.active .hv-svc-tab-name{color:#fff}
-.hv-svc-panel{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:start;animation:fadeIn .28s ease}
-.hv-svc-main{background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);padding:34px}
-.hv-svc-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--gold3);margin-bottom:10px}
-.hv-svc-main h3{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;
-  color:var(--navy);margin-bottom:10px;line-height:1.15}
-.hv-svc-main h3 em{font-style:italic;color:var(--blue)}
-.hv-svc-desc{font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:26px;max-width:520px}
-.hv-feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;margin-bottom:26px}
-.hv-feat{display:flex;gap:12px;align-items:flex-start}
-.hv-feat-dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));
-  flex-shrink:0;margin-top:6px}
-.hv-feat strong{display:block;font-size:14px;font-weight:500;color:var(--navy);margin-bottom:3px}
-.hv-feat span{font-size:12.5px;color:var(--muted);line-height:1.55}
-.hv-svc-link{display:inline-flex;align-items:center;gap:7px;color:var(--blue);font-size:13.5px;
-  font-weight:500;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;
-  transition:gap .18s;padding:0}
-.hv-svc-link:hover{gap:11px}
-.hv-svc-link svg{stroke:var(--blue)}
-.hv-tiers{background:linear-gradient(160deg,var(--navy),var(--navy2));border-radius:var(--rl);
-  padding:26px 24px;position:relative;overflow:hidden}
-.hv-tiers::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;
-  border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.16),transparent 70%);pointer-events:none}
-.hv-tiers-lbl{display:flex;justify-content:space-between;align-items:center;
-  font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;
-  color:rgba(255,255,255,.4);margin-bottom:16px;position:relative;z-index:1}
-.hv-tiers-lbl em{font-style:normal;color:var(--gold2)}
-.hv-tier{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:15px 16px;margin-bottom:10px;
-  position:relative;z-index:1;transition:background .2s,border-color .2s}
-.hv-tier:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
-.hv-tier-ic{width:36px;height:36px;border-radius:9px;background:rgba(184,146,74,.16);
-  border:1px solid rgba(184,146,74,.35);display:flex;align-items:center;justify-content:center;
-  flex-shrink:0;color:var(--gold2)}
-.hv-tier-ic svg{stroke:var(--gold2)}
-.hv-tier-name{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:500;color:#fff;line-height:1.1}
-.hv-tier-desc{font-size:12px;color:rgba(255,255,255,.5);line-height:1.55;margin-top:4px}
-.hv-tier-meta{margin-left:auto;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:10px;
-  color:var(--gold2);background:rgba(184,146,74,.12);border:1px solid rgba(184,146,74,.3);
-  border-radius:100px;padding:4px 10px;white-space:nowrap;align-self:flex-start}
-.hv-tiers-cta{width:100%;margin-top:6px;background:linear-gradient(135deg,var(--blue),var(--blue2));
-  color:#fff;border:none;border-radius:9px;padding:12px;font-size:13.5px;font-weight:500;
-  font-family:'DM Sans',sans-serif;cursor:pointer;transition:filter .2s;position:relative;z-index:1}
-.hv-tiers-cta:hover{filter:brightness(1.1)}
-
-/* ── 8. WHY V2 ─────────────────────────────────────────────────────────── */
-.hv-why{background:var(--navy);padding:84px 5%;position:relative;overflow:hidden}
-.hv-why::before{content:'';position:absolute;top:-80px;left:-80px;width:400px;height:400px;border-radius:50%;
-  background:radial-gradient(circle,rgba(0,82,255,.09),transparent 70%);pointer-events:none}
-.hv-why .sec-wrap{position:relative;z-index:1}
-.hv-why .sec-tag{color:var(--gold2)}
-.hv-why .sec-title{color:#fff}
-.hv-why .sec-title em{color:#80C4FF}
-.hv-why .sec-sub{color:rgba(255,255,255,.5)}
-.hv-why-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:44px 0 26px}
-.hv-why-stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);padding:26px 24px}
-.hv-why-stat-num{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,3.6vw,48px);
-  font-weight:300;color:var(--gold2);line-height:1}
-.hv-why-stat-lbl{font-size:12.5px;color:rgba(255,255,255,.48);margin-top:7px}
-.hv-quote{background:rgba(0,82,255,.1);border:1px solid rgba(0,82,255,.25);border-radius:var(--rl);
-  padding:30px 34px;margin-bottom:26px}
-.hv-quote p{font-family:'Cormorant Garamond',serif;font-size:clamp(19px,2.2vw,24px);font-weight:300;
-  font-style:italic;color:#fff;line-height:1.5;margin-bottom:12px}
-.hv-quote span{font-size:12.5px;color:rgba(255,255,255,.45);font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
-.hv-why-points{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
-.hv-why-point{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
-  padding:26px 24px;transition:background .3s}
-.hv-why-point:hover{background:rgba(255,255,255,.08)}
-.hv-why-point-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold2);
-  letter-spacing:.1em;margin-bottom:14px}
-.hv-why-point h4{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:400;color:#fff;margin-bottom:8px}
-.hv-why-point p{font-size:12.5px;color:rgba(255,255,255,.45);line-height:1.65}
-
-/* ── 9. GIFTING SPOTLIGHT ──────────────────────────────────────────────── */
-.hv-gift{background:var(--ivory);padding:84px 5%;border-bottom:1px solid var(--bdr)}
-.hv-gift-grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
-.hv-gift .sec-tag{color:var(--gold)}
-.hv-gift-cats{display:flex;flex-direction:column;gap:10px;margin:26px 0}
-.hv-gift-cat{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--bdr);
-  border-radius:12px;padding:14px 18px;transition:all .2s;cursor:pointer;width:100%;text-align:left}
-.hv-gift-cat:hover{border-color:rgba(184,146,74,.45);background:rgba(184,146,74,.05);transform:translateX(4px)}
-.hv-gift-cat-ic{width:38px;height:38px;border-radius:10px;background:rgba(184,146,74,.1);
-  border:1px solid rgba(184,146,74,.28);display:flex;align-items:center;justify-content:center;
-  color:var(--gold3);flex-shrink:0}
-.hv-gift-cat-ic svg{stroke:var(--gold3)}
-.hv-gift-cat strong{display:block;font-size:14.5px;font-weight:500;color:var(--navy)}
-.hv-gift-cat span{font-size:12px;color:var(--muted)}
-.hv-gift-btns{display:flex;gap:12px;flex-wrap:wrap}
-.hv-gift-btn{background:var(--navy);color:#fff;border:none;padding:13px 26px;border-radius:var(--r);
-  font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .2s;
-  display:inline-flex;align-items:center;gap:8px}
-.hv-gift-btn:hover{background:var(--blue)}
-.hv-gift-btn svg{stroke:#fff}
-.hv-gift-btn.ghost{background:transparent;border:1.5px solid var(--bdr);color:var(--navy)}
-.hv-gift-btn.ghost:hover{border-color:var(--gold);color:var(--gold3);background:rgba(184,146,74,.06)}
-.hv-gift-visual{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.hv-gift-mini{background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);padding:22px;
-  transition:all .22s}
-.hv-gift-mini:hover{border-color:rgba(184,146,74,.4);box-shadow:0 10px 30px rgba(184,146,74,.12);transform:translateY(-3px)}
-.hv-gift-mini-ic{width:40px;height:40px;border-radius:10px;
-  background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;
-  justify-content:center;margin-bottom:14px;color:#fff;box-shadow:0 4px 12px rgba(184,146,74,.3)}
-.hv-gift-mini-ic svg{stroke:#fff}
-.hv-gift-mini h4{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:500;
-  color:var(--navy);margin-bottom:5px}
-.hv-gift-mini p{font-size:12px;color:var(--muted);line-height:1.55}
-.hv-gift-mini.wide{grid-column:1/-1;display:flex;align-items:center;gap:16px;
-  background:linear-gradient(135deg,var(--navy),var(--navy2));border:none}
-.hv-gift-mini.wide .hv-gift-mini-ic{margin-bottom:0;flex-shrink:0}
-.hv-gift-mini.wide h4{color:#fff;margin-bottom:2px}
-.hv-gift-mini.wide p{color:rgba(255,255,255,.5)}
-
-/* ── 10. HOW IT WORKS ──────────────────────────────────────────────────── */
-.hv-how{background:var(--cream);border-top:1px solid var(--bdr);padding:84px 5%}
-.hv-how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:46px}
-.hv-step{background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);padding:28px 26px;
-  position:relative;transition:all .22s;display:flex;flex-direction:column}
-.hv-step:hover{transform:translateY(-3px);box-shadow:0 12px 34px rgba(0,82,255,.09);border-color:rgba(0,82,255,.25)}
-.hv-step-num{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:300;
-  color:rgba(0,82,255,.18);line-height:1;margin-bottom:16px}
-.hv-step h4{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;
-  color:var(--navy);margin-bottom:9px}
-.hv-step p{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:18px}
-.hv-step-when{margin-top:auto;align-self:flex-start;font-family:'JetBrains Mono',monospace;
-  font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold3);
-  background:rgba(184,146,74,.1);border:1px solid rgba(184,146,74,.28);border-radius:100px;padding:5px 12px}
-.hv-step-arrow{position:absolute;top:32px;right:-15px;z-index:2;color:var(--gold);display:flex}
-.hv-step-arrow svg{stroke:var(--gold)}
-
-/* ── RESPONSIVE ────────────────────────────────────────────────────────── */
-@media(max-width:1024px){
-  .hv-brand-grid{grid-template-columns:1fr;max-width:520px}
-  .hv-why-points{grid-template-columns:1fr 1fr}
-}
-@media(max-width:960px){
-  .hv-hero{grid-template-columns:1fr;gap:44px}
-  .hv-svc-panel{grid-template-columns:1fr}
-  .hv-gift-grid{grid-template-columns:1fr;gap:36px}
-  .hv-how-grid{grid-template-columns:1fr 1fr}
-  .hv-step-arrow{display:none}
-}
-@media(max-width:600px){
-  .hv-why-stats{grid-template-columns:1fr 1fr}
-  .hv-why-points{grid-template-columns:1fr}
-  .hv-how-grid{grid-template-columns:1fr}
-  .hv-feat-grid{grid-template-columns:1fr}
-  .hv-trust{gap:10px}
-  .hv-gift-visual{grid-template-columns:1fr}
-}
-`;
 
 /* ─── EXTRA ICONS (Home V2 only) ───────────────────────────────────────────── */
 const IcGift = ({ s = 18 }) => <Ic size={s} d={<><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 001 1h12a1 1 0 001-1v-8M12 8v13"/><path d="M12 8c-2-4-7-3-6 0 .6 1.8 4 1.5 6 0zm0 0c2-4 7-3 6 0-.6 1.8-4 1.5-6 0z"/></>} />;
@@ -1683,8 +830,7 @@ const IcTag = ({ s = 16 }) => <Ic size={s} d={<><path d="M20.6 13.4L11 3.8A2 2 0
 const TickerSeg = ({ scrollToForm }) => (
   <span className="hv-ticker-seg">
     <em>✦</em> One Partner for Corporate Training &amp; Gifting
-    <em>·</em> Trusted by 100+ enterprises across India, Middle East &amp; Europe
-    <em>·</em> Get a free training needs assessment
+    <em>·</em> Trusted by 100+ enterprises
     <button className="hv-ticker-btn" onClick={scrollToForm}>Request Now →</button>
   </span>
 );
@@ -1709,7 +855,7 @@ const HeroV2 = ({ navigate, scrollToForm }) => (
     <div className="hv-hero-left">
       <div className="hero-badge">
         <span className="hero-badge-dot" />
-        <span>Bengaluru-Based · Serving India, ME &amp; Europe</span>
+        <span>Bengaluru-Based</span>
       </div>
       <h1 className="hv-hero-title">Unified <em>Learning</em><br />&amp; Gifting Solutions.</h1>
       <p className="hv-hero-sub">Corporate training and premium bulk gifting — one team, one point of accountability, zero vendor juggling.</p>
@@ -1728,7 +874,7 @@ const HeroV2 = ({ navigate, scrollToForm }) => (
     </div>
 
     <div className="hv-rail">
-      <div className="hv-rail-lbl"><span>ProtechSavvy Platform</span><em>End-to-End</em></div>
+      <div className="hv-rail-lbl"><span>ProTechsavvy Platform</span><em>End-to-End</em></div>
       <div className="hv-vcards">
         {HV_RAIL.map(v => (
           <button key={v.name} className="hv-vcard" onClick={() => navigate(v.go)}>
@@ -1767,12 +913,12 @@ const BrandArch = () => (
       <div style={{ maxWidth: 580 }}>
         <div className="sec-tag">Brand Architecture</div>
         <h2 className="sec-title">Two verticals.<br /><em>One partner.</em></h2>
-        <p className="sec-sub">ProtechSavvy unifies enterprise learning and corporate gifting under one leadership — every engagement handled to the same premium standard, with zero accountability gaps.</p>
+        <p className="sec-sub">ProTechsavvy unifies enterprise learning and corporate gifting under one leadership — every engagement handled to the same premium standard, with zero accountability gaps.</p>
       </div>
       <div className="hv-brand-grid">
         <div className="hv-bcard parent">
           <div className="hv-bcard-tag">✦ Parent Brand · Single Point of Accountability</div>
-          <h3>ProtechSavvy</h3>
+          <h3>ProTechsavvy</h3>
           <div className="hv-bcard-sub">Unified Learning &amp; Gifting</div>
           <p>The brand that orchestrates it all. Professional, reliable and outcome-driven — one contract, one SLA, one team answerable for everything.</p>
           <span className="hv-bcard-mono">PS</span>
@@ -1826,7 +972,7 @@ const HV_SERVICES = [
       { t: "50,000+ Products Curated", d: "Apparel, tech, drinkware, bags and stationery from trusted brands." },
       { t: "Full Custom Branding", d: "Logo and message customisation on every item, at any volume." },
       { t: "Direct-from-Manufacturer", d: "Bulk pricing backed by direct brand tie-ups — save up to 70%." },
-      { t: "100% On-Time Delivery", d: "Reliable dispatch across India, the Middle East and Europe." },
+      { t: "100% On-Time Delivery", d: "Reliable dispatch, every time." },
     ],
     cta: { label: "Browse the Gifting Marketplace", go: "gifting" },
     tiersLabel: "Gifting Tiers", tiersBrand: "PTS Gifting",
@@ -1904,7 +1050,7 @@ const HV_WHY_STATS = [
 ];
 const HV_WHY_POINTS = [
   { t: "One Partner, Zero Juggling", d: "Training and gifting — one team, one SLA. No more vendor chaos across your L&D and admin calendar." },
-  { t: "Multi-Market Delivery", d: "On-ground and virtual delivery across India, UAE, Saudi Arabia, Qatar, the UK and Europe — with local compliance knowledge." },
+  { t: "Multi-Market Delivery", d: "On-ground and virtual delivery across multiple markets — with local compliance knowledge." },
   { t: "Proactive, Not Reactive", d: "Batches pre-planned, assessments scheduled, gifting deadlines tracked — we flag things before you have to ask." },
   { t: "Enterprise & GCC Ready", d: "MSAs, SLAs, compliance documentation and reporting standards built for large organisations and capability centres." },
 ];
@@ -1913,7 +1059,7 @@ const WhyV2 = () => (
   <section className="hv-why">
     <div className="sec-wrap">
       <div style={{ maxWidth: 560 }}>
-        <div className="sec-tag">Why ProtechSavvy</div>
+        <div className="sec-tag">Why ProTechsavvy</div>
         <h2 className="sec-title">The partner your<br /><em>teams deserve.</em></h2>
       </div>
       <div className="hv-why-stats">
@@ -1925,7 +1071,7 @@ const WhyV2 = () => (
         ))}
       </div>
       <div className="hv-quote">
-        <p>"ProtechSavvy took our L&D calendar from scattered vendors to one accountable partner. Programs land on time, and our teams actually rate the trainers."</p>
+        <p>"ProTechsavvy took our L&D calendar from scattered vendors to one accountable partner. Programs land on time, and our teams actually rate the trainers."</p>
         <span>— L&amp;D Head, Global Capability Centre · Bengaluru</span>
       </div>
       <div className="hv-why-points">
@@ -1943,7 +1089,7 @@ const WhyV2 = () => (
 
 /* ─── 9. GIFTING SPOTLIGHT ─────────────────────────────────────────────────── */
 const hvGiftCats = () => [
-  { ic: <IcBox s={17} />,   t: "Corporate Hampers",       d: "For clients, employees & key partners" },
+  { ic: <IcBox s={17} />,   t: "Corporate Gifting",       d: "For clients, employees & business partners" },
   { ic: <IcSpark s={17} />, t: "Festive Collections",     d: "Diwali, Christmas, Women's Day & more" },
   { ic: <IcTag s={17} />,   t: "Branded Merchandise",     d: "Apparel, tech, drinkware & bags with your logo" },
   { ic: <IcLeaf s={17} />,  t: "Sustainable Gifting",     d: "Eco-conscious choices for mindful brands" },
@@ -1952,7 +1098,7 @@ const hvGiftMinis = () => [
   { ic: <IcHeart s={17} />, t: "Employee Recognition", d: "Anniversaries, onboarding kits and milestones." },
   { ic: <IcTrend s={17} />, t: "Client Gifting",       d: "Lasting impressions on prospects and partners." },
   { ic: <IcEdit s={17} />,  t: "Custom Branding",      d: "Full logo and message customisation on every item." },
-  { ic: <IcTruck s={17} />, t: "Pan-Region Delivery",  d: "On-time dispatch across India, ME and Europe." },
+  { ic: <IcTruck s={17} />, t: "Pan-Region Delivery",  d: "On-time dispatch, every time." },
 ];
 
 const GiftingSpotlight = ({ navigate, scrollToForm }) => (
@@ -1960,7 +1106,7 @@ const GiftingSpotlight = ({ navigate, scrollToForm }) => (
     <div className="sec-wrap">
       <div className="hv-gift-grid">
         <div>
-          <div className="sec-tag">ProtechSavvy Gifting</div>
+          <div className="sec-tag">ProTechsavvy Gifting</div>
           <h2 className="sec-title">Every gift tells<br />a story. <em>Make it yours.</em></h2>
           <div className="hv-gift-cats">
             {hvGiftCats().map(c => (
@@ -1986,7 +1132,7 @@ const GiftingSpotlight = ({ navigate, scrollToForm }) => (
           <div className="hv-gift-mini wide">
             <div className="hv-gift-mini-ic"><IcGift s={18} /></div>
             <div>
-              <h4>Save up to 70% on bulk orders</h4>
+              <h4>Save big on bulk orders</h4>
               <p>Direct brand tie-ups and high-volume sourcing — price-match guaranteed.</p>
             </div>
           </div>
@@ -1998,10 +1144,10 @@ const GiftingSpotlight = ({ navigate, scrollToForm }) => (
 
 /* ─── 10. HOW IT WORKS ─────────────────────────────────────────────────────── */
 const HV_STEPS = [
-  { n: "01", t: "Discovery Call",    d: "A 30-minute conversation about your teams, goals, timelines and budget. We listen first, then propose.",              when: "Week 1" },
-  { n: "02", t: "Custom Proposal",   d: "A tailored plan for training, gifting or both — transparent pricing, clear deliverables, no generic packages.",      when: "Week 1–2" },
-  { n: "03", t: "Onboarding & Delivery", d: "Batches scheduled, trainers assigned, gifting sourced and branded — with zero disruption to your calendar.",      when: "Week 2–3" },
-  { n: "04", t: "Measure & Grow",    d: "Assessment reports shared, feedback reviewed, and the next quarter planned. Your partnership, ongoing.",              when: "Ongoing" },
+  { n: "01", t: "Discovery Call",    d: "A 30-minute conversation about your teams, goals, timelines and budget. We listen first, then propose." },
+  { n: "02", t: "Custom Proposal",   d: "A tailored plan for training, gifting or both — transparent pricing, clear deliverables, no generic packages." },
+  { n: "03", t: "Onboarding & Delivery", d: "Batches scheduled, trainers assigned, gifting sourced and branded — with zero disruption to your calendar." },
+  { n: "04", t: "Measure & Grow",    d: "Assessment reports shared, feedback reviewed, and the next quarter planned. Your partnership, ongoing." },
 ];
 
 const HowItWorks = () => (
@@ -2018,7 +1164,6 @@ const HowItWorks = () => (
             <div className="hv-step-num">{s.n}</div>
             <h4>{s.t}</h4>
             <p>{s.d}</p>
-            <span className="hv-step-when">{s.when}</span>
             {i < HV_STEPS.length - 1 && <span className="hv-step-arrow"><IcSteps s={22} /></span>}
           </div>
         ))}
@@ -2111,14 +1256,14 @@ const CourseDetailPage = ({ course, onBack }) => {
   return (
     <>
       <div className="cd-topbar">
-        <span className="tb-item"><IcMail /> training@protecht-savvy.com</span>
+        <span className="tb-item"><IcMail /> training@protechsavvy.com</span>
         <span className="tb-sep" />
-        <span className="tb-item"><IcPhone /> 080-31535341</span>
+        <span className="tb-item"><IcPhone /> 080-3153534</span>
       </div>
       <nav className="cd-nav">
         <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
-          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
-          Protech<span>Savvy</span>
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
+          ProTech<span>savvy</span>
         </button>
         <div className="cd-nav-right">
           <button className="cd-back" onClick={onBack}><IcChevD s={16} style={{ transform: "rotate(90deg)" }} /> All Programs</button>
@@ -2146,7 +1291,7 @@ const CourseDetailPage = ({ course, onBack }) => {
               ))}
             </div>
             <div className="feat-chips">
-              {[["Hands-on Labs", <IcFlask s={13} />], ["Expert Instructors", <IcAward s={13} />], ["India · ME · Europe", <IcGlobe s={13} />]].map(([l, ic]) => (
+              {[["Hands-on Labs", <IcFlask s={13} />], ["Expert Instructors", <IcAward s={13} />]].map(([l, ic]) => (
                 <span key={l} className="feat-chip">{ic}{l}</span>
               ))}
             </div>
@@ -2237,15 +1382,15 @@ const CourseDetailPage = ({ course, onBack }) => {
         <div className="sec-wrap">
           <div className="footer-bottom">
             <button className="footer-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
-              <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
-              Protech<span>Savvy</span>
+              <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
+              ProTech<span>savvy</span>
             </button>
             <div className="footer-legal">
               <a href="#" onClick={onBack}>Training Catalog</a>
               <a href="#">Contact</a>
               <a href="#">Privacy Policy</a>
             </div>
-            <span className="footer-copy">© 2026 ProtechSavvy</span>
+            <span className="footer-copy">© 2026 ProTechsavvy</span>
           </div>
         </div>
       </footer>
@@ -2254,265 +1399,8 @@ const CourseDetailPage = ({ course, onBack }) => {
 };
 
 /* ════════════════════════════════════════════════════════════════════════════
-   GIFTING — CorporateGyft-style marketplace, ProtechSavvy theme
+   GIFTING — CorporateGyft-style marketplace, ProTechsavvy theme
    ════════════════════════════════════════════════════════════════════════════ */
-const GIFT_CSS = `
-/* ── GIFT NAV ── */
-.gn{position:sticky;top:0;z-index:200;background:rgba(250,248,245,.97);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr)}
-.gn-top{display:flex;align-items:center;gap:24px;padding:14px 5%;max-width:1320px;margin:0 auto}
-.gn-search{flex:1;display:flex;align-items:center;background:#fff;border:1.5px solid var(--bdrH);border-radius:100px;padding:4px 5px 4px 20px;transition:border-color .18s,box-shadow .18s;max-width:560px}
-.gn-search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--bp)}
-.gn-search input{flex:1;border:none;outline:none;background:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);padding:8px 0}
-.gn-search input::placeholder{color:var(--muted)}
-.gn-search-btn{width:38px;height:38px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:background .18s}
-.gn-search-btn:hover{background:var(--navy)}
-.gn-search-btn svg{stroke:#fff}
-.gn-actions{display:flex;align-items:center;gap:22px}
-.gn-sales{background:var(--navy);color:#fff;border:none;padding:12px 26px;border-radius:var(--r);font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .2s}
-.gn-sales:hover{background:var(--blue)}
-.gn-contact{display:flex;flex-direction:column;gap:3px}
-.gn-contact a{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);transition:color .18s}
-.gn-contact a:hover{color:var(--navy)}
-.gn-contact svg{stroke:var(--gold);flex-shrink:0}
-.gn-cart{position:relative;cursor:pointer;color:var(--navy)}
-.gn-cart svg{stroke:var(--navy)}
-.gn-cart-dot{position:absolute;top:-6px;right:-8px;background:var(--gold);color:#fff;font-size:10px;font-weight:600;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace}
-.gn-cats{border-top:1px solid var(--bdr);background:rgba(250,248,245,.6)}
-.gn-cats-inner{display:flex;align-items:center;gap:4px;padding:0 5%;max-width:1320px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
-.gn-cats-inner::-webkit-scrollbar{display:none}
-.gn-cat{font-size:13.5px;color:var(--ink);padding:14px 16px;white-space:nowrap;cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;border-bottom:2px solid transparent;transition:color .16s,border-color .16s;line-height:1.3;text-align:left;text-decoration:none;display:inline-block}
-.gn-cat:hover,.gn-cat.gn-cat-open{color:var(--blue);border-bottom-color:var(--blue)}
-.gn-cat.gn-seasonal{color:var(--gold3)}
-.gn-cat.gn-seasonal:hover,.gn-cat.gn-seasonal.gn-cat-open{color:var(--gold);border-bottom-color:var(--gold)}
-
-/* mega dropdown – sidebar layout */
-.gn-mega{position:absolute;left:0;right:0;top:100%;background:#fff;border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);box-shadow:0 26px 50px rgba(11,30,61,.13);z-index:210;animation:tpSlide .2s ease}
-.gn-mega-inner{max-width:1320px;margin:0 auto;display:flex}
-.gn-mega-sidebar{width:230px;flex-shrink:0;background:#f7f5f2;border-right:1px solid var(--bdr);padding:6px 0;display:flex;flex-direction:column}
-.gn-mega-sitem{font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);padding:8px 22px;cursor:pointer;transition:background .14s,color .14s;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
-.gn-mega-sitem:hover,.gn-mega-sitem.active{background:#fff;color:var(--blue);font-weight:600}
-.gn-mega-sitem svg{stroke:var(--muted);flex-shrink:0}
-.gn-mega-sitem.active svg,.gn-mega-sitem:hover svg{stroke:var(--blue)}
-.gn-mega-panel{flex:0 0 auto;padding:12px 36px 16px;overflow-y:auto}
-.gn-mega-panel-group{margin-bottom:0}
-.gn-mega-panel-title{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;color:#c0392b;padding-bottom:7px;margin-bottom:8px;border-bottom:1.5px solid var(--bdr)}
-.gn-mega-panel-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.gn-mega-panel-list li a{font-size:14px;color:var(--ink);text-decoration:none;display:block;transition:color .14s,padding .14s}
-.gn-mega-panel-list li a:hover{color:var(--blue);padding-left:4px}
-@media (hover:none){.gn-mega{display:none}}
-@media(max-width:900px){.gn-mega-sidebar{width:180px}}
-@media(max-width:600px){.gn-mega-inner{flex-direction:column}.gn-mega-sidebar{width:100%;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--bdr)}}
-
-/* ── GIFT HERO ── */
-.gh{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1E3A7A 100%);position:relative;overflow:hidden}
-.gh::before{content:'';position:absolute;top:-90px;right:-90px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.13),transparent 70%);pointer-events:none}
-.gh-inner{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:70px 5% 78px;position:relative;z-index:1}
-.gh-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(184,146,74,.16);border:1px solid rgba(184,146,74,.4);border-radius:100px;padding:6px 16px;margin-bottom:24px;animation:fadeUp .5s ease both}
-.gh-badge-dot{width:7px;height:7px;border-radius:50%;background:var(--gold2);animation:pulse 2s ease-in-out infinite;flex-shrink:0}
-.gh-badge span{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
-.gh-title{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,5vw,62px);font-weight:300;line-height:1.08;color:#fff;margin-bottom:20px;animation:fadeUp .5s ease .08s both}
-.gh-pill{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 18px;font-family:'DM Sans',sans-serif;font-size:18px;font-weight:500;color:#80C4FF;margin-bottom:26px;animation:fadeUp .5s ease .16s both}
-.gh-trust{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,2.6vw,30px);font-weight:300;color:rgba(255,255,255,.85);margin-bottom:34px;animation:fadeUp .5s ease .24s both}
-.gh-trust strong{color:var(--gold2);font-weight:600;font-size:1.5em}
-.gh-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;animation:fadeUp .5s ease .32s both}
-.gh-cta{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;padding:15px 34px;border-radius:var(--r);font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;box-shadow:0 4px 20px rgba(0,82,255,.35);transition:all .2s;display:inline-flex;align-items:center;gap:8px}
-.gh-cta:hover{transform:translateY(-1px);filter:brightness(1.1)}
-.gh-cta svg{stroke:#fff}
-.gh-tel{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500;color:#80A8FF}
-.gh-tel svg{stroke:#80A8FF}
-/* hero visual */
-.gh-visual{position:relative;height:420px;animation:fadeUp .6s ease .3s both}
-.gh-gift{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.gh-gift svg{width:340px;height:auto;filter:drop-shadow(20px 30px 50px rgba(0,0,0,.35));animation:float 6s ease-in-out infinite}
-.gh-fcard{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 18px;backdrop-filter:blur(8px);display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
-.gh-fcard svg{stroke:var(--gold2);flex-shrink:0}
-.gh-fcard-t{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:500;color:#fff;line-height:1}
-.gh-fcard-s{font-size:11px;color:rgba(255,255,255,.55);margin-top:3px}
-.gh-fc1{top:18px;left:-8px;animation:floatB 6s ease-in-out .6s infinite}
-.gh-fc2{top:46%;right:-14px;animation:floatB 6s ease-in-out 1.2s infinite}
-.gh-fc3{bottom:14px;left:24px;animation:floatB 6s ease-in-out 1.8s infinite}
-
-/* ── BANNER STRIP ── */
-.gban{background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);padding:15px 5%;text-align:center}
-.gban span{font-family:'DM Sans',sans-serif;font-size:14.5px;font-weight:500;letter-spacing:.01em;color:#fff}
-
-/* ── POPULAR CATEGORIES ── */
-.pcat{background:var(--ivory);padding:78px 5%}
-.pcat-inner{max-width:1200px;margin:0 auto}
-.pcat-hdr{text-align:center;margin-bottom:46px}
-.pcat-hdr h2{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,4vw,46px);font-weight:300;color:var(--navy);line-height:1.15}
-.pcat-hdr h2 em{font-style:italic;color:var(--blue)}
-.pcat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:22px 18px}
-.pcat-card{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:14px;font-family:'DM Sans',sans-serif;transition:transform .22s}
-.pcat-card:hover{transform:translateY(-5px)}
-.pcat-img{width:100%;aspect-ratio:1/1;background:#fff;border:1px solid var(--bdrH);border-radius:16px;overflow:hidden;position:relative;transition:box-shadow .22s,border-color .22s}
-.pcat-card:hover .pcat-img{box-shadow:0 14px 34px rgba(0,82,255,.13);border-color:rgba(0,82,255,.22)}
-.pcat-img img{width:100%;height:100%;object-fit:cover;display:block}
-.pcat-name{font-size:14.5px;font-weight:500;color:var(--navy);text-align:center;line-height:1.35}
-
-/* image-slot placeholder (shared) */
-.imgslot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:rgba(11,30,61,.2);background:var(--cream)}
-.imgslot svg{stroke:rgba(11,30,61,.22)}
-.imgslot span{font-size:9.5px;font-family:'JetBrains Mono',monospace;letter-spacing:.12em}
-
-/* ── OUR PROMISE ── */
-.promise{background:#fff;padding:78px 5%;border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr)}
-.promise-inner{max-width:1080px;margin:0 auto}
-.promise-hdr{text-align:center;margin-bottom:48px}
-.promise-hdr h2{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,3.6vw,42px);font-weight:300;color:var(--navy)}
-.promise-hdr h2 em{font-style:italic;color:var(--gold)}
-.promise-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.promise-card{text-align:center;padding:14px 18px}
-.promise-stamp{width:120px;height:120px;margin:0 auto 22px}
-.promise-card h3{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;color:var(--navy);margin-bottom:10px}
-.promise-card p{font-size:13.5px;color:var(--muted);line-height:1.7;max-width:300px;margin:0 auto}
-
-/* ── OUR CLIENTS ── */
-.clients{background:var(--cream);padding:74px 0 60px}
-.clients-inner{max-width:1160px;margin:0 auto;padding:0 5%}
-.clients-hdr{display:flex;align-items:center;gap:24px;justify-content:center;margin-bottom:20px}
-.clients-hdr::before,.clients-hdr::after{content:'';height:1px;flex:1;max-width:180px;background:var(--bdr)}
-.clients-hdr h2{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,3.4vw,40px);font-weight:300;color:var(--navy);white-space:nowrap}
-.clients-sub{text-align:center;font-size:14.5px;color:var(--muted);line-height:1.7;max-width:680px;margin:0 auto 40px}
-@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-.clients-ticker-wrap{overflow:hidden;width:100%;padding:8px 0;mask-image:linear-gradient(to right,transparent 0%,#000 8%,#000 92%,transparent 100%);-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 8%,#000 92%,transparent 100%)}
-.clients-ticker{display:flex;gap:20px;width:max-content;animation:ticker-scroll 22s linear infinite}
-.clients-ticker:hover{animation-play-state:paused}
-.client-badge{background:#fff;border-radius:14px;padding:14px 28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;min-width:180px;height:96px;border:1.5px solid rgba(0,0,0,.07);box-shadow:0 2px 8px rgba(0,0,0,.05)}
-.client-badge img{max-width:150px;max-height:64px;object-fit:contain;display:block}
-.client-badge img.client-logo-big{max-width:210px;max-height:88px}
-
-/* ── BULK FORM ── */
-.bulk{background:var(--ivory);padding:84px 5%}
-.bulk-card{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1fr 1.05fr;background:#fff;border:1px solid var(--bdr);border-radius:22px;overflow:hidden;box-shadow:0 8px 50px rgba(0,82,255,.07)}
-.bulk-left{padding:54px 46px;background:linear-gradient(160deg,var(--navy),var(--navy2));position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
-.bulk-left::before{content:'';position:absolute;top:-70px;right:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.16),transparent 70%);pointer-events:none}
-.bulk-left-in{position:relative;z-index:1}
-.bulk-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);margin-bottom:16px}
-.bulk-h{font-family:'Cormorant Garamond',serif;font-weight:300;color:#fff;line-height:1.05;margin-bottom:8px}
-.bulk-h-1{font-size:clamp(26px,3vw,34px)}
-.bulk-h-1 b{font-weight:600}
-.bulk-h-2{font-size:clamp(40px,5vw,60px);color:var(--gold2);font-weight:300;margin-bottom:22px}
-.bulk-copy{font-size:14.5px;color:rgba(255,255,255,.62);line-height:1.75;margin-bottom:22px;max-width:380px}
-.bulk-tagline{font-family:'Cormorant Garamond',serif;font-size:21px;font-style:italic;color:#fff;line-height:1.35}
-.bulk-right{padding:42px 44px}
-.bulk-right h3{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;color:var(--navy);margin-bottom:6px}
-.bulk-right .bulk-rs{font-size:13.5px;color:var(--muted);margin-bottom:22px}
-.bulk-row{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.bulk-field{margin-bottom:13px}
-.bulk-field input,.bulk-field textarea{width:100%;padding:12px 15px;border:1.5px solid var(--bdrH);border-radius:9px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--ink);outline:none;transition:border-color .18s,box-shadow .18s;background:#fff}
-.bulk-field input:focus,.bulk-field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--bp)}
-.bulk-field textarea{resize:vertical;min-height:78px}
-.bulk-captcha{display:flex;align-items:center;gap:11px;margin-bottom:16px}
-.bulk-captcha-q{background:var(--cream);border:1.5px solid var(--bdrH);border-radius:9px;padding:11px 16px;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:500;color:var(--navy);white-space:nowrap}
-.bulk-captcha input{flex:1;padding:12px 15px;border:1.5px solid var(--bdrH);border-radius:9px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .18s}
-.bulk-captcha input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--bp)}
-.bulk-err{color:#DC2626;font-size:12.5px;margin:-6px 0 12px}
-.bulk-submit{width:100%;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(0,82,255,.25);transition:all .2s}
-.bulk-submit:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.bulk-legal{font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.6}
-.bulk-legal a{color:var(--blue)}
-.bulk-suc{text-align:center;padding:40px 10px}
-.bulk-suc-ico{width:54px;height:54px;background:linear-gradient(135deg,#16A34A,#22C55E);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 4px 16px rgba(22,163,74,.3)}
-.bulk-suc-ico svg{stroke:#fff}
-.bulk-suc h4{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;color:var(--navy);margin-bottom:8px}
-.bulk-suc p{font-size:14px;color:var(--muted);line-height:1.7}
-
-/* ── GIFT FOOTER ── */
-.gfoot{background:var(--navy);padding:58px 5% 26px;color:rgba(255,255,255,.55)}
-.gfoot-inner{max-width:1200px;margin:0 auto}
-.gfoot-grid{display:grid;grid-template-columns:1.6fr 1fr 1.4fr;gap:46px;margin-bottom:42px}
-.gfoot-logo{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:9px;margin-bottom:14px;background:none;border:none;cursor:pointer;padding:0}
-.gfoot-logo span{color:var(--blue2)}
-.gfoot-desc{font-size:13.5px;line-height:1.75;color:rgba(255,255,255,.4);max-width:340px;margin-bottom:22px}
-.gfoot-contact-h{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:12px}
-.gfoot-cline{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:rgba(255,255,255,.5);margin-bottom:9px;line-height:1.5}
-.gfoot-cline svg{stroke:var(--gold2);flex-shrink:0;margin-top:2px}
-.gfoot-col h4{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:16px}
-.gfoot-col ul{list-style:none;display:flex;flex-direction:column;gap:11px}
-.gfoot-col a{font-size:13.5px;color:rgba(255,255,255,.5);transition:color .2s;cursor:pointer}
-.gfoot-col a:hover{color:#80A8FF}
-.gfoot-sub{display:flex;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;overflow:hidden;margin-bottom:16px}
-.gfoot-sub input{flex:1;background:none;border:none;outline:none;padding:12px 15px;font-size:13.5px;font-family:'DM Sans',sans-serif;color:#fff}
-.gfoot-sub input::placeholder{color:rgba(255,255,255,.4)}
-.gfoot-sub button{background:var(--blue);color:#fff;border:none;padding:0 22px;font-size:12.5px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;letter-spacing:.05em;transition:background .18s}
-.gfoot-sub button:hover{background:var(--blue2)}
-.gfoot-subnote{font-size:11.5px;color:rgba(255,255,255,.35);line-height:1.6;margin-bottom:20px}
-.gfoot-socials{display:flex;gap:12px}
-.gfoot-social{width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);transition:all .2s;cursor:pointer}
-.gfoot-social:hover{background:var(--blue);border-color:var(--blue);color:#fff}
-.gfoot-social svg{stroke:currentColor}
-.gfoot-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.gfoot-copy{font-size:12.5px;color:rgba(255,255,255,.28)}
-.gfoot-legal{display:flex;gap:18px}
-.gfoot-legal a{font-size:12.5px;color:rgba(255,255,255,.28);cursor:pointer;transition:color .2s}
-.gfoot-legal a:hover{color:#80A8FF}
-
-/* ── RESPONSIVE ── */
-@media(max-width:1024px){
-  .pcat-grid{grid-template-columns:repeat(4,1fr)}
-}
-@media(max-width:860px){
-  .gn-contact{display:none}
-  .gh-inner{grid-template-columns:1fr;gap:36px}
-  .gh-visual{height:300px}
-  .gh-gift svg{width:240px}
-  .bulk-card{grid-template-columns:1fr}
-  .promise-grid{grid-template-columns:1fr}
-  .gfoot-grid{grid-template-columns:1fr 1fr}
-  .gfoot-brand{grid-column:1/-1}
-}
-@media(max-width:600px){
-  .gn-top{gap:14px}.gn-search{max-width:none}
-  .pcat-grid{grid-template-columns:repeat(2,1fr)}
-  .bulk-row{grid-template-columns:1fr}
-  .bulk-left,.bulk-right{padding:34px 26px}
-  .gfoot-grid{grid-template-columns:1fr}
-  .clients-hdr::before,.clients-hdr::after{display:none}
-}
-
-/* ── CATEGORY CAROUSELS ── */
-.ccar{background:#fff;padding:56px 5%;border-top:1px solid var(--bdrH)}
-.ccar-inner{max-width:1320px;margin:0 auto}
-.ccar-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
-.ccar-hdr h2{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,3vw,32px);font-weight:400;color:var(--navy)}
-.ccar-viewall{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--blue);background:none;border:none;cursor:pointer;transition:gap .18s;font-family:'DM Sans',sans-serif}
-.ccar-viewall:hover{gap:10px}
-.ccar-viewall svg{stroke:var(--blue)}
-.ccar-track{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
-.ccar-track::-webkit-scrollbar{display:none}
-.ccar-item{flex:0 0 160px;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;transition:transform .2s}
-.ccar-item:hover{transform:translateY(-4px)}
-.ccar-img{width:160px;height:160px;border-radius:14px;overflow:hidden;position:relative;background:var(--cream);border:1px solid var(--bdrH);transition:box-shadow .2s,border-color .2s;flex-shrink:0}
-.ccar-item:hover .ccar-img{box-shadow:0 12px 30px rgba(0,82,255,.12);border-color:rgba(0,82,255,.2)}
-.ccar-img img{width:100%;height:100%;object-fit:cover;display:block}
-.ccar-label{font-size:13.5px;font-weight:500;color:var(--navy);text-align:center;line-height:1.35;font-family:'DM Sans',sans-serif}
-@media(max-width:600px){.ccar-item{flex:0 0 130px}.ccar-img{width:130px;height:130px}}
-
-/* ── BRAND SHOWCASE ── */
-.bshow{padding:56px 5%;border-top:1px solid var(--bdrH)}
-.bshow:nth-child(even){background:var(--cream)}
-.bshow:nth-child(odd){background:#fff}
-.bshow-inner{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.bshow-inner.rev{direction:rtl}
-.bshow-inner.rev>*{direction:ltr}
-.bshow-text{}
-.bshow-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:500}
-.bshow-title{font-family:'Cormorant Garamond',serif;font-size:clamp(26px,3.2vw,38px);font-weight:300;line-height:1.15;color:var(--navy);margin-bottom:14px}
-.bshow-title strong{font-weight:600}
-.bshow-desc{font-size:14.5px;color:var(--muted);line-height:1.75;margin-bottom:28px;max-width:420px}
-.bshow-cta{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border:none;padding:13px 28px;border-radius:var(--r);font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .2s}
-.bshow-cta:hover{background:var(--blue)}
-.bshow-cta svg{stroke:#fff}
-.bshow-brands{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.bshow-brand{background:#fff;border:1px solid var(--bdrH);border-radius:10px;height:72px;display:flex;align-items:center;justify-content:center;padding:10px;transition:all .2s;overflow:hidden}
-.bshow:nth-child(even) .bshow-brand{background:var(--ivory)}
-.bshow-brand:hover{border-color:rgba(0,82,255,.22);box-shadow:0 4px 14px rgba(0,82,255,.08);transform:translateY(-2px)}
-.bshow-brand img{max-width:100%;max-height:100%;object-fit:contain}
-.bshow-brand-name{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--navy);text-align:center;line-height:1.2}
-@media(max-width:860px){.bshow-inner,.bshow-inner.rev{grid-template-columns:1fr;direction:ltr;gap:32px}}
-@media(max-width:480px){.bshow-brands{grid-template-columns:repeat(3,1fr)}}
-`;
 
 /* ─── GIFT ICONS (new) ─── */
 const IcImageSlot = ({ s = 24 }) => <Ic size={s} d={<><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></>} />;
@@ -2590,67 +1478,22 @@ const GiftHeroArt = () => (
 );
 
 /* ─── GIFT DATA ─── */
-const GNAV_CATS = [
-  { label: "Apparel" }, { label: "Stationery & Office Accessories" }, { label: "Electronics & Gadgets" },
-  { label: "Drinkware & Utility" }, { label: "Bags & More" },
-];
-
-// build a URL slug from any label → "Custom T-Shirts" => "custom-t-shirts"
-const slugify = (s) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-
-/* Mega-dropdown contents. Each top category maps to column groups.
-   Clicking the category, a group heading, or an item opens "/{slug}" in a NEW TAB.
-   Point these slugs at real product/category pages when you build them. */
-const GIFT_MEGA = {
-  "Apparel": [
-    { group: "Custom T-Shirts", items: ["Corporate T-Shirt", "Cotton T-Shirts", "Dry Fit T-Shirts", "Full Sleeves T-Shirts", "Polo T-Shirts", "Round Neck T-Shirts"] },
-    { group: "Custom Uniforms", items: ["Aprons", "Corporate Uniforms", "Pants", "Shirts"] },
-    { group: "Custom Winterwear", items: ["Jackets & Hoodies", "Tracksuit"] },
-    { group: "Apparel Accessories", items: ["Custom Caps", "Raincoat", "Ties & Belts"] },
-  ],
-  "Stationery & Office Accessories": [
-    { group: "Diaries & Notebooks", items: ["Conference Pads", "Diaries & Organizers", "Diary with Powerbank", "Notebooks", "Work Folder", "Writing Pads"] },
-    { group: "Desk & Table Organizers", items: ["Desk Alarm & Clocks", "Desk Lamps", "Desk Mat", "Stationary & Pen Holder", "Table Calendar"] },
-    { group: "Custom Pens", items: ["Branded Pens", "Metal Pens", "Plastic Pens", "Promotional Pens"] },
-    { group: "Office Supplies", items: ["Badges", "Card Holders", "Coasters", "Keychains", "Lanyard", "Paper Weight"] },
-  ],
-  "Electronics & Gadgets": [
-    { group: "Tech Products", items: ["Digital Clock", "Earphones & Earpods", "Headphones & Headsets", "Smart Watches"] },
-    { group: "Tech Accessories", items: ["Laptop Stand", "Mobile & Laptop Accessories", "Mobile Stand & Holders", "Mouse Pad", "Pen Drive"] },
-    { group: "Power Accessories", items: ["Cables & Chargers", "Power Bank", "Wireless Chargers"] },
-  ],
-  "Drinkware & Utility": [
-    { group: "Custom Bottles", items: ["Aluminium Bottles & Sippers", "Copper Bottles & Sippers", "Glass Bottles", "Gym Shaker", "No Spill Bottles", "Plastic Bottles & Sippers"] },
-    { group: "Custom Mugs & Cups", items: ["Ceramic Cups", "Glass Mugs"] },
-    { group: "Lunch Boxes", items: ["Electric Lunch Box", "Lunch Box & Sets"] },
-    
-  ],
-  "Bags & More": [
-    { group: "Travel Bags", items: ["Duffle & Gym Bags", "Jute & Canvas Bags", "Overnighters", "Sling Bags", "Tote Bags", "Trolley Bags & Suitcases"] },
-    { group: "Backpacks & Laptop Bags", items: ["Backpack", "Laptop Sleeve", "Shoulder Laptop Bags"] },
-    { group: "Travel Accessories", items: ["Eye Mask", "Fridge Magnets", "Helmet", "Luggage Tags", "Neck Pillow", "Organizers & Travel Organizers", "Passport Case & Wallets", "Pouches", "Torches", "Umbrella"] },
-  ],
-};
-
 // img:"" → paste a real photo URL here later, e.g. img:"https://yoursite.com/tshirt.jpg"
+// categorySlug maps each shortcut to a real GIFT_CATEGORIES slug (see
+// features/gifting/data/categories.ts) so the card can link straight to a
+// product grid. Left undefined where no category fits yet (falls back to
+// the enquiry modal instead of a dead link).
 const POPULAR_CATS = [
-  { id: "tshirts",   name: "Custom T-shirts",          img: "" },
-  { id: "backpacks", name: "Backpacks",                img: "" },
-  { id: "diaries",   name: "Diaries",                  img: "" },
-  { id: "chargers",  name: "Wireless Chargers",        img: "" },
-  { id: "bottles",   name: "Custom Bottles",           img: "" },
+  { id: "tshirts",   name: "Custom T-shirts",          img: "", categorySlug: "apparel" },
+  { id: "backpacks", name: "Backpacks",                img: "", categorySlug: "bags-and-more" },
+  { id: "diaries",   name: "Diaries",                  img: "", categorySlug: "stationery-and-office-accessories" },
+  { id: "chargers",  name: "Wireless Chargers",        img: "", categorySlug: "electronics-and-gadgets" },
+  { id: "bottles",   name: "Custom Bottles",           img: "", categorySlug: "drinkware-and-utility" },
   { id: "trophies",  name: "Trophies & Awards",        img: "" },
-  { id: "powerbank", name: "Power Bank",               img: "" },
-  { id: "speakers",  name: "Speakers",                 img: "" },
-  { id: "mugs",      name: "Mugs",                     img: "" },
+  { id: "powerbank", name: "Power Bank",               img: "", categorySlug: "electronics-and-gadgets" },
+  { id: "speakers",  name: "Speakers",                 img: "", categorySlug: "electronics-and-gadgets" },
+  { id: "mugs",      name: "Mugs",                     img: "", categorySlug: "drinkware-and-utility" },
   { id: "gourmet",   name: "Gourmet",                  img: "" },
-
-];
-
-const GIFT_PROMISE = [
-  { stamp: <StampAuthentic />, title: "100% Authentic Products", desc: "Sourced directly from official brand partners. Every item passes rigorous quality checks for unmatched authenticity." },
-  { stamp: <StampPrice />,     title: "Lowest Price Guarantee", desc: "Backed by direct brand tie-ups and high-volume sourcing. Found a lower price elsewhere? We'll match or beat it." },
-  { stamp: <StampDelivery />,  title: "100% On-time Delivery", desc: "Reliable dispatch across India, the Middle East, and Europe. On-time delivery isn't a goal — it's our commitment." },
 ];
 
 const BASE = import.meta.env.BASE_URL;
@@ -2666,8 +1509,6 @@ const GIFT_CLIENTS = [
   { name: "Target",    logo: `${import.meta.env.BASE_URL}target.png` },
 ];
 
-const GIFT_QLINKS = ["Shipping & Delivery", "Refunds & Returns", "Printing Methods", "Help Center", "Contact Us", "Blogs"];
-
 const GIFT_HERO_BADGES = [
   { ic: <IcTruck s={20} />, t: "100%", s: "On-Time Delivery", cls: "gh-fc1" },
   { ic: <IcTrend s={20} />, t: "Unmatched", s: "Pricing Guarantee", cls: "gh-fc2" },
@@ -2679,95 +1520,6 @@ const ImgSlot = () => (
   <div className="imgslot"><IcImageSlot s={24} /><span>ADD IMAGE</span></div>
 );
 
-const GiftNav = ({ navigate, talkToSales }) => {
-  const [openMenu, setOpenMenu] = useState(null);
-  const [activeGroup, setActiveGroup] = useState(null);
-  const mega = openMenu ? GIFT_MEGA[openMenu] : null;
-  const panelGroups = activeGroup
-    ? (mega || []).filter(g => g.group === activeGroup)
-    : mega || [];
-
-  const handleCatEnter = (label) => {
-    if (GIFT_MEGA[label]) {
-      setOpenMenu(label);
-      setActiveGroup(GIFT_MEGA[label][0]?.group ?? null);
-    } else {
-      setOpenMenu(null);
-      setActiveGroup(null);
-    }
-  };
-
-  return (
-    <nav className="gn" onMouseLeave={() => { setOpenMenu(null); setActiveGroup(null); }}>
-      <div className="gn-top">
-        <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer", fontSize: 24 }} onClick={() => navigate("home")}>
-          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
-          Protech<span>Savvy</span>
-        </button>
-        <div className="gn-search">
-          <input placeholder="Search for products..." aria-label="Search products" />
-          <span className="gn-search-btn"><IcSearch s={17} /></span>
-        </div>
-        <div className="gn-actions">
-          <button className="gn-sales" onClick={talkToSales}>Talk to Sales</button>
-          <div className="gn-contact">
-            <a href="tel:+910000000000"><IcPhone s={13} /> +91 XXXXX XXXXX</a>
-            <a href="mailto:training@protecht-savvy.com"><IcMail s={13} /> training@protecht-savvy.com</a>
-          </div>
-          <span className="gn-cart"><IcCart s={22} /><span className="gn-cart-dot">0</span></span>
-        </div>
-      </div>
-      <div className="gn-cats">
-        <div className="gn-cats-inner">
-          {GNAV_CATS.map(c => (
-            <a
-              key={c.label}
-              className={`gn-cat ${c.seasonal ? "gn-seasonal" : ""} ${openMenu === c.label ? "gn-cat-open" : ""}`}
-              href={`/${slugify(c.label)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              onMouseEnter={() => handleCatEnter(c.label)}
-            >
-              {c.label}
-            </a>
-          ))}
-        </div>
-      </div>
-      {mega && (
-        <div className="gn-mega">
-          <div className="gn-mega-inner">
-            <div className="gn-mega-sidebar">
-              {mega.map(g => (
-                <div
-                  key={g.group}
-                  className={`gn-mega-sitem ${activeGroup === g.group ? "active" : ""}`}
-                  onMouseEnter={() => setActiveGroup(g.group)}
-                >
-                  {g.group} <IcArrow s={13} />
-                </div>
-              ))}
-            </div>
-            <div className="gn-mega-panel">
-              {panelGroups.map(g => (
-                <div key={g.group} className="gn-mega-panel-group">
-                  <div className="gn-mega-panel-title">{g.group}</div>
-                  <ul className="gn-mega-panel-list">
-                    {g.items.map(it => (
-                      <li key={it}>
-                        <a href={`/${slugify(it)}`} target="_blank" rel="noopener noreferrer">{it}</a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-    </nav>
-  );
-};
-
 const GiftHero = ({ talkToSales }) => (
   <section className="gh">
     <div className="gh-inner">
@@ -2778,7 +1530,7 @@ const GiftHero = ({ talkToSales }) => (
         <div className="gh-trust">Trusted by over <strong>50+</strong> Enterprises</div>
         <div className="gh-actions">
           <button className="gh-cta" onClick={talkToSales}>Connect With Us <IcArrow s={15} /></button>
-          <a className="gh-tel" href="tel:+910000000000"><IcPhone s={16} /> +91 XXXXX XXXXX</a>
+          <a className="gh-tel" href="tel:+910803153534"><IcPhone s={16} /> 080-3153534</a>
         </div>
       </div>
       <div className="gh-visual">
@@ -2803,12 +1555,20 @@ const PopularCats = ({ refEl, onPick }) => (
     <div className="pcat-inner">
       <div className="pcat-hdr"><h2>Popular Categories<br />for <em>Custom Corporate Gifts</em></h2></div>
       <div className="pcat-grid">
-        {POPULAR_CATS.map(c => (
-          <button key={c.id} className="pcat-card" onClick={() => onPick(c)}>
-            <div className="pcat-img">{c.img ? <img src={c.img} alt={c.name} /> : <ImgSlot />}</div>
-            <span className="pcat-name">{c.name}</span>
-          </button>
-        ))}
+        {POPULAR_CATS.map(c => {
+          const imgEl = <div className="pcat-img">{c.img ? <img src={c.img} alt={c.name} /> : <ImgSlot />}</div>;
+          return c.categorySlug ? (
+            <Link key={c.id} className="pcat-card" to={routes.giftCategory(c.categorySlug)}>
+              {imgEl}
+              <span className="pcat-name">{c.name}</span>
+            </Link>
+          ) : (
+            <button key={c.id} className="pcat-card" onClick={() => onPick(c)}>
+              {imgEl}
+              <span className="pcat-name">{c.name}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -2932,19 +1692,29 @@ const BrandShowcase = ({ talkToSales }) => (
   </>
 );
 
-const OurPromise = () => (
-  <section className="promise">
-    <div className="promise-inner">
-      <div className="promise-hdr"><h2>Our <em>Promise</em></h2></div>
-      <div className="promise-grid">
-        {GIFT_PROMISE.map(p => (
-          <div key={p.title} className="promise-card">
-            <div className="promise-stamp">{p.stamp}</div>
-            <h3>{p.title}</h3>
-            <p>{p.desc}</p>
+/* ── TRUST BAR ── */
+const IcHeadset = ({ s = 22 }) => <Ic size={s} d={<><path d="M3 14v-3a9 9 0 0118 0v3"/><path d="M21 15.5a2.5 2.5 0 01-2.5 2.5H17v-6h1.5a2.5 2.5 0 012.5 2.5v1zM3 15.5A2.5 2.5 0 005.5 18H7v-6H5.5A2.5 2.5 0 003 14.5v1z"/><path d="M17 18v1a2 2 0 01-2 2h-3"/></>} />;
+const IcSparkStar = ({ s = 22 }) => <Ic size={s} d={<path d="M12 2.5l2.6 6.6 6.9.5-5.3 4.5 1.7 6.8L12 17.2l-5.9 3.7 1.7-6.8-5.3-4.5 6.9-.5z"/>} />;
+
+const TRUST_ITEMS = [
+  { ic: <IcSparkStar s={21} />, t: "Premium Products", d: "Curated high-quality tech solutions from leading brands." },
+  { ic: <IcGift s={21} />, t: "Utility-Based Gifting", d: "Practical corporate gifts your clients and employees will actually use." },
+  { ic: <IcHeart s={21} />, t: "10,000+ Happy Customers", d: "Trusted by businesses across India." },
+  { ic: <IcHeadset s={21} />, t: "Dedicated Support", d: "Fast and reliable customer support for all orders and inquiries." },
+];
+
+const TrustBar = () => (
+  <section className="tbar">
+    <div className="tbar-inner">
+      {TRUST_ITEMS.map(item => (
+        <div key={item.t} className="tbar-card">
+          <span className="tbar-ic">{item.ic}</span>
+          <div>
+            <h4>{item.t}</h4>
+            <p>{item.d}</p>
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
   </section>
 );
@@ -2980,7 +1750,6 @@ const BulkForm = ({ refEl }) => {
           <div className="bulk-left-in">
             <div className="bulk-eyebrow">Bulk Corporate Orders</div>
             <div className="bulk-h bulk-h-1">Save <b>Big</b> on <b>Bulk</b> Gift Orders</div>
-            <div className="bulk-h bulk-h-2">Save up to 70%</div>
             <p className="bulk-copy">Corporate gifts for clients, employees, and businesses. Customise premium-quality products with your logo and message to create branded gifts that leave a lasting impression.</p>
             <p className="bulk-tagline">Make Every Gift a Reflection of Your Brand</p>
           </div>
@@ -3011,7 +1780,7 @@ const BulkForm = ({ refEl }) => {
                 </div>
                 <div className="bulk-field"><textarea placeholder="Message — products, branding, occasion, deadline..." /></div>
                 <button type="submit" className="bulk-submit">Submit</button>
-                <p className="bulk-legal">By submitting this form, you confirm that you've read ProtechSavvy's <a href="#">Privacy Policy</a> and accept its <a href="#">Terms &amp; Conditions</a>.</p>
+                <p className="bulk-legal">By submitting this form, you confirm that you've read ProTechsavvy's <a href="#">Privacy Policy</a> and accept its <a href="#">Terms &amp; Conditions</a>.</p>
               </form>
             </>
           )}
@@ -3020,50 +1789,6 @@ const BulkForm = ({ refEl }) => {
     </section>
   );
 };
-
-const GiftFooter = ({ navigate }) => (
-  <footer className="gfoot">
-    <div className="gfoot-inner">
-      <div className="gfoot-grid">
-        <div className="gfoot-brand">
-          <button className="gfoot-logo" onClick={() => navigate("home")}>
-            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
-            Protech<span>Savvy</span>
-          </button>
-          <p className="gfoot-desc">A B2B corporate gifting platform bridging brands and trusted suppliers — making it simple to discover, customise, and source premium gifts at scale across India, the Middle East, and Europe.</p>
-          <div className="gfoot-contact-h">Our Contact</div>
-          <div className="gfoot-cline"><IcPin s={14} />Corporate Office — Bengaluru, Karnataka, India</div>
-          <div className="gfoot-cline"><IcPhone s={14} />+91 XXXXX XXXXX</div>
-          <div className="gfoot-cline"><IcMail s={14} />training@protecht-savvy.com</div>
-        </div>
-        <div className="gfoot-col">
-          <h4>Quick Links</h4>
-          <ul>{GIFT_QLINKS.map(l => <li key={l}><a>{l}</a></li>)}</ul>
-        </div>
-        <div className="gfoot-col">
-          <h4>Stay in the Know</h4>
-          <div className="gfoot-sub">
-            <input placeholder="example@example.com" aria-label="Email address" />
-            <button>SUBSCRIBE</button>
-          </div>
-          <p className="gfoot-subnote">By subscribing you acknowledge that you've read ProtechSavvy's Privacy Policy and agree to its terms.</p>
-          <div className="gfoot-socials">
-            <span className="gfoot-social"><IcInsta /></span>
-            <span className="gfoot-social"><IcFb /></span>
-            <span className="gfoot-social"><IcTw /></span>
-            <span className="gfoot-social"><IcLi /></span>
-            <span className="gfoot-social"><IcPinSm /></span>
-            <span className="gfoot-social"><IcYt /></span>
-          </div>
-        </div>
-      </div>
-      <div className="gfoot-bottom">
-        <span className="gfoot-copy">© 2026 ProtechSavvy. All rights reserved.</span>
-        <div className="gfoot-legal"><a>Privacy Policy</a><a>Terms of Use</a><a>Sitemap</a></div>
-      </div>
-    </div>
-  </footer>
-);
 
 /* category enquiry modal */
 const CatEnquiryModal = ({ cat, onClose }) => {
@@ -3124,7 +1849,7 @@ const GiftingPage = ({ navigate }) => {
       <PopularCats refEl={catsRef} onPick={setModalCat} />
       <CatCarousels talkToSales={talkToSales} />
       <BrandShowcase talkToSales={talkToSales} />
-      <OurPromise />
+      <TrustBar />
       <OurClients />
       <BulkForm refEl={bulkRef} />
       <GiftFooter navigate={navigate} />
@@ -3134,11 +1859,12 @@ const GiftingPage = ({ navigate }) => {
 };
 
 /* ─── TRAINING SUB-NAV + SKILLSTREAM ─────────────────────────────────────── */
-const IcOnboard  = ({ s = 26 }) => <Ic size={s} d={<><circle cx="9" cy="7" r="3.2"/><path d="M3.5 21v-1.5a5.5 5.5 0 0111 0V21"/><path d="M17 8h5M19.5 5.5v5"/></>} />;
 const IcLateral  = ({ s = 26 }) => <Ic size={s} d={<><path d="M2.5 3.5h19"/><rect x="4.5" y="3.5" width="15" height="10.5" rx="1"/><path d="M8.5 8h7M8.5 10.5h4.5"/><path d="M12 14v2M8.5 21l3.5-5 3.5 5"/></>} />;
 const IcAssess   = ({ s = 26 }) => <Ic size={s} d={<><rect x="8" y="2.5" width="8" height="3.4" rx="1"/><path d="M8 2.5H6a2 2 0 00-2 2v15a2 2 0 002 2h12a2 2 0 002-2v-15a2 2 0 00-2-2h-2"/><path d="M8.5 11.5l2 2 4-4.5M9 17.5h6"/></>} />;
 const IcCloudLab = ({ s = 26 }) => <Ic size={s} d={<><path d="M18 10.5h-1.26A8 8 0 109 20.5h9a5 5 0 000-10z"/><path d="M9.5 14.5l2 2 3.6-4"/></>} />;
-const IcHTD      = ({ s = 26 }) => <Ic size={s} d={<><path d="M21 12a9 9 0 11-2.9-6.6"/><path d="M21 3.5v5h-5"/><circle cx="12" cy="12" r="2.6"/></>} />;
+const IcCorpTrain = ({ s = 26 }) => <Ic size={s} d={<><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 10v6"/></>} />;
+const IcProjectTr = ({ s = 26 }) => <Ic size={s} d={<><rect x="3" y="4" width="18" height="14" rx="1.6"/><path d="M3 9h18"/><path d="M8 13.5l2 2 4-4.5"/></>} />;
+const IcTransition = ({ s = 26 }) => <Ic size={s} d={<><circle cx="7" cy="7" r="3.2"/><circle cx="17" cy="17" r="3.2"/><path d="M9.8 9l4.4 4M17 9.5V7M7 15v2.5"/></>} />;
 
 const TrainingSubNav = ({ onNavigate }) => {
   const [open, setOpen] = useState(false);
@@ -3170,7 +1896,10 @@ const TrainingSubNav = ({ onNavigate }) => {
   return (
     <div className="tsn" onMouseLeave={closeAll}>
       <div className="tsn-inner">
-        <span className="tsn-label">Training · ProtechSavvy</span>
+        <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => { closeAll(); onNavigate("home"); }}>
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
+          ProTech<span>savvy</span>
+        </button>
         <div className="tsn-links">
           <button
             className={`tsn-link ${open ? "open" : ""}`}
@@ -3294,32 +2023,74 @@ const TrainingSubNav = ({ onNavigate }) => {
 };
 
 const TSV_ITEMS = [
-  { name: "Fresh Hire Onboarding",   ic: <IcOnboard /> },
-  { name: "Lateral Training",        ic: <IcLateral /> },
-  { name: "Assessments",             ic: <IcAssess /> },
-  { name: "Cloud Labs",              ic: <IcCloudLab /> },
-  { name: "Hire · Train · Deploy",   ic: <IcHTD />, featured: true },
+  {
+    name: "Corporate Training", ic: <IcCorpTrain />,
+    desc: "Empower your workforce with customized, instructor-led training designed for today's business needs. We deliver practical, industry-focused programs that improve skills, productivity, and performance.",
+  },
+  {
+    name: "Professional Upskilling", ic: <IcLateral />,
+    desc: "Help experienced professionals stay ahead with advanced technical training and emerging technologies. Build expertise, enhance capabilities, and accelerate career growth.",
+  },
+  {
+    name: "Cloud Labs", ic: <IcCloudLab />,
+    desc: "Gain hands-on experience through secure cloud-based lab environments that simulate real-world scenarios. Learn by doing with guided exercises and practical projects.",
+  },
+  {
+    name: "Skill Assessments", ic: <IcAssess />,
+    desc: "Measure technical proficiency with comprehensive assessments tailored to your organization's requirements. Identify skill gaps and make data-driven training decisions.",
+  },
+  {
+    name: "Project-Based Training", ic: <IcProjectTr />,
+    desc: "Bridge the gap between learning and implementation through real-world projects and industry use cases. Develop practical experience while working on business-relevant solutions.",
+  },
+  {
+    name: "Train & Transition", ic: <IcTransition />,
+    desc: "Prepare talent for seamless workplace integration through structured training aligned with industry expectations. Enable professionals to contribute confidently from day one.",
+  },
 ];
 
-const TrainingServices = ({ scrollToForm }) => (
-  <section className="tsv" id="tr-skillstream">
-    <div className="tsv-hdr">
-      <div className="sec-tag">SkillStream</div>
-      <h2 className="sec-title">One Platform.<br /><em>Every Upskilling Need.</em></h2>
-      <p className="sec-sub">From day-one onboarding to deployment — five integrated services that cover the full workforce learning lifecycle.</p>
-      <div className="tsv-cta-row">
-        <button className="btn-primary" onClick={scrollToForm}>Begin Upskilling Now <IcArrow s={15} /></button>
+const TrainingServices = ({ scrollToForm }) => {
+  const [active, setActive] = useState(0);
+  const svc = TSV_ITEMS[active];
+  return (
+    <section className="tsv" id="tr-skillstream">
+      <div className="tsv-hdr">
+        <div className="sec-tag">SkillStream</div>
+        <h2 className="sec-title">One Platform.<br /><em>Every Upskilling Need.</em></h2>
+        <p className="sec-sub">From day-one onboarding to deployment — six integrated services that cover the full workforce learning lifecycle.</p>
+        <div className="tsv-cta-row">
+          <button className="btn-primary" onClick={scrollToForm}>Begin Upskilling Now <IcArrow s={15} /></button>
+        </div>
       </div>
-    </div>
-    <div className="tsv-grid">
-      {TSV_ITEMS.map(s => (
-        <button key={s.name} className={`tsv-card ${s.featured ? "featured" : ""}`} onClick={scrollToForm}>
-          <span className="tsv-ic">{s.ic}</span>
-          <span className="tsv-name">{s.name}</span>
-        </button>
-      ))}
-    </div>
-  </section>
+      <div className="tsv-grid">
+        {TSV_ITEMS.map((s, i) => (
+          <button
+            key={s.name}
+            className={`tsv-card ${i === active ? "active" : ""}`}
+            onClick={() => setActive(i)}
+            aria-pressed={i === active}
+          >
+            <span className="tsv-ic">{s.ic}</span>
+            <span className="tsv-name">{s.name}</span>
+          </button>
+        ))}
+      </div>
+      <div className="tsv-detail" key={svc.name}>
+        <div className="tsv-detail-ic">{svc.ic}</div>
+        <div>
+          <h3 className="tsv-detail-title">{svc.name}</h3>
+          <p className="tsv-detail-desc">{svc.desc}</p>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* Training's own header, mirroring GiftNav's role for GiftingPage: a single
+   dedicated nav for this page, separate from the shared TopBar/Nav used by
+   other pages. Only TrainingSubNav's bar is shown; its label links home. */
+const TrainingHeader = ({ navigate }) => (
+  <TrainingSubNav onNavigate={navigate} />
 );
 
 const TrainingPage = ({ navigate }) => {
@@ -3327,16 +2098,12 @@ const TrainingPage = ({ navigate }) => {
   const scrollToForm = useCallback(() => { formRef.current?.scrollIntoView({ behavior: "smooth" }); }, []);
   return (
     <>
-      <TopBar />
-      <Nav onNavigate={navigate} scrollToForm={scrollToForm} />
-      <TrainingSubNav onNavigate={navigate} />
+      <TrainingHeader navigate={navigate} />
       <Hero scrollToForm={scrollToForm} />
       <StatsBar />
       <TrainingServices scrollToForm={scrollToForm} />
       <Industries />
-      <Pillars scrollToForm={scrollToForm} />
       <WhyUs />
-      <Markets />
       <CtaBanner scrollToForm={scrollToForm} />
       <ProposalForm formRef={formRef} />
       <Footer onNavigate={navigate} scrollToForm={scrollToForm} />
@@ -3344,163 +2111,11 @@ const TrainingPage = ({ navigate }) => {
   );
 };
 
-/* ════════════════════════════════════════════════════════════════════════════
-   ABOUT PAGE — Company / Leadership / Customers / Testimonials / Partners /
-   Gallery / Media / Awards / Contact
-   ════════════════════════════════════════════════════════════════════════════ */
-const ABOUT_CSS = `
-.ab-page{background:var(--ivory);min-height:100vh}
-.ab-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1E3A7A 100%);padding:56px 5% 40px;position:relative;overflow:hidden}
-.ab-hero::before{content:'';position:absolute;top:-90px;right:-90px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.13),transparent 70%);pointer-events:none}
-.ab-hero-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1}
-.ab-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,4.4vw,48px);font-weight:300;color:#fff;margin-bottom:12px;line-height:1.15}
-.ab-hero h1 em{font-style:italic;color:#80C4FF}
-.ab-hero p{color:rgba(255,255,255,.65);font-size:15px;max-width:600px;line-height:1.7}
-
-.ab-body{max-width:1200px;margin:0 auto;padding:44px 5% 30px;display:grid;grid-template-columns:230px 1fr;gap:36px;align-items:start}
-.ab-sidebar{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px}
-.ab-side-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;padding:0 4px}
-.ab-side-btn{display:block;width:100%;text-align:left;padding:11px 14px;background:transparent;border:none;border-radius:9px;font-size:13.5px;color:var(--ink);transition:all .16s;cursor:pointer}
-.ab-side-btn:hover{background:var(--cream)}
-.ab-side-btn.active{background:var(--navy);color:#fff;font-weight:500}
-
-.ab-section{margin-bottom:52px;scroll-margin-top:84px}
-.ab-section h2{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:500;color:var(--navy);margin-bottom:14px}
-.ab-card{background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);padding:28px;min-height:140px}
-.ab-placeholder{color:rgba(100,116,139,.55);font-style:italic;font-size:14px}
-
-@media(max-width:900px){
-  .ab-body{grid-template-columns:1fr}
-  .ab-sidebar{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px}
-  .ab-side-btn{white-space:nowrap;flex-shrink:0}
-}
-`;
-
-const AboutPage = ({ navigate }) => {
-  const formRef = useRef(null);
-  const scrollToForm = useCallback(() => formRef.current?.scrollIntoView({ behavior: "smooth" }), []);
-
-  return (
-    <div className="ab-page">
-      <TopBar />
-      <Nav onNavigate={navigate} scrollToForm={scrollToForm} />
-      <section className="ab-hero">
-        <div className="ab-hero-inner">
-          <h1>About <em>ProtechSavvy</em></h1>
-          <p>Who we are, the people behind our work, and the organisations who trust us with their training and gifting programs.</p>
-        </div>
-      </section>
-
-      <div className="ab-body">
-        <aside className="ab-sidebar">
-          <div className="ab-side-label">On This Page</div>
-          {ABOUT_SECTIONS.filter(s => !s.page).map(s => (
-            <button key={s.id} className="ab-side-btn" onClick={() => document.getElementById(`about-${s.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-              {s.name}
-            </button>
-          ))}
-        </aside>
-
-        <div>
-          {ABOUT_SECTIONS.filter(s => !s.page).map(s => (
-            <section key={s.id} id={`about-${s.id}`} className="ab-section">
-              <h2>{s.name}</h2>
-              <div className="ab-card">
-                <p className="ab-placeholder">Content to be added.</p>
-              </div>
-            </section>
-          ))}
-        </div>
-      </div>
-
-      <ProposalForm formRef={formRef} />
-      <Footer onNavigate={navigate} scrollToForm={scrollToForm} />
-    </div>
-  );
-};
-
 /* ─── CAREERS PAGE STYLES ─────────────────────────────────────────────────── */
-const CR_CSS = `
-.cr-page{background:var(--ivory);min-height:100vh}
-
-/* Hero — matches tr-hero / ab-hero pattern */
-.cr-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1E3A7A 100%);padding:64px 5% 48px;position:relative;overflow:hidden}
-.cr-hero::before{content:'';position:absolute;top:-90px;right:-90px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.13),transparent 70%);pointer-events:none}
-.cr-hero-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1}
-.cr-hero .hero-badge{margin-bottom:22px}
-.cr-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,4.6vw,52px);font-weight:300;color:#fff;margin-bottom:16px;line-height:1.12;max-width:780px}
-.cr-hero h1 em{font-style:italic;color:#80C4FF}
-.cr-hero p{color:rgba(255,255,255,.65);font-size:15.5px;max-width:620px;line-height:1.75;margin-bottom:30px}
-.cr-hero-stats{display:flex;gap:36px;flex-wrap:wrap}
-.cr-hstat-num{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--gold2);line-height:1}
-.cr-hstat-label{font-size:12px;color:rgba(255,255,255,.5);margin-top:4px}
-
-/* Openings section */
-.cr-open{padding:70px 5% 20px}
-.cr-open-inner{max-width:1000px;margin:0 auto}
-.cr-open-hdr{margin-bottom:36px}
-.cr-open-list{display:flex;flex-direction:column;gap:14px}
-.cr-job{background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px;transition:all .22s}
-.cr-job:hover{border-color:rgba(0,82,255,.28);box-shadow:0 10px 34px rgba(0,82,255,.08);transform:translateY(-2px)}
-.cr-job-main{flex:1;min-width:0}
-.cr-job-title{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:500;color:var(--navy);margin-bottom:8px}
-.cr-job-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.cr-job-tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);background:var(--cream);border:1px solid var(--bdr);border-radius:6px;padding:4px 10px}
-.cr-job-tag svg{stroke:var(--gold);flex-shrink:0}
-.cr-job-desc{font-size:13.5px;color:var(--muted);line-height:1.6;max-width:560px}
-.cr-job-apply{flex-shrink:0;display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border:none;padding:12px 24px;border-radius:var(--r);font-size:13.5px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .2s;white-space:nowrap}
-.cr-job-apply:hover{background:var(--blue)}
-.cr-job-apply svg{stroke:#fff}
-.cr-open-note{text-align:center;margin-top:30px;font-size:13.5px;color:var(--muted)}
-.cr-open-note button{background:none;border:none;color:var(--blue);font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
-
-@media(max-width:640px){
-  .cr-job{flex-direction:column;align-items:flex-start}
-  .cr-job-apply{width:100%;justify-content:center}
-}
-
-/* Why join */
-.cr-why{background:var(--navy);padding:74px 5%}
-.cr-why-hdr{max-width:560px;margin:0 auto 44px;text-align:center}
-.cr-why-hdr .sec-tag{justify-content:center;color:var(--gold2)}
-.cr-why-hdr h2{color:#fff}
-.cr-why-hdr h2 em{color:#80C4FF}
-.cr-why-grid{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
-.cr-why-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);padding:30px 26px;transition:background .3s}
-.cr-why-card:hover{background:rgba(255,255,255,.08)}
-.cr-why-icon{width:42px;height:42px;background:rgba(0,82,255,.18);border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;border:1px solid rgba(0,82,255,.3);color:#80A8FF}
-.cr-why-icon svg{stroke:#80A8FF}
-.cr-why-card h4{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:400;color:#fff;margin-bottom:8px}
-.cr-why-card p{font-size:13px;color:rgba(255,255,255,.45);line-height:1.65}
-@media(max-width:760px){.cr-why-grid{grid-template-columns:1fr}}
-
-/* Application form */
-.cr-apply{padding:52px 5%;border-top:1px solid var(--bdr)}
-.cr-apply-inner{max-width:600px;margin:0 auto}
-.cr-apply-hdr{text-align:center;margin-bottom:22px}
-.cr-apply-card{background:#fff;border:1px solid var(--bdr);border-radius:16px;box-shadow:0 4px 40px rgba(0,82,255,.07);padding:28px 32px}
-.cr-apply-section{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--bdrH)}
-.cr-apply-section:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0}
-.cr-apply-section-title{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:10px;display:flex;align-items:center;gap:6px}
-.cr-apply-section-title::before{content:'';width:16px;height:2px;background:linear-gradient(to right,var(--blue),var(--blue2));border-radius:2px}
-.cr-apply-card .form-group{margin-bottom:10px}
-.cr-apply-card .form-row{margin-bottom:0}
-.cr-apply-card textarea{min-height:60px}
-.cr-file-hint{font-size:11.5px;color:var(--muted);margin-top:5px}
-.cr-consent{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--muted);line-height:1.6;margin:14px 0 12px}
-.cr-consent input{margin-top:3px;flex-shrink:0;width:15px;height:15px;accent-color:var(--blue);cursor:pointer}
-.cr-thanks{text-align:center;padding:34px 20px}
-.cr-thanks .suc-ico{margin:0 auto 16px}
-.cr-thanks h4{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;color:var(--navy);margin-bottom:10px}
-.cr-thanks p{color:var(--muted);font-size:15px;line-height:1.7;max-width:420px;margin:0 auto}
-@media(max-width:640px){
-  .cr-apply-card{padding:22px 18px}
-}
-`;
 
 /* ─── WHY JOIN US DATA ─────────────────────────────────────────────────────── */
 const WHY_JOIN = [
-  { icon: <IcGlobe s={19} />, title: "Work Across Markets", desc: "Deliver and support programs across India, the Middle East, and Europe — not a single-market role." },
+  { icon: <IcGlobe s={19} />, title: "Work Across Markets", desc: "Deliver and support programs across multiple markets — not a single-market role." },
   { icon: <IcMon s={19} />, title: "Flexible Engagement", desc: "Full-time, freelance, or project-based — choose the arrangement that fits your practice." },
   { icon: <IcAward s={19} />, title: "Enterprise Clients", desc: "Work with established corporate clients across IT, BFSI, manufacturing, and government." },
   { icon: <IcTrend s={19} />, title: "Competitive Commercials", desc: "Transparent, market-aligned compensation with timely, predictable payouts." },
@@ -3508,37 +2123,118 @@ const WHY_JOIN = [
   { icon: <IcHeart s={19} />, title: "Long-Term Relationship", desc: "We invest in repeat engagements and refer trainers and consultants we trust, again and again." },
 ];
 
-/* ─── CURRENT OPENINGS DATA ───────────────────────────────────────────────── */
+/* ─── CURRENT OPENINGS DATA — Internships & Full-Time ─────────────────────── */
+const JOB_TABS = [
+  { id: "internship", label: "Internships" },
+  { id: "fulltime", label: "Full-Time" },
+];
+
 const JOB_OPENINGS = [
   {
-    title: "Senior Corporate Trainer — Cloud & DevOps",
-    dept: "Training Delivery", location: "Bengaluru / Remote", type: "Full-time",
-    desc: "Deliver AWS, Azure, and DevOps training programs to enterprise cohorts across India and the Middle East.",
+    title: "Learning Operations Intern",
+    tab: "internship", type: "Internship", location: "Bengaluru (Work from Office)", duration: "6 Months",
+    summary: "Coordinate enterprise training programs end-to-end, from scheduling to reporting.",
+    responsibilities: [
+      "Coordinate and execute enterprise training programs from planning to delivery",
+      "Manage trainer, client, and learner communication and scheduling",
+      "Own training MIS, reports, and documentation",
+      "Coordinate assessments, feedback, and certification workflows",
+      "Work cross-functionally with Sales, Delivery, Finance, and Trainers",
+    ],
+    requirements: [
+      "Sharp communication and organizational instincts",
+      "Comfort with Microsoft Office / Google Workspace",
+      "An eye for detail and a get-it-done attitude",
+      "Pursuing or completed a degree in Business, Commerce, Management, HR, or related fields — freshers welcome",
+    ],
+    offer: ["Practical exposure to corporate learning and training operations", "Mentorship from industry professionals", "Internship Certificate and Letter of Recommendation", "Pre-Placement Offer (PPO) based on performance"],
+    careerPath: "Learning Operations Intern → Learning Operations Specialist → Learning Delivery Manager",
   },
   {
-    title: "Freelance Trainer — AI & Generative AI",
-    dept: "Training Delivery", location: "Remote", type: "Freelance",
-    desc: "Design and deliver GenAI, RAG, and agentic-systems workshops for corporate teams on a project basis.",
+    title: "Growth Marketing Intern",
+    tab: "internship", type: "Internship", location: "Bengaluru / Hybrid", duration: "6 Months",
+    summary: "Own real marketing initiatives — content, SEO, campaigns, and AI-powered marketing tools.",
+    responsibilities: [
+      "Create content for LinkedIn, Instagram, YouTube, and Facebook",
+      "Design marketing creatives (Canva / Adobe Creative Suite)",
+      "Support SEO, website content, and email/lead-gen campaigns",
+      "Analyze campaign performance via Google Analytics and social insights",
+      "Explore and apply AI tools for content and marketing automation",
+      "Support webinars, events, and employer branding",
+    ],
+    requirements: [
+      "A flair for storytelling and sharp written communication",
+      "Basic SEO / social media marketing know-how",
+      "Design sense (Canva or similar)",
+      "Pursuing or completed a degree in Marketing, Mass Communication, Digital Marketing, or related fields",
+    ],
+    offer: ["Live exposure to B2B marketing", "Experience with AI-powered marketing tools", "Portfolio-building opportunities", "Internship Certificate, Letter of Recommendation, and PPO based on performance"],
+    careerPath: "Growth Marketing Intern → Digital Marketing Executive → Marketing Specialist → Growth Marketing Manager",
   },
   {
-    title: "Business Development Manager — Corporate Training",
-    dept: "Sales", location: "Bengaluru", type: "Full-time",
-    desc: "Own the enterprise training sales pipeline from lead to closed proposal across our core industries.",
+    title: "Business Development & Enterprise Sales Intern",
+    tab: "internship", type: "Internship", location: "Bengaluru (Work from Office) / Hybrid", duration: "6 Months",
+    summary: "Get a front-row seat to enterprise B2B sales — pitching to HR leaders and decision-makers.",
+    responsibilities: [
+      "Research and identify potential enterprise clients across industries",
+      "Generate qualified B2B leads through LinkedIn, email, referrals, and market research",
+      "Engage HR, L&D, and business leaders to understand their training needs",
+      "Schedule meetings and product demonstrations for the sales team",
+      "Maintain accurate lead and opportunity data in the CRM",
+      "Assist in preparing proposals, quotations, and commercial documents",
+      "Conduct competitor and market research",
+      "Support outbound campaigns, webinars, and networking events",
+    ],
+    requirements: [
+      "Excellent verbal and written communication",
+      "Strong relationship-building instincts",
+      "Comfort with Microsoft Office, Google Workspace, and LinkedIn",
+      "A self-starter, target-driven mindset",
+      "Pursuing or completed a degree in Business, Marketing, Commerce, Management, or related fields — freshers and final-year students welcome",
+    ],
+    offer: ["Exposure to Fortune 500 clients and corporate decision-makers", "Training in consultative selling, negotiation, and account management", "Mentorship from experienced business leaders", "Internship Certificate, Letter of Recommendation, and PPO based on performance"],
+    careerPath: "Business Development Intern → Enterprise Learning Consultant → Senior Enterprise Learning Consultant → Strategic Account Partner → Business Development Manager",
   },
   {
-    title: "Key Account Manager — Corporate Gifting",
-    dept: "Sales", location: "Bengaluru", type: "Full-time",
-    desc: "Manage bulk gifting accounts end-to-end, from sourcing curation through fulfilment and renewal.",
+    title: "Learning Operations Executive",
+    tab: "fulltime", type: "Full-Time", location: "Bengaluru (Work from Office)",
+    summary: "Own the end-to-end delivery of enterprise training programs, from scheduling to reporting.",
+    responsibilities: [
+      "Plan and run enterprise training programs from kickoff through delivery",
+      "Manage trainer, client, and learner communication and scheduling",
+      "Own training MIS, reporting, and documentation across active programs",
+      "Coordinate assessments, feedback, and certification workflows",
+      "Work cross-functionally with Sales, Delivery, Finance, and Trainers",
+    ],
+    requirements: [
+      "1–3 years of experience in training operations, L&D, or program coordination",
+      "Sharp communication and organizational instincts",
+      "Comfort with Microsoft Office / Google Workspace",
+      "Degree in Business, Commerce, Management, HR, or related fields",
+    ],
+    offer: ["Ownership of live enterprise client programs", "Mentorship from senior leadership", "Clear path to a Learning Delivery Manager role", "Competitive, market-aligned compensation"],
+    careerPath: "Learning Operations Executive → Learning Delivery Manager → Head of Learning Operations",
   },
   {
-    title: "Training Coordinator / Operations",
-    dept: "Operations", location: "Bengaluru", type: "Full-time",
-    desc: "Coordinate batch scheduling, trainer logistics, and client communication across live programs.",
-  },
-  {
-    title: "Content & Curriculum Developer",
-    dept: "Content", location: "Remote", type: "Contract",
-    desc: "Build and maintain course outlines and lab content across our technology and leadership tracks.",
+    title: "Strategic Accounts Manager — Learning Solutions",
+    tab: "fulltime", type: "Full-Time", location: "Bengaluru",
+    summary: "Own strategic enterprise accounts end-to-end — from relationship to renewal.",
+    responsibilities: [
+      "Manage and grow a portfolio of strategic enterprise learning accounts",
+      "Act as the primary point of contact for HR and L&D leadership at key clients",
+      "Identify expansion opportunities and lead renewal conversations",
+      "Coordinate with Delivery and Training teams to ensure client success",
+      "Prepare account plans, proposals, and commercial documents",
+      "Track account health, satisfaction, and business outcomes",
+    ],
+    requirements: [
+      "3+ years in account management, enterprise sales, or client success",
+      "Strong relationship-building and consultative-selling instincts",
+      "Comfort managing multiple stakeholders across large organisations",
+      "Degree in Business, Marketing, Management, or related fields",
+    ],
+    offer: ["Ownership of high-value enterprise relationships", "Direct access to leadership", "Competitive, market-aligned compensation", "Clear path to Business Development Manager"],
+    careerPath: "Strategic Accounts Manager → Senior Strategic Accounts Manager → Business Development Manager",
   },
 ];
 
@@ -3547,21 +2243,44 @@ const IcBriefcase = ({ s = 13 }) => <Ic size={s} d={<><rect x="2" y="7" width="2
 const IcPinSmall = ({ s = 13 }) => <Ic size={s} d={<><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></>} />;
 const IcClockSmall = ({ s = 13 }) => <Ic size={s} d={<><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></>} />;
 
-/* ─── JOB CARD ─────────────────────────────────────────────────────────────── */
-const JobCard = ({ job, onApply }) => (
-  <div className="cr-job">
-    <div className="cr-job-main">
-      <div className="cr-job-title">{job.title}</div>
-      <div className="cr-job-tags">
-        <span className="cr-job-tag"><IcBriefcase />{job.dept}</span>
-        <span className="cr-job-tag"><IcPinSmall />{job.location}</span>
-        <span className="cr-job-tag"><IcClockSmall />{job.type}</span>
+/* ─── JOB CARD (accordion) ────────────────────────────────────────────────── */
+const JobCard = ({ job, expanded, onToggle, onApply }) => (
+  <div className={`cr-job ${expanded ? "open" : ""}`}>
+    <button className="cr-job-head" onClick={onToggle} aria-expanded={expanded}>
+      <div className="cr-job-main">
+        <div className="cr-job-title">{job.title}</div>
+        <div className="cr-job-tags">
+          <span className="cr-job-tag"><IcBriefcase />{job.type}</span>
+          <span className="cr-job-tag"><IcPinSmall />{job.location}</span>
+          {job.duration && <span className="cr-job-tag"><IcClockSmall />{job.duration}</span>}
+        </div>
+        <p className="cr-job-desc">{job.summary}</p>
       </div>
-      <p className="cr-job-desc">{job.desc}</p>
-    </div>
-    <button className="cr-job-apply" onClick={() => onApply(job.title)}>
-      Apply Now <IcArrow s={14} />
+      <span className={`cr-job-chev ${expanded ? "open" : ""}`}><IcChevD s={18} /></span>
     </button>
+    <div className={`cr-job-body ${expanded ? "open" : ""}`}>
+      <div className="cr-job-body-in">
+        <div className="cr-job-detail">
+          <h5>Key Responsibilities</h5>
+          <ul>{job.responsibilities.map(r => <li key={r}>{r}</li>)}</ul>
+        </div>
+        <div className="cr-job-detail">
+          <h5>You're a Great Fit If You Have</h5>
+          <ul>{job.requirements.map(r => <li key={r}>{r}</li>)}</ul>
+        </div>
+        <div className="cr-job-detail">
+          <h5>What You'll Gain</h5>
+          <ul>{job.offer.map(r => <li key={r}>{r}</li>)}</ul>
+        </div>
+        <div className="cr-job-path">
+          <h5>Career Path</h5>
+          <p>{job.careerPath}</p>
+        </div>
+        <button className="cr-job-apply" onClick={() => onApply(job.title)}>
+          Apply Now <IcArrow s={14} />
+        </button>
+      </div>
+    </div>
   </div>
 );
 
@@ -3572,6 +2291,8 @@ const CareersPage = ({ navigate }) => {
     position: "", remarks: "", consent: false,
   });
   const [sent, setSent] = useState(false);
+  const [activeTab, setActiveTab] = useState("internship");
+  const [expandedJob, setExpandedJob] = useState(null);
   const applyRef = useRef(null);
 
   const set = k => e => {
@@ -3589,6 +2310,8 @@ const CareersPage = ({ navigate }) => {
     setSent(true);
   };
 
+  const visibleJobs = JOB_OPENINGS.filter(j => j.tab === activeTab);
+
   return (
     <div className="cr-page">
       <TopBar />
@@ -3601,11 +2324,11 @@ const CareersPage = ({ navigate }) => {
             <span>We're Hiring</span>
           </div>
           <h1>Build the Future of <em>Corporate Learning</em><br />and Gifting With Us</h1>
-          <p>We're one of the fastest-growing B2B training and gifting platforms across India, the Middle East, and Europe. We're always looking for talented, committed trainers, consultants, and operators to join us — full-time, freelance, or project-based.</p>
+          <p>We're one of the fastest-growing B2B training and gifting platforms. We're always looking for talented, committed trainers, consultants, and operators to join us — full-time, freelance, or project-based.</p>
           <div className="cr-hero-stats">
             <div><div className="cr-hstat-num">100+</div><div className="cr-hstat-label">Corporate Clients</div></div>
             <div><div className="cr-hstat-num">3</div><div className="cr-hstat-label">Markets Served</div></div>
-            <div><div className="cr-hstat-num">6</div><div className="cr-hstat-label">Open Roles</div></div>
+            <div><div className="cr-hstat-num">{JOB_OPENINGS.length}</div><div className="cr-hstat-label">Open Roles</div></div>
           </div>
         </div>
       </section>
@@ -3616,9 +2339,31 @@ const CareersPage = ({ navigate }) => {
             <div className="sec-tag">Current Openings</div>
             <h2 className="sec-title">Find Your <em>Next Role</em></h2>
           </div>
+
+          <div className="cr-tabs" role="tablist">
+            {JOB_TABS.map(t => (
+              <button
+                key={t.id}
+                role="tab"
+                aria-selected={activeTab === t.id}
+                className={`cr-tab ${activeTab === t.id ? "active" : ""}`}
+                onClick={() => { setActiveTab(t.id); setExpandedJob(null); }}
+              >
+                {t.label}
+                <span className="cr-tab-count">{JOB_OPENINGS.filter(j => j.tab === t.id).length}</span>
+              </button>
+            ))}
+          </div>
+
           <div className="cr-open-list">
-            {JOB_OPENINGS.map(job => (
-              <JobCard key={job.title} job={job} onApply={scrollToApply} />
+            {visibleJobs.map(job => (
+              <JobCard
+                key={job.title}
+                job={job}
+                expanded={expandedJob === job.title}
+                onToggle={() => setExpandedJob(expandedJob === job.title ? null : job.title)}
+                onApply={scrollToApply}
+              />
             ))}
           </div>
           <p className="cr-open-note">
@@ -3629,7 +2374,7 @@ const CareersPage = ({ navigate }) => {
 
       <section className="cr-why">
         <div className="cr-why-hdr">
-          <div className="sec-tag">Why ProtechSavvy</div>
+          <div className="sec-tag">Why ProTechsavvy</div>
           <h2 className="sec-title">Why Join <em>Our Team</em></h2>
         </div>
         <div className="cr-why-grid">
@@ -3658,7 +2403,7 @@ const CareersPage = ({ navigate }) => {
               <div className="cr-thanks">
                 <div className="suc-ico"><IcCheck s={22} /></div>
                 <h4>Application Submitted</h4>
-                <p>Thank you for applying{form.position ? <> for <strong>{form.position}</strong></> : ""}. Our team will review your profile and reach out within 3–5 business days.<br /><br />Questions in the meantime? Email us at <a href="mailto:training@protecht-savvy.com" style={{ color: "var(--blue)" }}>training@protecht-savvy.com</a></p>
+                <p>Thank you for applying{form.position ? <> for <strong>{form.position}</strong></> : ""}. Our team will review your profile and reach out within 3–5 business days.<br /><br />Questions in the meantime? Email us at <a href="mailto:training@protechsavvy.com" style={{ color: "var(--blue)" }}>training@protechsavvy.com</a></p>
               </div>
             ) : (
               <form onSubmit={submit}>
@@ -3701,7 +2446,7 @@ const CareersPage = ({ navigate }) => {
 
                 <label className="cr-consent">
                   <input type="checkbox" required checked={form.consent} onChange={set("consent")} />
-                  I confirm the information provided is accurate and consent to ProtechSavvy storing and using it for hiring evaluation purposes.
+                  I confirm the information provided is accurate and consent to ProTechsavvy storing and using it for hiring evaluation purposes.
                 </label>
                 <button type="submit" className="form-submit">Submit Application</button>
                 <p className="form-note"><IcLock s={13} /> We respect your privacy. Never shared with third parties.</p>
@@ -3720,53 +2465,6 @@ const CareersPage = ({ navigate }) => {
    SKILLSTREAM PAGE  ·  /skillstream
    Webinars, workshops, and curated course lists — matches protech-savvy.com/skillstream
    ════════════════════════════════════════════════════════════════════════════ */
-const SS_CSS = `
-.ss-page{background:var(--ivory);min-height:100vh}
-
-.ss-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1E3A7A 100%);padding:64px 5% 48px;position:relative;overflow:hidden}
-.ss-hero::before{content:'';position:absolute;top:-90px;right:-90px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.13),transparent 70%);pointer-events:none}
-.ss-hero::after{content:'';position:absolute;bottom:-120px;left:-60px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(184,146,74,.1),transparent 70%);pointer-events:none}
-.ss-hero-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1}
-.ss-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,4.6vw,52px);font-weight:300;color:#fff;margin-bottom:16px;line-height:1.12;max-width:760px}
-.ss-hero h1 em{font-style:italic;color:#80C4FF}
-.ss-hero p{color:rgba(255,255,255,.65);font-size:15.5px;max-width:600px;line-height:1.75}
-
-.ss-webinars{padding:70px 5% 20px}
-.ss-webinars-inner{max-width:1200px;margin:0 auto}
-.ss-webinars-hdr{max-width:600px;margin-bottom:40px}
-.ss-wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
-@media(max-width:1100px){.ss-wgrid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){.ss-wgrid{grid-template-columns:1fr}}
-
-.ss-wcard{background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);overflow:hidden;display:flex;flex-direction:column;transition:all .22s}
-.ss-wcard:hover{border-color:rgba(0,82,255,.28);box-shadow:0 10px 34px rgba(0,82,255,.1);transform:translateY(-3px)}
-.ss-wcard-art{height:150px;display:flex;align-items:center;justify-content:center;position:relative;color:#fff}
-.ss-wcard-art svg{stroke:#fff;position:relative;z-index:1}
-.ss-wcard-badge{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.3);border-radius:100px;padding:4px 11px;font-size:10.5px;font-weight:500;letter-spacing:.04em;color:#fff;z-index:1}
-.ss-wcard-body{padding:20px 20px 22px;display:flex;flex-direction:column;flex:1}
-.ss-wcard-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:500;color:var(--navy);line-height:1.3;margin-bottom:8px}
-.ss-wcard-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px;flex:1}
-.ss-wcard-cta{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;letter-spacing:.03em;color:var(--blue);border-bottom:1.5px solid transparent;transition:border-color .18s}
-.ss-wcard:hover .ss-wcard-cta{border-color:var(--blue)}
-.ss-wcard-cta svg{stroke:var(--blue)}
-
-.ss-about{padding:60px 5%}
-.ss-about-inner{max-width:1200px;margin:0 auto;background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);padding:40px 5%;display:grid;grid-template-columns:1fr auto 1fr;gap:40px;align-items:start}
-@media(max-width:900px){.ss-about-inner{grid-template-columns:1fr}}
-.ss-about-divider{width:1px;background:var(--bdrH);align-self:stretch}
-@media(max-width:900px){.ss-about-divider{width:100%;height:1px}}
-.ss-about-lead{grid-column:1/-1;max-width:760px;margin-bottom:8px}
-.ss-about-lead p{font-size:15px;color:var(--muted);line-height:1.8}
-.ss-courselist h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--navy);margin-bottom:14px}
-.ss-courselist ul{display:flex;flex-direction:column;gap:2px}
-.ss-courselist li{list-style:none}
-.ss-courselist button{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:9px;font-size:13.5px;color:var(--ink);transition:all .16s}
-.ss-courselist button:hover{background:var(--cream);color:var(--blue)}
-.ss-courselist button svg{stroke:var(--gold);flex-shrink:0;opacity:0;transition:opacity .16s}
-.ss-courselist button:hover svg{opacity:1;stroke:var(--blue)}
-
-.ss-cta{padding:70px 5%}
-`;
 
 const SS_WEBINARS = [
   {
@@ -3811,7 +2509,7 @@ const SkillStreamPage = ({ navigate }) => {
             <span>SkillStream</span>
           </div>
           <h1>Live Webinars, Workshops &<br /><em>On-Demand Learning</em></h1>
-          <p>Free sessions, expert-led workshops, and recordings on the tools and technologies shaping the workplace — curated by ProtechSavvy.</p>
+          <p>Free sessions, expert-led workshops, and recordings on the tools and technologies shaping the workplace — curated by ProTechsavvy.</p>
         </div>
       </section>
 
@@ -3842,7 +2540,7 @@ const SkillStreamPage = ({ navigate }) => {
       <section className="ss-about">
         <div className="ss-about-inner">
           <div className="ss-about-lead">
-            <div className="sec-tag">About ProtechSavvy</div>
+            <div className="sec-tag">About ProTechsavvy</div>
             <p>We connect organisations with the talent and training they need to grow — delivering staffing and upskilling services across IT, BFSI, manufacturing, healthcare, and government sectors.</p>
           </div>
 
@@ -3902,35 +2600,8 @@ const CATALOG = [
   { name: "Business Intelligence", items: ["Power BI", "Tableau", "Qlik Sense", "SAP BusinessObjects", "SSRS", "SSIS", "SSAS", "Microsoft Fabric", "Data Visualization", "Dashboard Design", "DAX", "Power Query", "Excel BI"] },
   { name: "Low Code / No Code", items: ["Microsoft Power Apps", "Power Automate", "Power Pages", "Mendix", "OutSystems", "Appian", "ServiceNow App Engine", "Salesforce Flow", "Zoho Creator", "Bubble", "Retool", "UiPath Apps"] },
   { name: "Emerging Technologies", items: ["Blockchain", "Web3", "Internet of Things (IoT)", "Edge Computing", "Digital Twin", "Quantum Computing", "Post Quantum Cryptography", "Augmented Reality (AR)", "Virtual Reality (VR)", "Mixed Reality (MR)", "Robotics Process Automation (RPA)", "Industry 4.0", "5G", "Green IT", "Sustainable Computing"] },
-  {
-    name: "Soft Skills",
-    groups: [
-      { group: "Communication Skills", items: ["Business Communication", "Professional Email Writing", "Verbal Communication", "Written Communication", "Interpersonal Communication", "Presentation Skills", "Public Speaking", "Storytelling for Business", "Listening Skills", "Cross-Cultural Communication"] },
-      { group: "Leadership & Management", items: ["Leadership Fundamentals", "First-Time Manager Training", "People Management", "Team Leadership", "Strategic Leadership", "Executive Presence", "Decision Making", "Delegation Skills", "Coaching & Mentoring", "Managing High-Performance Teams"] },
-      { group: "Teamwork & Collaboration", items: ["Team Building", "Collaboration Skills", "Conflict Resolution", "Relationship Management", "Stakeholder Management", "Working in Cross-Functional Teams", "Virtual Team Collaboration", "Trust Building in Teams"] },
-      { group: "Personal Effectiveness", items: ["Time Management", "Prioritization Techniques", "Productivity Improvement", "Goal Setting & Achievement", "Self-Management", "Personal Branding", "Workplace Etiquette", "Professionalism at Work", "Adaptability & Flexibility", "Resilience Building"] },
-      { group: "Emotional Intelligence", items: ["Emotional Intelligence (EQ)", "Self-Awareness", "Self-Regulation", "Empathy in the Workplace", "Social Awareness", "Relationship Management", "Managing Emotions Under Pressure", "Building Emotional Resilience"] },
-      { group: "Workplace Excellence", items: ["Business Etiquette", "Corporate Grooming", "Customer Service Excellence", "Client Relationship Management", "Telephone & Virtual Meeting Etiquette", "Office Communication Skills", "Professional Networking"] },
-      { group: "Problem Solving & Critical Thinking", items: ["Critical Thinking", "Analytical Thinking", "Problem Solving Techniques", "Creative Thinking", "Innovation Mindset", "Root Cause Analysis", "Design Thinking Fundamentals", "Data-Driven Decision Making"] },
-      { group: "Negotiation & Influence", items: ["Negotiation Skills", "Persuasion & Influencing", "Consultative Communication", "Handling Difficult Conversations", "Conflict Negotiation", "Influencing Without Authority", "Vendor & Client Negotiation"] },
-      { group: "Sales & Customer-Facing Skills", items: ["Sales Communication", "Consultative Selling", "Customer Engagement", "Handling Customer Objections", "Presentation for Sales Teams", "Account Management Skills", "Relationship Selling", "Customer Retention Strategies"] },
-      { group: "Workplace Wellness & Stress Management", items: ["Stress Management", "Work-Life Balance", "Mindfulness at Work", "Managing Burnout", "Mental Wellbeing in the Workplace", "Building Resilience", "Positive Psychology at Work"] },
-      { group: "Diversity, Equity & Inclusion (DEI)", items: ["Diversity & Inclusion Awareness", "Unconscious Bias Training", "Inclusive Leadership", "Respectful Workplace Practices", "Cross-Cultural Sensitivity", "Gender Sensitization", "Inclusive Communication"] },
-      { group: "Career Development", items: ["Career Planning", "Interview Skills", "Resume Building", "LinkedIn Profile Optimization", "Networking Skills", "Personal Branding for Professionals", "Career Transition Readiness", "Leadership Readiness Program"] },
-      { group: "Trainer & Facilitation Skills", items: ["Train-the-Trainer (TTT)", "Facilitation Skills", "Adult Learning Principles", "Instructional Delivery Skills", "Virtual Training Facilitation", "Workshop Design & Delivery", "Engaging Learners Effectively"] },
-      { group: "Agile & Modern Workplace Skills", items: ["Agile Mindset", "Remote Work Effectiveness", "Digital Collaboration Skills", "Managing Hybrid Teams", "Agile Communication", "Adaptability in Digital Transformation", "Change Agility"] },
-    ],
-  },
-  {
-    name: "Recommended Corporate Bundles",
-    bundles: true,
-    groups: [
-      { group: "Freshers Employability Program", meta: "16–24 Hours", items: ["Business Communication", "Email Writing", "Presentation Skills", "Teamwork", "Time Management", "Workplace Etiquette"] },
-      { group: "Emerging Leaders Program", meta: "24–32 Hours", items: ["Leadership Fundamentals", "Emotional Intelligence", "Conflict Resolution", "Coaching & Mentoring", "Decision Making", "Stakeholder Management"] },
-      { group: "Manager Effectiveness Program", meta: "32–40 Hours", items: ["People Management", "Delegation", "Performance Conversations", "Difficult Conversations", "Team Leadership", "Strategic Thinking", "Executive Presence"] },
-      { group: "Customer Excellence Program", meta: "16–24 Hours", items: ["Customer Communication", "Handling Difficult Customers", "Relationship Management", "Negotiation Skills", "Service Excellence"] },
-    ],
-  },
+  { name: "Soft Skill", items: ["Communication Skills", "Leadership & Management", "Teamwork & Collaboration", "Influencing", "Personal Skills", "Professional Skills", "Creativity", "Interpersonal Skills"] },
+  { name: "Niche", items: ["APIGEE", "Sales Force PSA Certinia", "Blue Yonder", "Ranorex", "Revit", "informatica-IICS", "Saas Informatica MDM", "Okta", "DLMS", "IBM Sterling", "Icefaces", "Kapow", "Dynatrace", "Snaplogic", "Panzure", "Axiom", "Kotlin", "US GAAP", "Semarchy MDM"] },
 ];
 
 /* helpers */
@@ -3947,134 +2618,6 @@ const FcChevR = ({ s = 16 }) => (
 );
 
 /* ─── CATALOG STYLES (navy / gold / blue system) ─────────────────────────── */
-const CAT_CSS = `
-.cat-root{background:var(--ivory);min-height:100vh}
-.cat-root *{box-sizing:border-box}
-
-@keyframes catUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes catFade{from{opacity:0}to{opacity:1}}
-
-/* ── HERO ── */
-.cat-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1E3A7A 100%);
-  padding:64px 5% 52px;position:relative;overflow:hidden}
-.cat-hero::before{content:'';position:absolute;top:-90px;right:-90px;width:520px;height:520px;
-  border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.13),transparent 70%);pointer-events:none}
-.cat-hero::after{content:'';position:absolute;bottom:-120px;left:-70px;width:360px;height:360px;
-  border-radius:50%;background:radial-gradient(circle,rgba(184,146,74,.09),transparent 70%);pointer-events:none}
-.cat-hero-inner{max-width:1280px;margin:0 auto;position:relative;z-index:1}
-.cat-hero .hero-badge{margin-bottom:26px}
-.cat-title{font-family:'Cormorant Garamond',serif;font-weight:300;color:#fff;
-  font-size:clamp(38px,5.4vw,68px);line-height:1.06;letter-spacing:-.01em;max-width:16ch;
-  margin-bottom:22px;animation:catUp .5s ease .06s both}
-.cat-title em{font-style:italic;color:#80C4FF}
-.cat-sub{color:rgba(255,255,255,.62);font-size:clamp(15px,1.3vw,17px);line-height:1.75;
-  max-width:560px;animation:catUp .5s ease .14s both}
-.cat-sub b{color:rgba(255,255,255,.9);font-weight:400}
-
-/* hero search */
-.cat-search{margin-top:38px;max-width:760px;display:flex;align-items:center;gap:13px;
-  background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);
-  border-radius:100px;padding:6px 8px 6px 22px;transition:border-color .2s,background .2s;
-  animation:catUp .5s ease .22s both}
-.cat-search:focus-within{border-color:rgba(128,196,255,.6);background:rgba(255,255,255,.1)}
-.cat-search svg{stroke:rgba(255,255,255,.55);flex-shrink:0}
-.cat-search input{flex:1;background:none;border:none;outline:none;color:#fff;
-  font-family:'DM Sans',sans-serif;font-size:15.5px;padding:12px 0}
-.cat-search input::placeholder{color:rgba(255,255,255,.42)}
-.cat-search-clr{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.14);
-  color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;
-  transition:background .16s;cursor:pointer;border:none}
-.cat-search-clr:hover{background:rgba(255,255,255,.26)}
-
-/* ── STICKY TOPIC PILL BAR ── */
-.cat-tabs-wrap{position:sticky;top:68px;z-index:150;background:rgba(250,248,245,.96);
-  backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);padding:12px 0 0}
-.cat-tabs-row{position:relative;display:flex;align-items:center;max-width:1280px;margin:0 auto;padding:0 5%}
-.cat-tabs-arrow{flex-shrink:0;width:28px;height:28px;display:flex;align-items:center;justify-content:center;
-  color:var(--muted);border-radius:50%;transition:background .16s,color .16s;background:none;border:none;cursor:pointer}
-.cat-tabs-arrow:hover{background:var(--cream);color:var(--navy)}
-.cat-tabs-arrow:disabled{opacity:.25;cursor:default}
-.cat-tabs{display:flex;gap:9px;overflow-x:auto;scroll-behavior:smooth;padding:2px 6px 12px;
-  scrollbar-width:none;flex:1}
-.cat-tabs::-webkit-scrollbar{display:none}
-.cat-tab{white-space:nowrap;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;
-  letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 18px;
-  border:1px solid var(--bdrH);border-radius:100px;background:#fff;transition:all .16s;cursor:pointer}
-.cat-tab:hover{border-color:rgba(0,82,255,.35);color:var(--blue)}
-.cat-tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
-
-/* ── CONTINUOUS BODY ── */
-.cat-body{max-width:1280px;margin:0 auto;padding:26px 5% 80px}
-.cat-section{display:grid;grid-template-columns:320px 1fr;gap:52px;align-items:start;
-  padding:56px 0;border-bottom:1px solid var(--bdrH);scroll-margin-top:150px}
-.cat-section:last-child{border-bottom:none}
-.cat-left{position:sticky;top:170px}
-.cat-idx{font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.14em;
-  color:var(--gold3);margin-bottom:20px}
-.cat-sec-title{font-family:'Cormorant Garamond',serif;font-weight:500;color:var(--navy);
-  font-size:clamp(28px,3vw,40px);line-height:1.1;letter-spacing:-.01em}
-.cat-sec-title em{font-style:italic;color:var(--blue);font-weight:500}
-.cat-count{display:flex;align-items:center;gap:14px;margin-top:26px;
-  font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--muted)}
-.cat-count::before{content:"";width:40px;height:1.5px;background:var(--gold);border-radius:2px}
-
-/* right side */
-.cat-card{background:#fff;border:1px solid var(--bdr);border-radius:20px;
-  padding:28px 30px;box-shadow:0 6px 24px rgba(11,30,61,.05)}
-.cat-pills{display:flex;flex-wrap:wrap;gap:10px}
-.cat-pill{font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--ink);background:var(--cream);
-  border:1px solid var(--bdr);border-radius:100px;padding:9px 17px;line-height:1.25;
-  transition:all .15s;cursor:pointer}
-.cat-pill:hover{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-1px);
-  box-shadow:0 6px 16px rgba(0,82,255,.22)}
-
-/* grouped sections (Soft Skills / Bundles) */
-.cat-groups{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
-.cat-gcard{background:#fff;border:1px solid var(--bdr);border-radius:20px;
-  padding:26px 28px;box-shadow:0 6px 24px rgba(11,30,61,.05)}
-.cat-gcard-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.cat-gcard-hd h3{font-family:'Cormorant Garamond',serif;font-weight:600;color:var(--navy);
-  font-size:21px;line-height:1.15}
-.cat-gcard-badge{flex-shrink:0;min-width:28px;height:28px;padding:0 9px;border-radius:100px;
-  background:var(--bp);color:var(--blue);font-family:'JetBrains Mono',monospace;font-size:11.5px;
-  font-weight:500;display:flex;align-items:center;justify-content:center;border:1px solid var(--bb)}
-.cat-gcard-meta{flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:10px;
-  letter-spacing:.08em;text-transform:uppercase;color:var(--gold3);
-  background:rgba(184,146,74,.1);border:1px solid rgba(184,146,74,.3);border-radius:100px;padding:5px 12px}
-.cat-gcard.bundle{border-top:3px solid var(--gold)}
-
-/* ── SEARCH RESULTS ── */
-.cat-results{max-width:1280px;margin:0 auto;padding:44px 5% 90px;animation:catFade .25s ease}
-.cat-results-hd{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--muted);margin-bottom:22px}
-.cat-results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.cat-result{display:flex;flex-direction:column;gap:4px;text-align:left;background:#fff;
-  border:1px solid var(--bdr);border-radius:14px;padding:16px 18px;cursor:pointer;
-  transition:all .16s;box-shadow:0 3px 12px rgba(11,30,61,.04)}
-.cat-result:hover{border-color:rgba(0,82,255,.4);transform:translateY(-2px);
-  box-shadow:0 8px 24px rgba(0,82,255,.12)}
-.cat-result-name{font-family:'Cormorant Garamond',serif;font-size:18.5px;font-weight:600;
-  color:var(--navy);line-height:1.15}
-.cat-result-path{font-size:12.5px;color:var(--muted)}
-.cat-empty{text-align:center;padding:60px 20px;color:var(--muted)}
-.cat-empty h4{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;
-  color:var(--navy);margin-bottom:8px}
-.cat-empty button{color:var(--blue);font-weight:600;font-family:'DM Sans',sans-serif;
-  background:none;border:none;cursor:pointer}
-
-/* ── RESPONSIVE ── */
-@media(max-width:1024px){
-  .cat-section{grid-template-columns:1fr;gap:26px}
-  .cat-left{position:static}
-  .cat-groups{grid-template-columns:1fr}
-  .cat-results-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:640px){
-  .cat-results-grid{grid-template-columns:1fr}
-  .cat-card,.cat-gcard{padding:20px}
-}
-`;
 
 /* ─── PAGE ────────────────────────────────────────────────────────────────── */
 const FullCatalogPage = ({ navigate }) => {
@@ -4149,7 +2692,6 @@ const FullCatalogPage = ({ navigate }) => {
     <div className="cat-root">
       <TopBar />
       <Nav onNavigate={navigate} scrollToForm={() => navigate("home")} />
-      <style>{CAT_CSS}</style>
 
       {/* HERO */}
       <section className="cat-hero">
@@ -4273,6 +2815,30 @@ const FullCatalogPage = ({ navigate }) => {
   );
 };
 
+/* ─── PLACEHOLDER PAGE (footer links with no dedicated page yet) ─────────── */
+const PLACEHOLDER_COPY = {
+  "printing-methods": { title: "Printing Methods", body: "Details on our branding and printing methods for corporate gifting are coming soon." },
+  terms: { title: "Terms of Use", body: "Our full Terms of Use are being finalised and will be published here shortly." },
+  privacy: { title: "Privacy Policy", body: "Our full Privacy Policy is being finalised and will be published here shortly." },
+};
+
+const PlaceholderPage = ({ navigate, slug }) => {
+  const copy = PLACEHOLDER_COPY[slug] ?? { title: "Coming Soon", body: "This page is coming soon." };
+  return (
+    <div className="ab-page">
+      <TopBar />
+      <Nav onNavigate={navigate} scrollToForm={() => navigate("home")} />
+      <section className="ab-hero">
+        <div className="ab-hero-inner">
+          <h1>{copy.title}</h1>
+          <p>{copy.body}</p>
+        </div>
+      </section>
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+};
+
 /* ─── INNER APP (needs router context) ───────────────────────────────────── */
 function InnerApp() {
   const [course, setCourse] = useState(null);
@@ -4291,30 +2857,25 @@ function InnerApp() {
   const navigate = useCallback((p, extra) => {
     if (p === "course" && extra) setCourse(extra);
     if (extra?.anchor) setPendingAnchor(`tr-${extra.anchor}`);
-    if (extra?.section) setPendingAnchor(`about-${extra.section}`);
-    const map = { home: "/", gifting: "/gifting", careers: "/careers", course: "/course", training: "/training", catalog: "/catalog", about: "/about", skillstream: "/skillstream" };
+    const map = { home: "/", gifting: "/gifting", careers: "/careers", course: "/course", training: "/training", catalog: "/catalog", skillstream: "/skillstream", "printing-methods": "/printing-methods", terms: "/terms", privacy: "/privacy" };
     routerNavigate(map[p] ?? "/");
   }, [routerNavigate]);
 
   return (
     <>
-      <style>{CSS}</style>
-      <style>{GIFT_CSS}</style>
-      <style>{HOME_V2_CSS}</style>
-      <style>{ABOUT_CSS}</style>
-      <style>{TRAIN_MEGA_CSS}</style>
-      <style>{TR_SUBNAV_CSS}</style>
-      <style>{CR_CSS}</style>
-      <style>{SS_CSS}</style>
       <Routes>
         <Route path="/" element={<HomePage navigate={navigate} />} />
         <Route path="/training" element={<TrainingPage navigate={navigate} />} />
         <Route path="/catalog" element={<FullCatalogPage navigate={navigate} />} />
-        <Route path="/about" element={<AboutPage navigate={navigate} />} />
         <Route path="/gifting" element={<GiftingPage navigate={navigate} />} />
+        <Route path={routePatterns.giftCategory} element={<CategoryPage navigate={navigate} />} />
+        <Route path={routePatterns.giftProduct} element={<ProductDetailPage navigate={navigate} />} />
         <Route path="/careers" element={<CareersPage navigate={navigate} />} />
         <Route path="/skillstream" element={<SkillStreamPage navigate={navigate} />} />
         <Route path="/course" element={<CourseDetailPage course={course} onBack={() => navigate("home")} />} />
+        <Route path="/printing-methods" element={<PlaceholderPage navigate={navigate} slug="printing-methods" />} />
+        <Route path="/terms" element={<PlaceholderPage navigate={navigate} slug="terms" />} />
+        <Route path="/privacy" element={<PlaceholderPage navigate={navigate} slug="privacy" />} />
         <Route path="*" element={<HomePage navigate={navigate} />} />
       </Routes>
     </>

@@ -4,20 +4,20 @@
  */
 
 export const site = {
-  name: "ProtechSavvy",
-  /** Rendered as Protech<span>Savvy</span> */
-  nameParts: { prefix: "Protech", accent: "Savvy" },
+  name: "ProTechsavvy",
+  /** Rendered as ProTech<span>savvy</span> */
+  nameParts: { prefix: "ProTech", accent: "savvy" },
 
   tagline: "Unified Learning & Gifting Solutions",
 
   contact: {
-    email: "info@protech-savvy.com",
+    email: "training@protechsavvy.com",
+    giftingEmail: "info@protechsavvy.com",
     /** Verified landline used across the training pages. */
-    phone: "080-31535341",
-    phoneHref: "tel:+918031535341",
-    /** TODO: gifting pages currently show "+91 XXXXX XXXXX". Confirm the real number. */
-    salesMobile: "+91 XXXXX XXXXX",
-    salesMobileHref: "tel:+910000000000",
+    phone: "080-3153534",
+    phoneHref: "tel:+910803153534",
+    salesMobile: "080-3153534",
+    salesMobileHref: "tel:+910803153534",
   },
 
   office: {
@@ -32,6 +32,6 @@ export const site = {
 
   legal: {
     copyright: (year: number = new Date().getFullYear()): string =>
-      `© ${year} ProtechSavvy. All rights reserved.`,
+      `© ${year} ProTechsavvy. All rights reserved.`,
   },
 } as const;

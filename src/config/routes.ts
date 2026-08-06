@@ -16,9 +16,11 @@ export const routes = {
   course: (slug: string) => `/courses/${slug}`,
   courses: () => "/courses",
 
-  /** Gifting catalog. */
-  giftCategory: (slug: string) => `/gifting/c/${slug}`,
-  giftProduct: (slug: string) => `/gifting/p/${slug}`,
+  /** Gifting catalog. Products are nested under category so slugs never
+   *  collide across categories and breadcrumbs/related-products stay simple. */
+  giftCategory: (categorySlug: string) => `/gifting/c/${categorySlug}`,
+  giftProduct: (categorySlug: string, productSlug: string) =>
+    `/gifting/c/${categorySlug}/p/${productSlug}`,
 } as const;
 
 /** Route patterns for <Route path=...>. Keep in sync with the builders above. */
@@ -31,6 +33,6 @@ export const routePatterns = {
   careers: "/careers",
   skillstream: "/skillstream",
   course: "/courses/:slug",
-  giftCategory: "/gifting/c/:slug",
-  giftProduct: "/gifting/p/:slug",
+  giftCategory: "/gifting/c/:categorySlug",
+  giftProduct: "/gifting/c/:categorySlug/p/:productSlug",
 } as const;

@@ -1,0 +1,154 @@
+const CourseDetailPage = ({ course, onBack }) => {
+  const enqRef = useRef(null);
+  const scrollToEnq = () => enqRef.current?.scrollIntoView({ behavior: "smooth" });
+  const name = course?.name || "Advanced Architecting on AWS";
+  return (
+    <>
+      <div className="cd-topbar">
+        <span className="tb-item"><IcMail /> training@protechsavvy.com</span>
+        <span className="tb-sep" />
+        <span className="tb-item"><IcPhone /> 080-3153534</span>
+      </div>
+      <nav className="cd-nav">
+        <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
+          ProTech<span>savvy</span>
+        </button>
+        <div className="cd-nav-right">
+          <button className="cd-back" onClick={onBack}><IcChevD s={16} style={{ transform: "rotate(90deg)" }} /> All Programs</button>
+          <button className="cd-enq-btn" onClick={scrollToEnq}>Enquire Now</button>
+        </div>
+      </nav>
+      <div className="breadcrumb">
+        <button onClick={onBack}>Home</button>
+        <span className="bc-sep"><IcChevR s={12} /></span>
+        <button onClick={onBack}>Training Catalog</button>
+        <span className="bc-sep"><IcChevR s={12} /></span>
+        <button onClick={onBack}>Amazon Web Services (AWS)</button>
+        <span className="bc-sep"><IcChevR s={12} /></span>
+        <span style={{ color: "var(--ink)" }}>{name}</span>
+      </div>
+      <section className="cd-hero">
+        <div className="cd-hero-inner">
+          <div>
+            <div className="aws-badge"><IcCloud s={12} /> Amazon Web Services — Authorized Training</div>
+            <h1>Advanced Architecting<br />on <em>AWS</em></h1>
+            <p className="cd-desc">Build and optimise complex, scalable cloud architectures on AWS. This advanced course covers multi-account strategies, hybrid networking, deployment automation, and operational excellence for senior cloud engineers and architects.</p>
+            <div className="cd-meta-row">
+              {[["3 Days", <Ic size={15} d={<><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></>}/>], ["Advanced (300-level)", <IcTrend s={15} />], ["Virtual ILT / Classroom", <IcMon s={15} />]].map(([label, icon]) => (
+                <span key={label} className="cd-meta">{icon}<strong>{label}</strong></span>
+              ))}
+            </div>
+            <div className="feat-chips">
+              {[["Hands-on Labs", <IcFlask s={13} />], ["Expert Instructors", <IcAward s={13} />]].map(([l, ic]) => (
+                <span key={l} className="feat-chip">{ic}{l}</span>
+              ))}
+            </div>
+          </div>
+          <div ref={enqRef}><EnquiryCard scrollTo={scrollToEnq} /></div>
+        </div>
+      </section>
+
+      <div className="cd-content">
+        <div className="cd-main">
+          {/* Overview */}
+          <div className="cd-block">
+            <div className="sec-lbl">Course Overview</div>
+            <h2 className="cd-sec-title">What You'll <em>Learn</em></h2>
+            <p>This advanced, three-day course builds on core Architecting on AWS concepts and dives deep into sophisticated cloud infrastructure patterns. You'll develop skills for designing multi-account environments, implementing advanced networking topologies, automating deployments at scale, and operating complex workloads with precision on AWS.</p>
+            <p>Through instructor-led instruction and hands-on labs using real AWS environments, participants leave equipped to design solutions that meet advanced business requirements across performance, reliability, security, and cost dimensions.</p>
+            <div className="feats-grid">
+              {[["Hands-on Labs", "Real-world AWS environment labs reinforcing every concept covered.", <IcFlask s={18} />], ["Exam Aligned", "Curriculum aligns to the AWS Solutions Architect – Professional exam.", <IcAward s={18} />], ["Authorized Training", "Delivered by an AWS Authorized Training Partner with certified instructors.", <Ic size={18} d={<><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></>}/>], ["Fast-Track Format", "Intensive 3-day format designed to minimise time away from your business.", <IcZap s={18} />], ["Group Pricing", "Discounted rates for teams of 5 or more. Bulk exam vouchers available.", <Ic size={18} d={<><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a5 5 0 0110 0v2"/><path d="M16 6a3 3 0 110 6M21 21v-2a5 5 0 00-4-4.9"/></>}/>], ["Course Materials", "Official AWS digital courseware and lab guide included for all participants.", <Ic size={18} d={<><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></>}/>]].map(([h, p, ic]) => (
+                <div key={h} className="feat-card">
+                  <div className="fc-icon">{ic}</div>
+                  <h4>{h}</h4>
+                  <p>{p}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* Who */}
+          <div className="cd-block">
+            <div className="sec-lbl">Audience</div>
+            <h2 className="cd-sec-title">Who Should <em>Attend</em></h2>
+            <p>Designed for experienced cloud professionals who already work with AWS and want to advance into complex, large-scale architecture design.</p>
+            <div className="who-grid">
+              {[["Solutions Architects", <IcCloud s={16} />], ["Cloud Engineers", <IcTarget s={16} />], ["Senior Developers", <Ic size={16} d={<path d="M16 18l6-6-6-6M8 6L2 12l6 6"/>}/>], ["IT Infrastructure Managers", <Ic size={16} d={<><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a5 5 0 0110 0v2"/><path d="M16 6a3 3 0 110 6M21 21v-2a5 5 0 00-4-4.9"/></>}/>], ["Technical Leads", <Ic size={16} d={<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>}/>], ["DevOps Architects", <IcTrend s={16} />]].map(([n, ic]) => (
+                <div key={n} className="who-chip"><div className="wc-ico">{ic}</div><span>{n}</span></div>
+              ))}
+            </div>
+          </div>
+          {/* Prerequisites */}
+          <div className="cd-block">
+            <div className="sec-lbl">Requirements</div>
+            <h2 className="cd-sec-title">Prerequisites</h2>
+            <p>Participants should have the following knowledge and experience before attending:</p>
+            <div className="prereq-list">
+              {["Completed 'Architecting on AWS' or demonstrated equivalent AWS experience", "2+ years of hands-on experience designing and deploying applications on AWS", "Strong understanding of networking concepts (TCP/IP, DNS, routing, VPN, Direct Connect)", "Familiarity with core AWS services: EC2, S3, VPC, IAM, RDS, Lambda", "Basic understanding of CloudFormation or infrastructure-as-code concepts"].map(p => (
+                <div key={p} className="prereq-item"><IcCheck s={16} />{p}</div>
+              ))}
+            </div>
+          </div>
+          {/* Curriculum */}
+          <div className="cd-block">
+            <div className="sec-lbl">Course Curriculum</div>
+            <h2 className="cd-sec-title">What's <em>Covered</em></h2>
+            <p>9 modules across 3 days, combining instructor-led sessions with hands-on AWS lab exercises.</p>
+            <Accordion items={CURRICULUM} />
+          </div>
+          {/* Related */}
+          <div className="cd-block">
+            <div className="sec-lbl">Related Programs</div>
+            <h2 className="cd-sec-title">You May Also <em>Like</em></h2>
+            <div className="related-grid">
+              {[["Architecting on AWS", "3 Days · Associate"], ["Security Engineering on AWS", "3 Days · Intermediate"], ["Developing on AWS", "3 Days · Intermediate"], ["Cloud Operations on AWS", "3 Days · Associate"]].map(([n, m]) => (
+                <button key={n} className="rel-card" onClick={() => window.scrollTo(0, 0)}>
+                  <div><div className="rel-name">{n}</div><div className="rel-meta">{m}</div></div>
+                  <IcArrow s={17} />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="cd-sticky">
+          <div className="side-card">
+            <h4>Other AWS Programs</h4>
+            {["AWS Technical Essentials", "Cloud Operations on AWS", "Security Engineering on AWS", "Developing on AWS", "MLOps Engineering on AWS", "Generative AI Essentials on AWS"].map(n => (
+              <button key={n} className="side-link" onClick={() => window.scrollTo(0, 0)}>{n}<IcArrow s={14} /></button>
+            ))}
+          </div>
+          <div className="group-card">
+            <p>Group Training</p>
+            <h4>Training a team of 5 or more?</h4>
+            <p className="sub">Get bulk pricing, dedicated batches, and custom scheduling for your team.</p>
+            <button className="group-btn" onClick={onBack}>Request Group Pricing</button>
+          </div>
+        </div>
+      </div>
+
+      <footer className="footer">
+        <div className="sec-wrap">
+          <div className="footer-bottom">
+            <button className="footer-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
+              <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
+              ProTech<span>savvy</span>
+            </button>
+            <div className="footer-legal">
+              <a href="#" onClick={onBack}>Training Catalog</a>
+              <a href="#">Contact</a>
+              <a href="#">Privacy Policy</a>
+            </div>
+            <span className="footer-copy">© 2026 ProTechsavvy</span>
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+};
+
+/* ----------------------------------------------------------------------------
+   GIFTING — CorporateGyft-style marketplace, ProTechsavvy theme
+   ---------------------------------------------------------------------------- */
+
+/* --- GIFT ICONS (new) --- */

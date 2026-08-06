@@ -1,0 +1,66 @@
+  "printing-methods": { title: "Printing Methods", body: "Details on our branding and printing methods for corporate gifting are coming soon." },
+  terms: { title: "Terms of Use", body: "Our full Terms of Use are being finalised and will be published here shortly." },
+  privacy: { title: "Privacy Policy", body: "Our full Privacy Policy is being finalised and will be published here shortly." },
+};
+
+const PlaceholderPage = ({ navigate, slug }) => {
+  const copy = PLACEHOLDER_COPY[slug] ?? { title: "Coming Soon", body: "This page is coming soon." };
+  return (
+    <div className="ab-page">
+      <TopBar />
+      <Nav onNavigate={navigate} scrollToForm={() => navigate("home")} />
+      <section className="ab-hero">
+        <div className="ab-hero-inner">
+          <h1>{copy.title}</h1>
+          <p>{copy.body}</p>
+        </div>
+      </section>
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+};
+
+/* --- INNER APP (needs router context) ------------------------------------- */
+function InnerApp() {
+  const [course, setCourse] = useState(null);
+  const [pendingAnchor, setPendingAnchor] = useState(null);
+  const routerNavigate = useNavigate();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (pendingAnchor) {
+      const el = document.getElementById(pendingAnchor);
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); setPendingAnchor(null); return; }
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname, pendingAnchor]);
+
+  const navigate = useCallback((p, extra) => {
+    if (p === "course" && extra) setCourse(extra);
+    if (extra?.anchor) setPendingAnchor(`tr-${extra.anchor}`);
+    const map = { home: "/", gifting: "/gifting", careers: "/careers", course: "/course", training: "/training", catalog: "/catalog", skillstream: "/skillstream", "printing-methods": "/printing-methods", terms: "/terms", privacy: "/privacy" };
+    routerNavigate(map[p] ?? "/");
+  }, [routerNavigate]);
+
+  return (
+    <>
+      <Routes>
+        <Route path="/" element={<HomePage navigate={navigate} />} />
+        <Route path="/training" element={<TrainingPage navigate={navigate} />} />
+        <Route path="/catalog" element={<FullCatalogPage navigate={navigate} />} />
+        <Route path="/gifting" element={<GiftingPage navigate={navigate} />} />
+        <Route path={routePatterns.giftCategory} element={<CategoryPage navigate={navigate} />} />
+        <Route path={routePatterns.giftProduct} element={<ProductDetailPage navigate={navigate} />} />
+        <Route path="/careers" element={<CareersPage navigate={navigate} />} />
+        <Route path="/skillstream" element={<SkillStreamPage navigate={navigate} />} />
+        <Route path="/course" element={<CourseDetailPage course={course} onBack={() => navigate("home")} />} />
+        <Route path="/printing-methods" element={<PlaceholderPage navigate={navigate} slug="printing-methods" />} />
+        <Route path="/terms" element={<PlaceholderPage navigate={navigate} slug="terms" />} />
+        <Route path="/privacy" element={<PlaceholderPage navigate={navigate} slug="privacy" />} />
+        <Route path="*" element={<HomePage navigate={navigate} />} />
+      </Routes>
+    </>
+  );
+}
+
+/* --- APP ------------------------------------------------------------------- */

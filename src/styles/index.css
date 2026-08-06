@@ -3,3 +3,19 @@
 @import "./tokens.css";
 @import "./reset.css";
 @import "./animations.css";
+
+/* Extracted verbatim from src/App.jsx's runtime <style> template strings.
+   Order matches the <style> tags exactly as they appeared inside InnerApp,
+   followed by legacy-catalog.css (previously injected only while the
+   /catalog route was mounted, always as the last <style> tag in the DOM
+   whenever present). */
+@import "./legacy-global.css";
+@import "./legacy-gift.css";
+@import "./gifting-catalog.css";
+@import "./legacy-home-v2.css";
+@import "./legacy-about.css";
+@import "./legacy-train-mega.css";
+@import "./legacy-tr-subnav.css";
+@import "./legacy-careers.css";
+@import "./legacy-skillstream.css";
+@import "./legacy-catalog.css";
