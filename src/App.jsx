@@ -947,6 +947,62 @@ const CdCurriculum = ({ modules }) => {
   );
 };
 
+/* Shared chrome for CourseDetailPage, used by both the found and not-found
+   states. Hoisted to module scope — declaring it inside CourseDetailPage's
+   render body gave it a new identity every render, so React remounted the
+   whole subtree (including EnquiryCard) on every parent re-render. */
+const Chrome = ({ children, crumbDomain, crumbName, onBack, navigate, scrollToEnq }) => (
+  <>
+    <div className="cd-topbar">
+      <span className="tb-item"><IcMail /> {CONTACT_EMAIL}</span>
+      <span className="tb-sep" />
+      <span className="tb-item"><IcPhone /> {CONTACT_PHONE_DISPLAY}</span>
+    </div>
+    <nav className="cd-nav">
+      <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
+        ProTech<span>savvy</span>
+      </button>
+      <div className="cd-nav-right">
+        <button className="cd-back" onClick={() => navigate?.("catalog")}>
+          <IcChevD s={16} style={{ transform: "rotate(90deg)" }} /> All Programs
+        </button>
+        <button className="cd-enq-btn" onClick={scrollToEnq}>Enquire Now</button>
+      </div>
+    </nav>
+    <div className="breadcrumb">
+      <button onClick={onBack}>Home</button>
+      <span className="bc-sep"><IcChevR s={12} /></span>
+      <button onClick={() => navigate?.("catalog")}>Training Catalog</button>
+      {crumbDomain && (
+        <>
+          <span className="bc-sep"><IcChevR s={12} /></span>
+          <button onClick={() => navigate?.("catalog")}>{crumbDomain}</button>
+        </>
+      )}
+      <span className="bc-sep"><IcChevR s={12} /></span>
+      <span style={{ color: "var(--ink)" }}>{crumbName}</span>
+    </div>
+    {children}
+    <footer className="footer">
+      <div className="sec-wrap">
+        <div className="footer-bottom">
+          <button className="footer-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
+            ProTech<span>savvy</span>
+          </button>
+          <div className="footer-legal">
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate?.("catalog"); }}>Training Catalog</a>
+            <a href="#" onClick={(e) => e.preventDefault()}>Contact</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate?.("privacy"); }}>Privacy Policy</a>
+          </div>
+          <span className="footer-copy">© 2026 ProTechsavvy</span>
+        </div>
+      </div>
+    </footer>
+  </>
+);
+
 const CourseDetailPage = ({ onBack, navigate }) => {
   const { slug } = useParams();
   const enqRef = useRef(null);
@@ -971,59 +1027,6 @@ const CourseDetailPage = ({ onBack, navigate }) => {
 
   const goToCourse = (c) => navigate?.("course", c);
 
-  /* ---- Shared chrome, used by both the found and not-found states ------- */
-  const Chrome = ({ children, crumbDomain, crumbName }) => (
-    <>
-      <div className="cd-topbar">
-        <span className="tb-item"><IcMail /> {CONTACT_EMAIL}</span>
-        <span className="tb-sep" />
-        <span className="tb-item"><IcPhone /> {CONTACT_PHONE_DISPLAY}</span>
-      </div>
-      <nav className="cd-nav">
-        <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
-          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
-          ProTech<span>savvy</span>
-        </button>
-        <div className="cd-nav-right">
-          <button className="cd-back" onClick={() => navigate?.("catalog")}>
-            <IcChevD s={16} style={{ transform: "rotate(90deg)" }} /> All Programs
-          </button>
-          <button className="cd-enq-btn" onClick={scrollToEnq}>Enquire Now</button>
-        </div>
-      </nav>
-      <div className="breadcrumb">
-        <button onClick={onBack}>Home</button>
-        <span className="bc-sep"><IcChevR s={12} /></span>
-        <button onClick={() => navigate?.("catalog")}>Training Catalog</button>
-        {crumbDomain && (
-          <>
-            <span className="bc-sep"><IcChevR s={12} /></span>
-            <button onClick={() => navigate?.("catalog")}>{crumbDomain}</button>
-          </>
-        )}
-        <span className="bc-sep"><IcChevR s={12} /></span>
-        <span style={{ color: "var(--ink)" }}>{crumbName}</span>
-      </div>
-      {children}
-      <footer className="footer">
-        <div className="sec-wrap">
-          <div className="footer-bottom">
-            <button className="footer-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
-              <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
-              ProTech<span>savvy</span>
-            </button>
-            <div className="footer-legal">
-              <a href="#" onClick={(e) => { e.preventDefault(); navigate?.("catalog"); }}>Training Catalog</a>
-              <a href="#" onClick={(e) => e.preventDefault()}>Contact</a>
-              <a href="#" onClick={(e) => { e.preventDefault(); navigate?.("privacy"); }}>Privacy Policy</a>
-            </div>
-            <span className="footer-copy">© 2026 ProTechsavvy</span>
-          </div>
-        </div>
-      </footer>
-    </>
-  );
-
   /* ---- Not found -------------------------------------------------------
      The catalog lists ~353 topics but only the parsed courses have content.
      A blank page reads as broken; this reads as "not published yet".      */
@@ -1034,7 +1037,7 @@ const CourseDetailPage = ({ onBack, navigate }) => {
       .join(" ");
 
     return (
-      <Chrome crumbName={pretty || "Course"}>
+      <Chrome crumbName={pretty || "Course"} onBack={onBack} navigate={navigate} scrollToEnq={scrollToEnq}>
         <section className="cd-hero">
           <div className="cd-hero-inner">
             <div>
@@ -1112,7 +1115,7 @@ const CourseDetailPage = ({ onBack, navigate }) => {
   );
 
   return (
-    <Chrome crumbDomain={domainRoot} crumbName={course.name}>
+    <Chrome crumbDomain={domainRoot} crumbName={course.name} onBack={onBack} navigate={navigate} scrollToEnq={scrollToEnq}>
       <section className="cd-hero">
         <div className="cd-hero-inner">
           <div>
