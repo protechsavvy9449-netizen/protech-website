@@ -9,6 +9,7 @@ import ProductDetailPage from "./features/gifting/pages/ProductDetailPage";
 import { GiftNav } from "./features/gifting/components/GiftNav";
 import { GiftFooter } from "./features/gifting/components/GiftFooter";
 import { getCourse, listCourses, routeSlugFor } from "./data/courses";
+import { TECH_CATALOG, topicCount } from "./data/techCatalog";
 import GiftImage from "./features/gifting/GiftImage";
 import { categoryImageCandidates } from "./features/gifting/giftImages";
 import { useLeadForm } from "./hooks/useLeadForm";
@@ -57,142 +58,6 @@ const TopBar = () => (
     <span className="tb-item"><IcPhone /> {CONTACT_PHONE_DISPLAY}</span>
   </div>
 );
-
-/* ─── TECH CATALOG (full mega-menu data: 22 categories, 22 sub-groups, 353 techs — source: Technology_Categories_Matrix.pdf) ── */
-const TECH_CATALOG = [
-  {
-    id: "artificial-intelligence-and-generative-ai", name: "Artificial Intelligence & Generative AI", isNew: false,
-    groups: [
-    { group: "", items: ["Generative AI", "Agentic AI", "Machine Learning", "Deep Learning", "Prompt Engineering", "Large Language Models (LLMs)", "AI Agents", "Retrieval Augmented Generation (RAG)", "AI Automation", "AI in SDLC", "AI for Testing", "AI Security", "Responsible AI", "AI Governance", "Computer Vision", "Natural Language Processing (NLP)", "MLOps", "AI for Business Users", "Microsoft Copilot", "GitHub Copilot", "Google Gemini", "Azure AI", "OpenAI APIs", "LangChain", "LangGraph", "Vector Databases"] },
-    ],
-  },
-  {
-    id: "cloud-computing", name: "Cloud Computing", isNew: false,
-    groups: [
-    { group: "", items: ["Amazon Web Services (AWS)", "Microsoft Azure", "Google Cloud Platform (GCP)", "Oracle Cloud Infrastructure (OCI)", "IBM Cloud", "Alibaba Cloud", "Hybrid Cloud", "Multi Cloud", "Cloud Security", "Cloud Migration", "Cloud Architecture", "Containers", "Serverless Computing", "Cloud Networking", "Cloud Storage"] },
-    ],
-  },
-  {
-    id: "cyber-security", name: "Cyber Security", isNew: false,
-    groups: [
-    { group: "", items: ["Ethical Hacking", "Penetration Testing", "SOC Analyst", "SIEM", "Incident Response", "Threat Hunting", "Vulnerability Assessment", "Digital Forensics", "Identity & Access Management (IAM)", "Zero Trust", "Network Security", "Cloud Security", "Endpoint Security", "Application Security", "Secure Coding", "Governance Risk & Compliance (GRC)", "ISO 27001", "PCI DSS", "CEH", "CISSP", "CompTIA Security+", "EC-Council"] },
-    ],
-  },
-  {
-    id: "data-engineering", name: "Data Engineering", isNew: false,
-    groups: [
-    { group: "", items: ["Apache Spark", "Hadoop", "Kafka", "Databricks", "Snowflake", "Data Warehouse", "Data Lake", "Data Lakehouse", "ETL", "ELT", "Data Integration", "Data Modeling", "Data Pipelines", "Airflow", "dbt", "Data Fabric", "Data Mesh", "Azure Data Factory", "AWS Glue", "BigQuery"] },
-    ],
-  },
-  {
-    id: "data-science-and-analytics", name: "Data Science & Analytics", isNew: false,
-    groups: [
-    { group: "", items: ["Python for Data Science", "R Programming", "Statistics", "Predictive Analytics", "Data Visualization", "Power BI", "Tableau", "Qlik Sense", "Excel Analytics", "SQL Analytics", "Machine Learning", "Deep Learning", "Time Series Forecasting", "Business Analytics", "Data Mining"] },
-    ],
-  },
-  {
-    id: "devops", name: "DevOps", isNew: false,
-    groups: [
-    { group: "", items: ["CI/CD", "Jenkins", "Git", "GitHub Actions", "GitLab CI", "Azure DevOps", "Docker", "Kubernetes", "Helm", "Terraform", "Ansible", "Puppet", "Chef", "ArgoCD", "OpenShift", "Infrastructure as Code (IaC)", "DevSecOps", "Monitoring & Logging", "Prometheus", "Grafana"] },
-    ],
-  },
-  {
-    id: "software-development", name: "Software Development", isNew: false,
-    groups: [
-    { group: "", items: ["Java", ".NET", "Python", "C#", "C++", "JavaScript", "TypeScript", "Node.js", "React", "Angular", "Vue.js", "Spring Boot", "ASP.NET Core", "Microservices", "REST APIs", "GraphQL", "Full Stack Development", "Mobile App Development", "Flutter", "React Native"] },
-    ],
-  },
-  {
-    id: "software-testing-and-qa", name: "Software Testing & QA", isNew: false,
-    groups: [
-    { group: "", items: ["Manual Testing", "Automation Testing", "Selenium", "Playwright", "Cypress", "Appium", "TestNG", "JUnit", "Cucumber", "BDD", "API Testing", "Postman", "Rest Assured", "Performance Testing", "JMeter", "LoadRunner", "Security Testing", "Mobile Testing", "Test Management"] },
-    ],
-  },
-  {
-    id: "microsoft-technologies", name: "Microsoft Technologies", isNew: false,
-    groups: [
-    { group: "", items: ["Windows Server", "Active Directory", "Microsoft Entra ID", "Microsoft Intune", "Microsoft 365", "Exchange Online", "SharePoint", "Teams Administration", "Power Platform", "Power Apps", "Power Automate", "Power BI", "Azure Administration", "Azure Security", "AVD", "SCCM", "Microsoft Defender"] },
-    ],
-  },
-  {
-    id: "vmware-and-virtualization", name: "VMware & Virtualization", isNew: false,
-    groups: [
-    { group: "", items: ["VMware vSphere", "ESXi", "vCenter", "vSAN", "NSX", "VMware Aria", "Horizon VDI", "VMware Cloud Foundation", "Hyper-V", "Citrix Virtual Apps & Desktops", "Virtual Desktop Infrastructure (VDI)", "Disaster Recovery"] },
-    ],
-  },
-  {
-    id: "networking", name: "Networking", isNew: false,
-    groups: [
-    { group: "", items: ["Cisco CCNA", "CCNP", "CCIE", "Juniper", "Palo Alto", "Fortinet", "SD-WAN", "Routing & Switching", "Wireless Networking", "Network Automation", "DNS", "DHCP", "TCP/IP", "VPN", "Firewalls", "Load Balancers"] },
-    ],
-  },
-  {
-    id: "linux-and-open-source", name: "Linux & Open Source", isNew: false,
-    groups: [
-    { group: "", items: ["Linux Administration", "Red Hat Enterprise Linux (RHEL)", "RHCSA", "RHCE", "Ubuntu", "SUSE Linux", "Shell Scripting", "Bash", "Linux Security", "OpenShift", "Apache", "Nginx", "Ansible", "Open Source Tools"] },
-    ],
-  },
-  {
-    id: "database-technologies", name: "Database Technologies", isNew: false,
-    groups: [
-    { group: "", items: ["Oracle Database", "SQL Server", "MySQL", "PostgreSQL", "MongoDB", "Cassandra", "Redis", "MariaDB", "DynamoDB", "Cosmos DB", "NoSQL", "PL/SQL", "Database Administration", "Performance Tuning", "Backup & Recovery"] },
-    ],
-  },
-  {
-    id: "erp-and-sap", name: "ERP & SAP", isNew: false,
-    groups: [
-    { group: "", items: ["SAP S/4HANA", "SAP BTP", "SAP ABAP", "SAP Fiori", "SAP Basis", "SAP MM", "SAP SD", "SAP FICO", "SAP PP", "SAP HCM", "SAP SuccessFactors", "SAP Ariba", "SAP Analytics Cloud", "Oracle ERP", "Oracle Fusion"] },
-    ],
-  },
-  {
-    id: "salesforce-and-crm", name: "Salesforce & CRM", isNew: false,
-    groups: [
-    { group: "", items: ["Salesforce Administration", "Salesforce Development", "Apex", "Lightning Web Components (LWC)", "Salesforce Integration", "Sales Cloud", "Service Cloud", "Marketing Cloud", "Experience Cloud", "MuleSoft", "CRM Fundamentals", "Dynamics 365 CRM"] },
-    ],
-  },
-  {
-    id: "service-management-itsm", name: "Service Management (ITSM)", isNew: false,
-    groups: [
-    { group: "", items: ["ServiceNow Administration", "ServiceNow Development", "ITIL Foundation", "ITSM Processes", "Incident Management", "Change Management", "Problem Management", "CMDB", "Asset Management", "Discovery", "HRSD", "CSM", "Jira Service Management", "BMC Remedy"] },
-    ],
-  },
-  {
-    id: "project-management-and-agile", name: "Project Management & Agile", isNew: false,
-    groups: [
-    { group: "", items: ["PMP", "PRINCE2", "Agile Fundamentals", "Scrum Master", "Product Owner", "SAFe", "Kanban", "Lean", "Jira", "Confluence", "Risk Management", "Program Management", "Portfolio Management", "Change Management"] },
-    ],
-  },
-  {
-    id: "business-intelligence", name: "Business Intelligence", isNew: false,
-    groups: [
-    { group: "", items: ["Power BI", "Tableau", "Qlik Sense", "SAP BusinessObjects", "SSRS", "SSIS", "SSAS", "Microsoft Fabric", "Data Visualization", "Dashboard Design", "DAX", "Power Query", "Excel BI"] },
-    ],
-  },
-  {
-    id: "low-code-no-code", name: "Low Code / No Code", isNew: false,
-    groups: [
-    { group: "", items: ["Microsoft Power Apps", "Power Automate", "Power Pages", "Mendix", "OutSystems", "Appian", "ServiceNow App Engine", "Salesforce Flow", "Zoho Creator", "Bubble", "Retool", "UiPath Apps"] },
-    ],
-  },
-  {
-    id: "emerging-technologies", name: "Emerging Technologies", isNew: false,
-    groups: [
-    { group: "", items: ["Blockchain", "Web3", "Internet of Things (IoT)", "Edge Computing", "Digital Twin", "Quantum Computing", "Post Quantum Cryptography", "Augmented Reality (AR)", "Virtual Reality (VR)", "Mixed Reality (MR)", "Robotics Process Automation (RPA)", "Industry 4.0", "5G", "Green IT", "Sustainable Computing"] },
-    ],
-  },
-  {
-    id: "soft-skill", name: "Soft Skill", isNew: false,
-    groups: [
-    { group: "", items: ["Communication Skills", "Leadership & Management", "Teamwork & Collaboration", "Influencing", "Personal Skills", "Professional Skills", "Creativity", "Interpersonal Skills"] },
-    ],
-  },
-  {
-    id: "niche", name: "Niche", isNew: false,
-    groups: [
-    { group: "", items: ["APIGEE", "Sales Force PSA Certinia", "Blue Yonder", "Ranorex", "Revit", "informatica-IICS", "Saas Informatica MDM", "Okta", "DLMS", "IBM Sterling", "Icefaces", "Kapow", "Dynatrace", "Snaplogic", "Panzure", "Axiom", "Kotlin", "US GAAP", "Semarchy MDM"] },
-    ],
-  },
-];
 
 /* ─── TRAINING SUB-NAV + SKILLSTREAM STYLES ──────────────────────────────── */
 
@@ -1941,16 +1806,13 @@ const TrainingSubNav = ({ onNavigate }) => {
 
   const results = q
     ? TECH_CATALOG.flatMap(cat =>
-        cat.groups.flatMap(g =>
-          g.items
-            .filter(it => it.toLowerCase().includes(q) || g.group.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q))
-            .map(it => ({ cat: cat.name, group: g.group, item: it }))
-        )
+        cat.items
+          .filter(it => it.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q))
+          .map(it => ({ cat: cat.name, item: it }))
       )
     : [];
 
   const cat = TECH_CATALOG.find(c => c.id === activeCat) || TECH_CATALOG[0];
-  const countOf = c => c.groups.reduce((a, g) => a + g.items.length, 0);
 
   return (
     <div className="tsn" onMouseLeave={closeAll}>
@@ -2028,7 +1890,7 @@ const TrainingSubNav = ({ onNavigate }) => {
                     {results.slice(0, 60).map((r, i) => (
                       <button key={`${r.item}-${i}`} className="nm2-result" onClick={() => { onNavigate("course", { name: r.item }); closeAll(); }}>
                         <span className="nm2-result-name">{r.item}</span>
-                        <span className="nm2-result-path">{r.group ? `${r.cat} · ${r.group}` : r.cat}</span>
+                        <span className="nm2-result-path">{r.cat}</span>
                       </button>
                     ))}
                   </div>
@@ -2050,7 +1912,7 @@ const TrainingSubNav = ({ onNavigate }) => {
                     onClick={() => setActiveCat(c.id)}
                   >
                     <span className="nm2-cat-name">{c.name}{c.isNew && <em className="nm2-new">NEW</em>}</span>
-                    <span className="nm2-cat-count">{countOf(c)}</span>
+                    <span className="nm2-cat-count">{topicCount(c)}</span>
                   </button>
                 ))}
               </div>
@@ -2066,20 +1928,17 @@ const TrainingSubNav = ({ onNavigate }) => {
                   </a>
                 </div>
                 <div className="nm2-cols">
-                  {cat.groups.map(g => (
-                    <div key={g.group} className="nm2-group">
-                      {g.group && <div className="nm2-group-title">{g.group}</div>}
-                      <ul className="nm2-group-list">
-                        {g.items.map(it => (
-                          <li key={it}>
-                            <button className="nm2-tech" onClick={() => { onNavigate("course", { name: it }); closeAll(); }}>
-                              {it}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
+                  <div className="nm2-group">
+                    <ul className="nm2-group-list">
+                      {cat.items.map(it => (
+                        <li key={it}>
+                          <button className="nm2-tech" onClick={() => { onNavigate("course", { name: it }); closeAll(); }}>
+                            {it}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2661,33 +2520,7 @@ const SkillStreamPage = ({ navigate }) => {
    FULL CATALOG PAGE · /catalog  —  v2 (continuous scroll)
    ════════════════════════════════════════════════════════════════════════════ */
 
-const CATALOG = [
-  { name: "Artificial Intelligence & Generative AI", items: ["Generative AI", "Agentic AI", "Machine Learning", "Deep Learning", "Prompt Engineering", "Large Language Models (LLMs)", "AI Agents", "Retrieval Augmented Generation (RAG)", "AI Automation", "AI in SDLC", "AI for Testing", "AI Security", "Responsible AI", "AI Governance", "Computer Vision", "Natural Language Processing (NLP)", "MLOps", "AI for Business Users", "Microsoft Copilot", "GitHub Copilot", "Google Gemini", "Azure AI", "OpenAI APIs", "LangChain", "LangGraph", "Vector Databases"] },
-  { name: "Cloud Computing", items: ["Amazon Web Services (AWS)", "Microsoft Azure", "Google Cloud Platform (GCP)", "Oracle Cloud Infrastructure (OCI)", "IBM Cloud", "Alibaba Cloud", "Hybrid Cloud", "Multi Cloud", "Cloud Security", "Cloud Migration", "Cloud Architecture", "Containers", "Serverless Computing", "Cloud Networking", "Cloud Storage"] },
-  { name: "Cyber Security", items: ["Ethical Hacking", "Penetration Testing", "SOC Analyst", "SIEM", "Incident Response", "Threat Hunting", "Vulnerability Assessment", "Digital Forensics", "Identity & Access Management (IAM)", "Zero Trust", "Network Security", "Cloud Security", "Endpoint Security", "Application Security", "Secure Coding", "Governance Risk & Compliance (GRC)", "ISO 27001", "PCI DSS", "CEH", "CISSP", "CompTIA Security+", "EC-Council"] },
-  { name: "Data Engineering", items: ["Apache Spark", "Hadoop", "Kafka", "Databricks", "Snowflake", "Data Warehouse", "Data Lake", "Data Lakehouse", "ETL", "ELT", "Data Integration", "Data Modeling", "Data Pipelines", "Airflow", "dbt", "Data Fabric", "Data Mesh", "Azure Data Factory", "AWS Glue", "BigQuery"] },
-  { name: "Data Science & Analytics", items: ["Python for Data Science", "R Programming", "Statistics", "Predictive Analytics", "Data Visualization", "Power BI", "Tableau", "Qlik Sense", "Excel Analytics", "SQL Analytics", "Machine Learning", "Deep Learning", "Time Series Forecasting", "Business Analytics", "Data Mining"] },
-  { name: "DevOps", items: ["CI/CD", "Jenkins", "Git", "GitHub Actions", "GitLab CI", "Azure DevOps", "Docker", "Kubernetes", "Helm", "Terraform", "Ansible", "Puppet", "Chef", "ArgoCD", "OpenShift", "Infrastructure as Code (IaC)", "DevSecOps", "Monitoring & Logging", "Prometheus", "Grafana"] },
-  { name: "Software Development", items: ["Java", ".NET", "Python", "C#", "C++", "JavaScript", "TypeScript", "Node.js", "React", "Angular", "Vue.js", "Spring Boot", "ASP.NET Core", "Microservices", "REST APIs", "GraphQL", "Full Stack Development", "Mobile App Development", "Flutter", "React Native"] },
-  { name: "Software Testing & QA", items: ["Manual Testing", "Automation Testing", "Selenium", "Playwright", "Cypress", "Appium", "TestNG", "JUnit", "Cucumber", "BDD", "API Testing", "Postman", "Rest Assured", "Performance Testing", "JMeter", "LoadRunner", "Security Testing", "Mobile Testing", "Test Management"] },
-  { name: "Microsoft Technologies", items: ["Windows Server", "Active Directory", "Microsoft Entra ID", "Microsoft Intune", "Microsoft 365", "Exchange Online", "SharePoint", "Teams Administration", "Power Platform", "Power Apps", "Power Automate", "Power BI", "Azure Administration", "Azure Security", "AVD", "SCCM", "Microsoft Defender"] },
-  { name: "VMware & Virtualization", items: ["VMware vSphere", "ESXi", "vCenter", "vSAN", "NSX", "VMware Aria", "Horizon VDI", "VMware Cloud Foundation", "Hyper-V", "Citrix Virtual Apps & Desktops", "Virtual Desktop Infrastructure (VDI)", "Disaster Recovery"] },
-  { name: "Networking", items: ["Cisco CCNA", "CCNP", "CCIE", "Juniper", "Palo Alto", "Fortinet", "SD-WAN", "Routing & Switching", "Wireless Networking", "Network Automation", "DNS", "DHCP", "TCP/IP", "VPN", "Firewalls", "Load Balancers"] },
-  { name: "Linux & Open Source", items: ["Linux Administration", "Red Hat Enterprise Linux (RHEL)", "RHCSA", "RHCE", "Ubuntu", "SUSE Linux", "Shell Scripting", "Bash", "Linux Security", "OpenShift", "Apache", "Nginx", "Ansible", "Open Source Tools"] },
-  { name: "Database Technologies", items: ["Oracle Database", "SQL Server", "MySQL", "PostgreSQL", "MongoDB", "Cassandra", "Redis", "MariaDB", "DynamoDB", "Cosmos DB", "NoSQL", "PL/SQL", "Database Administration", "Performance Tuning", "Backup & Recovery"] },
-  { name: "ERP & SAP", items: ["SAP S/4HANA", "SAP BTP", "SAP ABAP", "SAP Fiori", "SAP Basis", "SAP MM", "SAP SD", "SAP FICO", "SAP PP", "SAP HCM", "SAP SuccessFactors", "SAP Ariba", "SAP Analytics Cloud", "Oracle ERP", "Oracle Fusion"] },
-  { name: "Salesforce & CRM", items: ["Salesforce Administration", "Salesforce Development", "Apex", "Lightning Web Components (LWC)", "Salesforce Integration", "Sales Cloud", "Service Cloud", "Marketing Cloud", "Experience Cloud", "MuleSoft", "CRM Fundamentals", "Dynamics 365 CRM"] },
-  { name: "Service Management (ITSM)", items: ["ServiceNow Administration", "ServiceNow Development", "ITIL Foundation", "ITSM Processes", "Incident Management", "Change Management", "Problem Management", "CMDB", "Asset Management", "Discovery", "HRSD", "CSM", "Jira Service Management", "BMC Remedy"] },
-  { name: "Project Management & Agile", items: ["PMP", "PRINCE2", "Agile Fundamentals", "Scrum Master", "Product Owner", "SAFe", "Kanban", "Lean", "Jira", "Confluence", "Risk Management", "Program Management", "Portfolio Management", "Change Management"] },
-  { name: "Business Intelligence", items: ["Power BI", "Tableau", "Qlik Sense", "SAP BusinessObjects", "SSRS", "SSIS", "SSAS", "Microsoft Fabric", "Data Visualization", "Dashboard Design", "DAX", "Power Query", "Excel BI"] },
-  { name: "Low Code / No Code", items: ["Microsoft Power Apps", "Power Automate", "Power Pages", "Mendix", "OutSystems", "Appian", "ServiceNow App Engine", "Salesforce Flow", "Zoho Creator", "Bubble", "Retool", "UiPath Apps"] },
-  { name: "Emerging Technologies", items: ["Blockchain", "Web3", "Internet of Things (IoT)", "Edge Computing", "Digital Twin", "Quantum Computing", "Post Quantum Cryptography", "Augmented Reality (AR)", "Virtual Reality (VR)", "Mixed Reality (MR)", "Robotics Process Automation (RPA)", "Industry 4.0", "5G", "Green IT", "Sustainable Computing"] },
-  { name: "Soft Skill", items: ["Communication Skills", "Leadership & Management", "Teamwork & Collaboration", "Influencing", "Personal Skills", "Professional Skills", "Creativity", "Interpersonal Skills"] },
-  { name: "Niche", items: ["APIGEE", "Sales Force PSA Certinia", "Blue Yonder", "Ranorex", "Revit", "informatica-IICS", "Saas Informatica MDM", "Okta", "DLMS", "IBM Sterling", "Icefaces", "Kapow", "Dynatrace", "Snaplogic", "Panzure", "Axiom", "Kotlin", "US GAAP", "Semarchy MDM"] },
-];
-
 /* helpers */
-const catTopicCount = (c) => (c.groups ? c.groups.reduce((n, g) => n + g.items.length, 0) : c.items.length);
 const catPad2 = (n) => String(n).padStart(2, "0");
 const catSlug = (s) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
@@ -2716,20 +2549,11 @@ const FullCatalogPage = ({ navigate }) => {
   const results = useMemo(() => {
     if (!q) return [];
     const out = [];
-    CATALOG.forEach((cat) => {
-      if (cat.groups) {
-        cat.groups.forEach((g) =>
-          g.items.forEach((it) => {
-            if (it.toLowerCase().includes(q) || g.group.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q))
-              out.push({ item: it, path: `${cat.name} · ${g.group}` });
-          })
-        );
-      } else {
-        cat.items.forEach((it) => {
-          if (it.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q))
-            out.push({ item: it, path: cat.name });
-        });
-      }
+    TECH_CATALOG.forEach((cat) => {
+      cat.items.forEach((it) => {
+        if (it.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q))
+          out.push({ item: it, path: cat.name });
+      });
     });
     return out;
   }, [q]);
@@ -2830,7 +2654,7 @@ const FullCatalogPage = ({ navigate }) => {
             <div className="cat-tabs-row">
               <button className="cat-tabs-arrow" onClick={() => nudgeTabs(-1)} aria-label="Scroll topics left"><FcChevL /></button>
               <div className="cat-tabs" ref={tabsRef}>
-                {CATALOG.map((c, i) => (
+                {TECH_CATALOG.map((c, i) => (
                   <button
                     key={c.name}
                     className={`cat-tab ${i === active ? "active" : ""}`}
@@ -2846,7 +2670,7 @@ const FullCatalogPage = ({ navigate }) => {
 
           {/* CONTINUOUS SECTIONS — everything on one scroll */}
           <div className="cat-body">
-            {CATALOG.map((cat, i) => (
+            {TECH_CATALOG.map((cat, i) => (
               <section
                 key={cat.name}
                 id={`cat-${catSlug(cat.name)}`}
@@ -2854,38 +2678,18 @@ const FullCatalogPage = ({ navigate }) => {
                 ref={(el) => { sectionRefs.current[i] = el; }}
               >
                 <aside className="cat-left">
-                  <div className="cat-idx">{catPad2(i + 1)} / {catPad2(CATALOG.length)}</div>
+                  <div className="cat-idx">{catPad2(i + 1)} / {catPad2(TECH_CATALOG.length)}</div>
                   <h2 className="cat-sec-title">{cat.name}</h2>
-                  <div className="cat-count">{catTopicCount(cat)} Topics</div>
+                  <div className="cat-count">{topicCount(cat)} Topics</div>
                 </aside>
 
-                {cat.groups ? (
-                  <div className="cat-groups">
-                    {cat.groups.map((g) => (
-                      <div key={g.group} className={`cat-gcard ${cat.bundles ? "bundle" : ""}`}>
-                        <div className="cat-gcard-hd">
-                          <h3>{g.group}</h3>
-                          {g.meta
-                            ? <span className="cat-gcard-meta">{g.meta}</span>
-                            : <span className="cat-gcard-badge">{g.items.length}</span>}
-                        </div>
-                        <div className="cat-pills">
-                          {g.items.map((it) => (
-                            <button key={it} className="cat-pill" onClick={() => onSelectTopic(it)}>{it}</button>
-                          ))}
-                        </div>
-                      </div>
+                <div className="cat-card">
+                  <div className="cat-pills">
+                    {cat.items.map((it) => (
+                      <button key={it} className="cat-pill" onClick={() => onSelectTopic(it)}>{it}</button>
                     ))}
                   </div>
-                ) : (
-                  <div className="cat-card">
-                    <div className="cat-pills">
-                      {cat.items.map((it) => (
-                        <button key={it} className="cat-pill" onClick={() => onSelectTopic(it)}>{it}</button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                </div>
               </section>
             ))}
           </div>
