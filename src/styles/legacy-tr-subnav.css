@@ -1,14 +1,48 @@
 /* ── TRAINING SUB-NAV ─────────────────────────────────────────────────────── */
-.tsn{position:sticky;top:0;z-index:150;background:rgba(250,248,245,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr)}
-.tsn-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 5%;height:68px}
-.tsn-links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
-.tsn-links::-webkit-scrollbar{display:none}
-.tsn-link{display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--muted);padding:8px 16px;border-radius:8px;transition:all .16s;white-space:nowrap;cursor:pointer;background:none;border:none}
-.tsn-link:hover,.tsn-link.open{color:var(--blue);background:var(--bp)}
+/* Single row, one container, three zones: brand — nav links — contact cluster.
+   Padding lives on .tsn (outer), matching the sitewide .sec / .sec-wrap split —
+   .tsn-inner only centers and caps width, so the two never compound into a
+   second inset and stay pixel-aligned with page content below the header. */
+.tsn{position:sticky;top:0;z-index:150;background:rgba(250,248,245,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);padding:0 5%}
+.tsn-inner{max-width:1200px;margin:0 auto;height:76px;display:flex;align-items:center;gap:40px}
+.tsn .nav-logo-img{height:36px}
+
+.tsn-links{display:flex;align-items:center;gap:32px}
+.tsn-link{display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:var(--ink);padding:8px 0;transition:color .16s;white-space:nowrap;cursor:pointer;background:none;border:none}
+.tsn-link:hover,.tsn-link.open{color:var(--blue)}
 .tsn-link .chev{transition:transform .22s;stroke:currentColor}
 .tsn-link.open .chev{transform:rotate(180deg)}
-/* the Courses mega panel reuses nm2-* styles — just pushed below the sub-nav */
-.nm2a-menu.nm2-menu--sub{top:68px}
+.tsn-link:focus-visible,.tsn-contact a:focus-visible,.nav-logo:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.tsn-link,.tsn-link .chev,.tsn-contact a{transition:none}}
+
+/* Contact cluster: pinned right, separated from the links by a divider. */
+.tsn-contact{display:flex;align-items:center;gap:18px;margin-left:auto;padding-left:24px;border-left:1px solid var(--bdr)}
+.tsn-contact a{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);white-space:nowrap;transition:color .18s}
+.tsn-contact a:hover{color:var(--navy)}
+.tsn-contact svg{stroke:var(--gold);flex-shrink:0}
+
+/* the Courses mega panel reuses nm2-* styles — just pushed below the sub-nav.
+   Matches .tsn-inner's height at each breakpoint so it never overlaps the header. */
+.nm2-menu--sub{top:76px}
+@media(max-width:767px){.nm2-menu--sub{top:64px}}
+
+@media(max-width:1199px){
+  .tsn-inner{gap:24px}
+  .tsn-links{gap:24px}
+  .tsn-contact a:last-child{display:none}
+}
+@media(max-width:1023px){
+  .tsn-contact{gap:14px}
+  .tsn-contact a span{display:none}
+  .tsn-contact a{padding:6px}
+}
+@media(max-width:767px){
+  .tsn-inner{height:64px;gap:16px}
+  .tsn-links{overflow-x:auto;scrollbar-width:none}
+  .tsn-links::-webkit-scrollbar{display:none}
+  .tsn-contact{padding-left:16px;gap:0}
+  .tsn-contact a:last-child{display:none}
+}
 
 /* ── SKILLSTREAM SERVICES STRIP ───────────────────────────────────────────── */
 .tsv{background:#fff;border-top:1px solid var(--bdrH);border-bottom:1px solid var(--bdr);padding:72px 5% 66px}

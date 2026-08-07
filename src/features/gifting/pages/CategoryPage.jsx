@@ -7,16 +7,19 @@ import { getCategoryBySlug } from "../data/categories";
 import { getProductsByCategory } from "../data/products";
 import { routes } from "../../../config/routes";
 import GiftingNotFound from "../components/GiftingNotFound";
+import GiftImage from "../GiftImage";
+import { productImageCandidates } from "../giftImages";
 
 function ProductCard({ product, categorySlug }) {
   return (
     <Link to={routes.giftProduct(categorySlug, product.slug)} className="pgrid-card">
       <div className="pgrid-img">
-        {product.images[0] ? (
-          <img src={product.images[0]} alt={product.name} />
-        ) : (
-          <div className="imgslot"><ImageSlotIcon size={24} /><span>ADD IMAGE</span></div>
-        )}
+        <GiftImage
+          src={product.images[0]}
+          srcList={product.images[0] ? undefined : productImageCandidates(product.name)}
+          alt={product.name}
+          fallback={<div className="imgslot"><ImageSlotIcon size={24} /><span>ADD IMAGE</span></div>}
+        />
       </div>
       <div className="pgrid-body">
         <span className="pgrid-name">{product.name}</span>

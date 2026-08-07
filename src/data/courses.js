@@ -23,38 +23,90 @@ const courses = (Array.isArray(raw) ? raw : []).map((c) => ({
   name: c.name || c.title || "Untitled course",
 }));
 
-if (import.meta.env.DEV) {
-  const seen = new Set();
-  const dupes = courses.map((c) => c.slug).filter((s) => (seen.has(s) ? true : (seen.add(s), false)));
-  if (dupes.length) console.warn("[courses] duplicate slugs — unreachable:", [...new Set(dupes)]);
-  if (!courses.length) console.warn("[courses] courses.json is empty or not an array");
-}
-
 const bySlug = new Map(courses.map((c) => [c.slug, c]));
 const byName = new Map(courses.map((c) => [slugify(c.name), c]));
 
+/* ── Fuzzy matching ───────────────────────────────────────────────────────
+   The training catalog lists ~353 short topic names ("Generative AI") while
+   course slugs are full titles ("generative-ai-foundations-and-applications").
+   Exact matching sends almost every catalog click to the not-found page, so
+   we fall back to token matching.                                          */
+
+const STOP = new Set(["and", "the", "for", "with", "in", "of", "a", "an", "to", "on"]);
+
+const tokens = (slug) => slug.split("-").filter((t) => t && !STOP.has(t));
+
+/* Acronyms the catalog uses that share no tokens with the full title.
+   Add to this as you spot more — it is the only manual part. */
+const ALIASES = {
+  rag: "retrieval-augmented-generation-enterprise-ai",
+  nlp: "natural-language-processing-techniques-applications",
+  llm: "large-language-models-architecture-applications",
+  llms: "large-language-models-architecture-applications",
+  genai: "generative-ai-foundations-and-applications",
+  "gen-ai": "generative-ai-foundations-and-applications",
+  cv: "computer-vision-fundamentals-applications",
+  itam: "it-asset-management-itam",
+  cmdb: "configuration-management-database-cmdb-fundamentals",
+};
+
+const fuzzy = (s) => {
+  const qt = tokens(s);
+  if (!qt.length) return null;
+  const qset = new Set(qt);
+
+  let best = null;
+  let bestScore = 0;
+
+  for (const c of courses) {
+    const ct = tokens(c.slug);
+    const cset = new Set(ct);
+    /* Every query token must be present — avoids wild matches. */
+    let all = true;
+    for (const t of qset) if (!cset.has(t)) { all = false; break; }
+    if (!all) continue;
+
+    /* Prefer courses where the query tokens lead the title, and prefer
+       tighter titles over sprawling ones. */
+    let lead = 0;
+    for (let i = 0; i < qt.length; i++) if (ct[i] === qt[i]) lead++;
+    const score = qt.length * 10 + lead * 5 - (ct.length - qt.length);
+
+    if (score > bestScore) { best = c; bestScore = score; }
+  }
+  return best;
+};
+
 export const listCourses = () => courses;
 
-export const getCourse = (slug) =>
-  bySlug.get(slug) ?? byName.get(slugify(slug)) ?? null;
+export const getCourse = (input) => {
+  const s = slugify(input);
+  if (!s) return null;
+  return (
+    bySlug.get(s) ||
+    byName.get(s) ||
+    (ALIASES[s] && bySlug.get(ALIASES[s])) ||
+    fuzzy(s) ||
+    null
+  );
+};
 
 /**
- * Accepts whatever the old navigate("course", extra) callers pass:
- * a slug string, a full course object, or { name } / { title } from the
- * catalog. Returns the matching course or null.
+ * Accepts whatever navigate("course", extra) callers pass: a slug string, a
+ * full course object, or { name } / { title } from the catalog.
  */
 export const resolveCourse = (input) => {
   if (!input) return null;
   if (typeof input === "string") return getCourse(input);
   return (
     (input.slug && bySlug.get(input.slug)) ||
-    byName.get(slugify(input.name || input.title)) ||
+    getCourse(input.name || input.title) ||
     null
   );
 };
 
-/** Slug to route to, even when the course has no content yet — so the
- *  not-found page can still show the requested name. */
+/** Canonical slug to route to. Falls back to a slugified name so the
+ *  not-found page can still show what was asked for. */
 export const routeSlugFor = (input) => {
   const found = resolveCourse(input);
   if (found) return found.slug;
@@ -70,5 +122,12 @@ export const courseIndex = () =>
   courses.map(({ slug, name, domain, vendor, duration, level, hero_summary }) => ({
     slug, name, domain, vendor, duration, level, summary: hero_summary,
   }));
+
+if (import.meta.env.DEV) {
+  if (!courses.length) console.warn("[courses] courses.json is empty or not an array");
+  const seen = new Set();
+  const dupes = courses.map((c) => c.slug).filter((s) => (seen.has(s) ? true : (seen.add(s), false)));
+  if (dupes.length) console.warn("[courses] duplicate slugs — unreachable:", [...new Set(dupes)]);
+}
 
 export default courses;

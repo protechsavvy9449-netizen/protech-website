@@ -9,6 +9,8 @@ import { getCategoryBySlug } from "../data/categories";
 import { routes } from "../../../config/routes";
 import GiftingNotFound from "../components/GiftingNotFound";
 import GiftEnquiryForm from "../components/GiftEnquiryForm";
+import GiftImage from "../GiftImage";
+import { productImageCandidates } from "../giftImages";
 
 function Gallery({ product }) {
   const [active, setActive] = useState(0);
@@ -18,10 +20,16 @@ function Gallery({ product }) {
     return (
       <div className="pdp-gallery">
         <div className="pdp-gallery-main">
-          <div className="imgslot">
-            <ImageSlotIcon size={28} />
-            <span>ADD IMAGE</span>
-          </div>
+          <GiftImage
+            srcList={productImageCandidates(product.name)}
+            alt={product.name}
+            fallback={
+              <div className="imgslot">
+                <ImageSlotIcon size={28} />
+                <span>ADD IMAGE</span>
+              </div>
+            }
+          />
         </div>
       </div>
     );
@@ -59,11 +67,12 @@ function RelatedProducts({ related, categorySlug }) {
         {related.map((p) => (
           <Link key={p.slug} to={routes.giftProduct(categorySlug, p.slug)} className="pdp-related-card">
             <div className="pdp-related-img">
-              {p.images[0] ? (
-                <img src={p.images[0]} alt={p.name} />
-              ) : (
-                <div className="imgslot"><ImageSlotIcon size={20} /><span>ADD IMAGE</span></div>
-              )}
+              <GiftImage
+                src={p.images[0]}
+                srcList={p.images[0] ? undefined : productImageCandidates(p.name)}
+                alt={p.name}
+                fallback={<div className="imgslot"><ImageSlotIcon size={20} /><span>ADD IMAGE</span></div>}
+              />
             </div>
             <span className="pdp-related-name">{p.name}</span>
           </Link>
