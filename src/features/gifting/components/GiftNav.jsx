@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { SearchIcon, PhoneIcon, MailIcon, ArrowRightIcon } from "../../../components/ui/icons";
 import { slugify } from "../../../lib/slug";
 import { routes } from "../../../config/routes";
+import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, CONTACT_EMAIL_GIFTING } from "../../../config/contact";
 import { GNAV_CATS, GIFT_MEGA } from "../data/megaMenu";
 
 export const GiftNav = ({ navigate, talkToSales }) => {
@@ -37,8 +38,8 @@ export const GiftNav = ({ navigate, talkToSales }) => {
         <div className="gn-actions">
           <button className="gn-sales" onClick={talkToSales}>Talk to Sales</button>
           <div className="gn-contact">
-            <a href="tel:+910803153534"><PhoneIcon size={13} /> 080-3153534</a>
-            <a href="mailto:info@protechsavvy.com"><MailIcon size={13} /> info@protechsavvy.com</a>
+            <a href={`tel:${CONTACT_PHONE_TEL}`}><PhoneIcon size={13} /> {CONTACT_PHONE_DISPLAY}</a>
+            <a href={`mailto:${CONTACT_EMAIL_GIFTING}`}><MailIcon size={13} /> {CONTACT_EMAIL_GIFTING}</a>
           </div>
         </div>
       </div>

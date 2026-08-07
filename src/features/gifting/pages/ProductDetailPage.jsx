@@ -3,13 +3,14 @@ import { Link, useParams } from "react-router-dom";
 import { GiftNav } from "../components/GiftNav";
 import { GiftFooter } from "../components/GiftFooter";
 import Breadcrumb from "../../../components/ui/Breadcrumb";
-import { CheckIcon, ImageSlotIcon, ChevronLeftIcon } from "../../../components/ui/icons";
+import { CheckIcon, ChevronLeftIcon } from "../../../components/ui/icons";
 import { getProductBySlug, getRelatedProducts } from "../data/products";
 import { getCategoryBySlug } from "../data/categories";
 import { routes } from "../../../config/routes";
 import GiftingNotFound from "../components/GiftingNotFound";
 import GiftEnquiryForm from "../components/GiftEnquiryForm";
 import GiftImage from "../GiftImage";
+import ImgSlot from "../ImgSlot";
 import { productImageCandidates } from "../giftImages";
 
 function Gallery({ product }) {
@@ -23,12 +24,7 @@ function Gallery({ product }) {
           <GiftImage
             srcList={productImageCandidates(product.name)}
             alt={product.name}
-            fallback={
-              <div className="imgslot">
-                <ImageSlotIcon size={28} />
-                <span>ADD IMAGE</span>
-              </div>
-            }
+            fallback={<ImgSlot size={28} />}
           />
         </div>
       </div>
@@ -71,7 +67,7 @@ function RelatedProducts({ related, categorySlug }) {
                 src={p.images[0]}
                 srcList={p.images[0] ? undefined : productImageCandidates(p.name)}
                 alt={p.name}
-                fallback={<div className="imgslot"><ImageSlotIcon size={20} /><span>ADD IMAGE</span></div>}
+                fallback={<ImgSlot size={20} />}
               />
             </div>
             <span className="pdp-related-name">{p.name}</span>

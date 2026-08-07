@@ -15,13 +15,7 @@ import { categoryImageCandidates } from "./features/gifting/giftImages";
 import { useLeadForm } from "./hooks/useLeadForm";
 import FormStatus from "./components/ui/FormStatus";
 import Testimonials from "./components/Testimonials";
-
-// Bengaluru landlines have 8 digits after the STD code; this number only has
-// 7, so it's likely missing a digit. Single source so it's a one-line fix
-// once the real number is confirmed. E.164 also drops the trunk "0" after +91.
-const CONTACT_PHONE_DISPLAY = "080-3153534";
-const CONTACT_PHONE_TEL = "+918031535534";
-const CONTACT_EMAIL = "training@protechsavvy.com";
+import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, CONTACT_EMAIL } from "./config/contact";
 
 /* ─── SVG ICONS (reusable) ────────────────────────────────────────────────── */
 const Ic = ({ d, size = 16, extra = "", ...p }) => (

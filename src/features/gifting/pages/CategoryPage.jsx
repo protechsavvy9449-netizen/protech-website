@@ -2,12 +2,13 @@ import { Link, useParams } from "react-router-dom";
 import { GiftNav } from "../components/GiftNav";
 import { GiftFooter } from "../components/GiftFooter";
 import Breadcrumb from "../../../components/ui/Breadcrumb";
-import { ImageSlotIcon, ArrowRightIcon } from "../../../components/ui/icons";
+import { ArrowRightIcon } from "../../../components/ui/icons";
 import { getCategoryBySlug } from "../data/categories";
 import { getProductsByCategory } from "../data/products";
 import { routes } from "../../../config/routes";
 import GiftingNotFound from "../components/GiftingNotFound";
 import GiftImage from "../GiftImage";
+import ImgSlot from "../ImgSlot";
 import { productImageCandidates } from "../giftImages";
 
 function ProductCard({ product, categorySlug }) {
@@ -18,7 +19,7 @@ function ProductCard({ product, categorySlug }) {
           src={product.images[0]}
           srcList={product.images[0] ? undefined : productImageCandidates(product.name)}
           alt={product.name}
-          fallback={<div className="imgslot"><ImageSlotIcon size={24} /><span>ADD IMAGE</span></div>}
+          fallback={<ImgSlot size={24} />}
         />
       </div>
       <div className="pgrid-body">

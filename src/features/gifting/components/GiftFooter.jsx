@@ -9,6 +9,7 @@ import {
   PinterestIcon,
   YouTubeIcon,
 } from "../../../components/ui/icons";
+import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, CONTACT_EMAIL_GIFTING } from "../../../config/contact";
 
 const GIFT_QLINKS = ["Shipping & Delivery", "Refunds & Returns", "Printing Methods", "Help Center", "Contact Us", "Blogs"];
 
@@ -24,8 +25,8 @@ export const GiftFooter = ({ navigate }) => (
           <p className="gfoot-desc">A B2B corporate gifting platform bridging brands and trusted suppliers — making it simple to discover, customise, and source premium gifts at scale.</p>
           <div className="gfoot-contact-h">Our Contact</div>
           <div className="gfoot-cline"><PinIcon size={14} />Corporate Office — Bengaluru, Karnataka, India</div>
-          <div className="gfoot-cline"><PhoneIcon size={14} />080-3153534</div>
-          <div className="gfoot-cline"><MailIcon size={14} />info@protechsavvy.com</div>
+          <div className="gfoot-cline"><PhoneIcon size={14} /><a href={`tel:${CONTACT_PHONE_TEL}`} style={{ color: "inherit", textDecoration: "none" }}>{CONTACT_PHONE_DISPLAY}</a></div>
+          <div className="gfoot-cline"><MailIcon size={14} />{CONTACT_EMAIL_GIFTING}</div>
         </div>
         <div className="gfoot-col">
           <h4>Quick Links</h4>
