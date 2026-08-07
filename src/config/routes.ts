@@ -13,9 +13,9 @@ export const routes = {
   careers: () => "/careers",
   skillstream: () => "/skillstream",
 
-  /** Course detail. Replaces the old stateful "/course" route. */
-  course: (slug: string) => `/courses/${slug}`,
-  courses: () => "/courses",
+  /** Course detail. */
+  course: (slug: string) => `/course/${slug}`,
+  courses: () => "/catalog",
 
   /** Gifting catalog. Products are nested under category so slugs never
    *  collide across categories and breadcrumbs/related-products stay simple. */
@@ -34,7 +34,7 @@ export const routePatterns = {
   gifting: "/gifting",
   careers: "/careers",
   skillstream: "/skillstream",
-  course: "/courses/:slug",
+  course: "/course/:slug",
   giftCategory: "/gifting/c/:categorySlug",
   giftProduct: "/gifting/c/:categorySlug/p/:productSlug",
 } as const;
