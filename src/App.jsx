@@ -1,11 +1,26 @@
-﻿import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation } from "react-router-dom";
+﻿
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate, useLocation, useParams } from "react-router-dom";
 import "./styles/index.css";
+import FloatingActions from "./components/FloatingActions";
 import { routes, routePatterns } from "./config/routes";
 import CategoryPage from "./features/gifting/pages/CategoryPage";
 import ProductDetailPage from "./features/gifting/pages/ProductDetailPage";
 import { GiftNav } from "./features/gifting/components/GiftNav";
 import { GiftFooter } from "./features/gifting/components/GiftFooter";
+import { getCourse, listCourses, routeSlugFor } from "./data/courses";
+import GiftImage from "./features/gifting/GiftImage";
+import { categoryImageCandidates } from "./features/gifting/giftImages";
+import { useLeadForm } from "./hooks/useLeadForm";
+import FormStatus from "./components/ui/FormStatus";
+import Testimonials from "./components/Testimonials";
+
+// Bengaluru landlines have 8 digits after the STD code; this number only has
+// 7, so it's likely missing a digit. Single source so it's a one-line fix
+// once the real number is confirmed. E.164 also drops the trunk "0" after +91.
+const CONTACT_PHONE_DISPLAY = "080-3153534";
+const CONTACT_PHONE_TEL = "+918031535534";
+const CONTACT_EMAIL = "training@protechsavvy.com";
 
 /* ─── FONT LOADER ─────────────────────────────────────────────────────────── */
 function FontLoader() {
@@ -63,7 +78,7 @@ const Ic = ({ d, size = 16, extra = "", ...p }) => (
 const IcMail = ({ s = 14 }) => <Ic size={s} d={<><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 4l10 9 10-9"/></>} />;
 const IcPhone = ({ s = 14 }) => <Ic size={s} d={<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3-8.6A2 2 0 014.2 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.8a2 2 0 01-.4 2.1L7 11.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.8.3 1.7.6 2.8.7A2 2 0 0122 16.9z"/>} />;
 const IcGlobe = ({ s = 14 }) => <Ic size={s} d={<><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></>} />;
-const IcChevD = ({ s = 14, className = "" }) => <Ic size={s} className={className} d={<path d="M6 9l6 6 6-6"/>} />;
+const IcChevD = ({ s = 14, className = "", ...rest }) => <Ic size={s} className={className} {...rest} d={<path d="M6 9l6 6 6-6"/>} />;
 const IcChevR = ({ s = 14 }) => <Ic size={s} d={<path d="M9 18l6-6-6-6"/>} />;
 const IcArrow = ({ s = 16 }) => <Ic size={s} d={<path d="M5 12h14M12 5l7 7-7 7"/>} />;
 const IcX = ({ s = 18 }) => <Ic size={s} d={<path d="M18 6L6 18M6 6l12 12"/>} />;
@@ -87,9 +102,9 @@ const IcPlay = ({ s = 14 }) => <Ic size={s} d={<><circle cx="12" cy="12" r="10"/
 /* ─── TOPBAR ──────────────────────────────────────────────────────────────── */
 const TopBar = () => (
   <div className="topbar">
-    <span className="tb-item"><IcMail /> training@protechsavvy.com</span>
+    <span className="tb-item"><IcMail /> {CONTACT_EMAIL}</span>
     <span className="tb-sep" />
-    <span className="tb-item"><IcPhone /> 080-3153534</span>
+    <span className="tb-item"><IcPhone /> {CONTACT_PHONE_DISPLAY}</span>
   </div>
 );
 
@@ -327,7 +342,7 @@ const TrainingNavMenu = ({ onNavigate }) => {
                         onClick={() => { onNavigate("course", { name: r.item }); closeAll(); }}
                       >
                         <span className="nm2-result-name">{r.item}</span>
-                        <span className="nm2-result-path">{r.cat} · {r.group}</span>
+                        <span className="nm2-result-path">{r.group ? `${r.cat} · ${r.group}` : r.cat}</span>
                       </button>
                     ))}
                   </div>
@@ -372,7 +387,7 @@ const TrainingNavMenu = ({ onNavigate }) => {
                 <div className="nm2-cols">
                   {cat.groups.map(g => (
                     <div key={g.group} className="nm2-group">
-                      <div className="nm2-group-title">{g.group}</div>
+                      {g.group && <div className="nm2-group-title">{g.group}</div>}
                       <ul className="nm2-group-list">
                         {g.items.map(it => (
                           <li key={it}>
@@ -402,9 +417,14 @@ const TrainingNavMenu = ({ onNavigate }) => {
 /* ─── TRAINING SUB-NAV + SKILLSTREAM STYLES ──────────────────────────────── */
 
 /* ─── ABOUT NAV DROPDOWN ──────────────────────────────────────────────────── */
-const ABOUT_NAV_ITEMS = ["Company", "Testimonials", "Gallery", "Contact Us"];
+const ABOUT_NAV_ITEMS = [
+  { label: "Company", go: "careers" },
+  { label: "Testimonials", go: "testimonials" },
+  { label: "Gallery", go: "careers" },
+  { label: "Contact Us", go: "careers" },
+];
 
-const AboutNavDropdown = () => {
+const AboutNavDropdown = ({ onNavigate }) => {
   const [open, setOpen] = useState(false);
   const closeTimer = useRef(null);
   const rootRef = useRef(null);
@@ -443,9 +463,18 @@ const AboutNavDropdown = () => {
       </button>
       {open && (
         <div className="nav-drop-menu">
-          {ABOUT_NAV_ITEMS.map(name => (
-            <a key={name} href="#" className="nav-drop-link" onClick={e => e.preventDefault()}>
-              {name}
+          {ABOUT_NAV_ITEMS.map(({ label, go }) => (
+            <a
+              key={label}
+              href="#"
+              className="nav-drop-link"
+              onClick={e => {
+                e.preventDefault();
+                setOpen(false);
+                onNavigate?.(go);
+              }}
+            >
+              {label}
             </a>
           ))}
         </div>
@@ -466,7 +495,7 @@ const Nav = ({ onNavigate, scrollToForm }) => {
         <li><a href="#" onClick={e => { e.preventDefault(); onNavigate("home"); }}>Home</a></li>
         <li><a href="#" onClick={e => { e.preventDefault(); onNavigate("training"); }}>Training</a></li>
         <li><a href="#" onClick={e => { e.preventDefault(); onNavigate("gifting"); }}>Gifting</a></li>
-        <AboutNavDropdown />
+        <AboutNavDropdown onNavigate={onNavigate} />
       </ul>
       <button className="nav-cta" onClick={scrollToForm}>Request a Proposal</button>
     </nav>
@@ -493,7 +522,7 @@ const Hero = ({ scrollToForm }) => (
       <p className="hero-sub">ProTechsavvy delivers customised induction programs, project-based training, and new-age technology learning.</p>
       <div className="hero-btns">
         <button className="btn-primary" onClick={scrollToForm}>Request a Training Proposal <IcArrow s={15} /></button>
-        <button className="btn-outline-w" onClick={() => document.getElementById("pillars")?.scrollIntoView({ behavior: "smooth" })}>Explore Programs</button>
+        <button className="btn-outline-w" onClick={() => document.getElementById("tr-skillstream")?.scrollIntoView({ behavior: "smooth" })}>Explore Programs</button>
       </div>
     </div>
     <div className="hero-visual">
@@ -665,14 +694,36 @@ const CtaBanner = ({ scrollToForm }) => (
     </div>
     <div className="cta-actions">
       <button className="btn-cta" onClick={scrollToForm}>Request a Training Proposal</button>
-      <span className="cta-tel">or call us at 080-3153534</span>
+      <span className="cta-tel">or call us at <a href={`tel:${CONTACT_PHONE_TEL}`} style={{ color: "inherit", textDecoration: "underline" }}>{CONTACT_PHONE_DISPLAY}</a></span>
     </div>
   </div>
 );
 
 /* ─── PROPOSAL FORM ───────────────────────────────────────────────────────── */
 const ProposalForm = ({ formRef }) => {
-  const [sent, setSent] = useState(false);
+  const { submit, reset, isSubmitting, isSuccess, isError, error } = useLeadForm("training");
+  const [fields, setFields] = useState({
+    name: "", email: "", company: "", region: "", interests: "",
+  });
+
+  const set = k => e => setFields(f => ({ ...f, [k]: e.target.value }));
+
+  const handleSubmit = () => {
+    if (!fields.name.trim() || !fields.email.trim() || !fields.company.trim()) return;
+
+    const messageParts = [
+      fields.region && `Region: ${fields.region}`,
+      fields.interests && `Areas of Interest: ${fields.interests}`,
+    ].filter(Boolean);
+
+    submit({
+      name: fields.name.trim(),
+      email: fields.email.trim(),
+      company: fields.company.trim(),
+      message: messageParts.join("\n"),
+    });
+  };
+
   return (
     <section className="form-sec" id="form-section" ref={formRef}>
       <div className="sec-wrap">
@@ -702,33 +753,26 @@ const ProposalForm = ({ formRef }) => {
             </div>
             <div className="prop-form">
               <h3>Tell Us About Your Training Need</h3>
-              {sent ? (
+              {isSuccess ? (
                 <div className="form-success">
                   <div className="suc-ico"><IcCheck s={22} /></div>
                   <h4>Your Request Is Submitted</h4>
-                  <p>One of our training consultants will reach out within <strong>24 business hours</strong>.<br /><br />Email us at <a href="mailto:training@protechsavvy.com">training@protechsavvy.com</a></p>
+                  <p>One of our training consultants will reach out within <strong>24 business hours</strong>.<br /><br />Email us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
                 </div>
               ) : (
-                <form onSubmit={e => { e.preventDefault(); setSent(true); }}>
-                  <div className="form-row">
-                    <div className="form-group"><label>First Name <span className="req">*</span></label><input type="text" placeholder="Rahul" required /></div>
-                    <div className="form-group"><label>Last Name <span className="req">*</span></label><input type="text" placeholder="Sharma" required /></div>
-                  </div>
-                  <div className="form-group"><label>Business Email <span className="req">*</span></label><input type="email" placeholder="rahul@company.com" required /></div>
-                  <div className="form-group"><label>Organisation <span className="req">*</span></label><input type="text" placeholder="Your Company Ltd." required /></div>
-                  <div className="form-group"><label>Your Role</label><input type="text" placeholder="HR Director / L&D Manager" /></div>
-                  <div className="form-row">
-                    <div className="form-group"><label>Team Size</label><select><option value="">Select size</option>{["< 25", "25 – 100", "100 – 500", "500 – 1,000", "> 1,000"].map(o => <option key={o}>{o}</option>)}</select></div>
-                    <div className="form-group"><label>Region</label><input type="text" placeholder="e.g. Your city or country" /></div>
-                  </div>
+                <div>
+                  {isError && <FormStatus type="error">{error?.message}</FormStatus>}
+                  <div className="form-group"><label>Name <span className="req">*</span></label><input type="text" placeholder="Full Name" required value={fields.name} onChange={set("name")} /></div>
+                  <div className="form-group"><label>Business Email <span className="req">*</span></label><input type="email" placeholder="Business Email" required value={fields.email} onChange={set("email")} /></div>
+                  <div className="form-group"><label>Organisation <span className="req">*</span></label><input type="text" placeholder="Organisation Name" required value={fields.company} onChange={set("company")} /></div>
+                  <div className="form-group"><label>Region</label><input type="text" placeholder="e.g. Your city or country" value={fields.region} onChange={set("region")} /></div>
                   <div className="form-group">
                     <label>Training Areas of Interest</label>
-                    <textarea placeholder="e.g. Induction Training, Project-Based Training, New-Age Technology, AWS Training, Custom / Bespoke..." />
+                    <textarea placeholder="e.g. Induction Training, Project-Based Training, New-Age Technology, AWS Training, Custom / Bespoke..." value={fields.interests} onChange={set("interests")} />
                   </div>
-                  <div className="form-group"><label>Tell Us More</label><textarea placeholder="Describe what you're looking to achieve, any specific topics, timeline, or other context..." /></div>
-                  <button type="submit" className="form-submit">Submit Training Request</button>
+                  <button type="button" className="form-submit" disabled={isSubmitting} onClick={handleSubmit}>{isSubmitting ? "Submitting…" : "Submit Training Request"}</button>
                   <p className="form-note"><IcLock s={13} /> We respect your privacy. Never shared with third parties.</p>
-                </form>
+                </div>
               )}
             </div>
           </div>
@@ -744,7 +788,7 @@ const FOOTER_COLS = [
     h: "About Us",
     links: [
       { l: "Company", go: "careers" },
-      { l: "Testimonials", go: "careers" },
+      { l: "Testimonials", go: "testimonials" },
       { l: "Gallery", go: "careers" },
       { l: "Contact Us", go: "careers" },
     ],
@@ -796,7 +840,7 @@ const Footer = ({ onNavigate }) => (
         <div className="footer-col">
           <h4>Connect With Us</h4>
           <ul>
-            <li><a href="tel:+9108031535534" className="footer-contact-link"><span className="footer-flag">🇮🇳</span> 080-3153534</a></li>
+            <li><a href={`tel:${CONTACT_PHONE_TEL}`} className="footer-contact-link"><span className="footer-flag">🇮🇳</span> {CONTACT_PHONE_DISPLAY}</a></li>
             <li><a href="mailto:info@protechsavvy.com" className="footer-contact-link">info@protechsavvy.com</a></li>
           </ul>
         </div>
@@ -846,7 +890,7 @@ const Ticker = ({ scrollToForm }) => (
 
 /* ─── 3. HERO V2 ───────────────────────────────────────────────────────────── */
 const HV_RAIL = [
-  { ic: <IcCloud s={19} />,  name: "Technology Training",     meta: "AI · Cloud · DevOps · 270+ Topics",   go: "training" },
+  { ic: <IcCloud s={19} />,  name: "Technology Training",     meta: "AI · Cloud · DevOps ",   go: "training" },
   { ic: <IcGift s={19} />,   name: "Corporate Gifting",       meta: "Bulk Orders · Custom Branding",       go: "gifting" },
 ];
 
@@ -927,7 +971,7 @@ const BrandArch = () => (
           <div className="hv-bcard-tag">Vertical 01 · Learning</div>
           <h3>Training</h3>
           <div className="hv-bcard-sub">Programs · Workshops</div>
-          <p>Customised induction, project-based and new-age technology programs across 270+ topics, delivered by expert industry practitioners.</p>
+          <p>Customised induction, project-based and new-age technology programs, delivered by expert industry practitioners.</p>
           <span className="hv-bcard-mono">T</span>
         </div>
         <div className="hv-bcard gift">
@@ -950,7 +994,7 @@ const HV_SERVICES = [
     title: <>Future-ready teams,<br /><em>built to order.</em></>,
     desc: "Induction, project-based and new-age technology programs — designed from scratch around your organisation's skill gaps, not a generic template.",
     features: [
-      { t: "270+ Technology Topics", d: "AI, Cloud, DevOps, Security, Data — the full modern enterprise stack." },
+      { t: "Technology Topics", d: "AI, Cloud, DevOps, Security, Data — the full modern enterprise stack." },
       { t: "Expert Trainers", d: "Industry practitioners with 15+ years of real-world experience each." },
       { t: "Flexible Delivery Modes", d: "Classroom, live virtual, blended or self-paced — your LMS or ours." },
       { t: "Measurable ROI", d: "Pre/post assessments and skill-gap reporting on every program." },
@@ -1188,6 +1232,7 @@ const HomePage = ({ navigate }) => {
       <WhyV2 />
       <GiftingSpotlight navigate={navigate} scrollToForm={scrollToForm} />
       <HowItWorks />
+      <Testimonials limit={6} />
       <ProposalForm formRef={formRef} />
       <Footer onNavigate={navigate} scrollToForm={scrollToForm} />
     </>
@@ -1222,43 +1267,163 @@ const Accordion = ({ items }) => {
   );
 };
 
-const EnquiryCard = ({ scrollTo }) => {
-  const [sent, setSent] = useState(false);
+const EnquiryCard = ({ scrollTo, courseName }) => {
+  const { submit, isSubmitting, isSuccess, isError, error } = useLeadForm("training");
+  const [fields, setFields] = useState({ name: "", email: "", company: "", region: "", mode: "" });
+
+  const set = k => e => setFields(f => ({ ...f, [k]: e.target.value }));
+
+  const handleSubmit = () => {
+    if (!fields.name.trim() || !fields.email.trim() || !fields.company.trim()) return;
+
+    const messageParts = [
+      fields.region && `Region: ${fields.region}`,
+      fields.mode && `Preferred Mode: ${fields.mode}`,
+    ].filter(Boolean);
+
+    submit({
+      name: fields.name.trim(),
+      email: fields.email.trim(),
+      company: fields.company.trim(),
+      message: messageParts.join("\n"),
+      item: courseName ?? "",
+    });
+  };
+
   return (
     <div className="enq-card">
       <div className="enq-card-label">Quick Enquiry</div>
       <h3>Get Course Details &amp; Pricing</h3>
-      {sent ? (
+      {isSuccess ? (
         <div className="enq-suc">
           <div className="enq-suc-ico"><IcCheck s={20} /></div>
           <p style={{ fontWeight: 500, color: "var(--navy)", marginBottom: 4 }}>Enquiry Received!</p>
           <p style={{ fontSize: 13, color: "var(--muted)" }}>We'll reach out within 24 hours.</p>
         </div>
       ) : (
-        <form onSubmit={e => { e.preventDefault(); setSent(true); }}>
-          <div className="enq-field"><input type="text" placeholder="Full Name *" required /></div>
-          <div className="enq-field"><input type="email" placeholder="Business Email *" required /></div>
-          <div className="enq-field"><input type="text" placeholder="Organisation *" required /></div>
-          <div className="enq-field"><input type="text" placeholder="Region" /></div>
-          <div className="enq-field"><select><option value="">Preferred Mode</option>{["Virtual ILT", "Classroom (In-Person)", "Blended"].map(o => <option key={o}>{o}</option>)}</select></div>
-          <button type="submit" className="enq-submit">Enquire Now</button>
+        <div>
+          {isError && <FormStatus type="error">{error?.message}</FormStatus>}
+          <div className="enq-field"><input type="text" placeholder="Full Name *" required value={fields.name} onChange={set("name")} /></div>
+          <div className="enq-field"><input type="email" placeholder="Business Email *" required value={fields.email} onChange={set("email")} /></div>
+          <div className="enq-field"><input type="text" placeholder="Organisation *" required value={fields.company} onChange={set("company")} /></div>
+          <div className="enq-field"><input type="text" placeholder="Region" value={fields.region} onChange={set("region")} /></div>
+          <div className="enq-field"><select value={fields.mode} onChange={set("mode")}><option value="">Preferred Mode</option>{["Virtual ILT", "Classroom (In-Person)", "Blended"].map(o => <option key={o}>{o}</option>)}</select></div>
+          <button type="button" className="enq-submit" disabled={isSubmitting} onClick={handleSubmit}>{isSubmitting ? "Submitting…" : "Enquire Now"}</button>
           <p className="enq-note"><IcLock s={12} /> Response within 24 hours</p>
-        </form>
+        </div>
       )}
     </div>
   );
 };
 
-const CourseDetailPage = ({ course, onBack }) => {
+/* ============================================================================
+   COURSE DETAIL PAGE  —  data-driven
+   Reads the course from the URL (/course/:slug) via src/data/courses.js.
+   ========================================================================== */
+
+/* Site-wide value props. Deliberately NOT per-course: the catalog docs carry
+   no descriptions for these, and inventing 54 sets of them would be fiction.
+   These describe how ProtechSavvy delivers, so reuse is honest.             */
+const CD_VALUE_CARDS = [
+  ["Hands-on Labs", "Guided exercises in a live environment reinforce every concept covered."],
+  ["Expert Instructors", "Delivered by practitioners working in the field, not career trainers."],
+  ["Corporate Delivery", "Private batches scheduled around your team's availability."],
+  ["Flexible Formats", "Virtual instructor-led, classroom, or on-site at your premises."],
+  ["Group Pricing", "Discounted rates and dedicated batches for teams of five or more."],
+  ["Completion Certificate", "Every participant receives a certificate on finishing the course."],
+];
+
+/* Curriculum accordion. Self-contained so it does not depend on the existing
+   <Accordion /> component or the global CURRICULUM constant.                */
+const CdCurriculum = ({ modules }) => {
+  const [open, setOpen] = useState(0);
+  if (!modules?.length) return null;
+
+  return (
+    <div style={{ border: "1px solid rgba(11,30,61,.12)", borderRadius: 8, overflow: "hidden" }}>
+      {modules.map((m, i) => {
+        const isOpen = open === i;
+        return (
+          <div key={m.module + i} style={{ borderTop: i ? "1px solid rgba(11,30,61,.10)" : "none" }}>
+            <button
+              onClick={() => setOpen(isOpen ? -1 : i)}
+              style={{
+                width: "100%", display: "flex", alignItems: "center", gap: 14,
+                padding: "16px 18px", background: isOpen ? "#FAF8F5" : "transparent",
+                border: "none", cursor: "pointer", textAlign: "left", font: "inherit",
+              }}
+            >
+              <span style={{
+                fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: ".06em",
+                color: "#B8924A", flexShrink: 0, minWidth: 62, textTransform: "uppercase",
+              }}>
+                {m.module}
+              </span>
+              <span style={{ flex: 1, color: "#0B1E3D", fontWeight: 500, fontSize: 15 }}>
+                {m.title}
+              </span>
+              <span style={{
+                fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+                color: "rgba(11,30,61,.45)", flexShrink: 0,
+              }}>
+                {m.topics.length} topics
+              </span>
+              <IcChevD s={16} style={{
+                flexShrink: 0, transition: "transform .2s",
+                transform: isOpen ? "rotate(180deg)" : "none",
+              }} />
+            </button>
+            {isOpen && (
+              <ul style={{ margin: 0, padding: "4px 18px 18px 76px", listStyle: "none" }}>
+                {m.topics.map((t) => (
+                  <li key={t} style={{
+                    display: "flex", gap: 10, padding: "5px 0",
+                    fontSize: 14, color: "rgba(11,30,61,.78)", lineHeight: 1.5,
+                  }}>
+                    <span style={{ color: "#B8924A", flexShrink: 0 }}>—</span>
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const CourseDetailPage = ({ onBack, navigate }) => {
+  const { slug } = useParams();
   const enqRef = useRef(null);
   const scrollToEnq = () => enqRef.current?.scrollIntoView({ behavior: "smooth" });
-  const name = course?.name || "Advanced Architecting on AWS";
-  return (
+
+  const course = getCourse(slug);
+
+  /* Root domain: the data uses "Artificial Intelligence / Security" style
+     values, so split to group sensibly. */
+  const domainRoot = (course?.domain || "").split("/")[0].trim();
+
+  const related = useMemo(() => {
+    if (!course) return [];
+    return listCourses()
+      .filter(
+        (c) =>
+          c.slug !== course.slug &&
+          (c.domain || "").split("/")[0].trim() === domainRoot
+      )
+      .slice(0, 6);
+  }, [course, domainRoot]);
+
+  const goToCourse = (c) => navigate?.("course", c);
+
+  /* ---- Shared chrome, used by both the found and not-found states ------- */
+  const Chrome = ({ children, crumbDomain, crumbName }) => (
     <>
       <div className="cd-topbar">
-        <span className="tb-item"><IcMail /> training@protechsavvy.com</span>
+        <span className="tb-item"><IcMail /> {CONTACT_EMAIL}</span>
         <span className="tb-sep" />
-        <span className="tb-item"><IcPhone /> 080-3153534</span>
+        <span className="tb-item"><IcPhone /> {CONTACT_PHONE_DISPLAY}</span>
       </div>
       <nav className="cd-nav">
         <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
@@ -1266,118 +1431,26 @@ const CourseDetailPage = ({ course, onBack }) => {
           ProTech<span>savvy</span>
         </button>
         <div className="cd-nav-right">
-          <button className="cd-back" onClick={onBack}><IcChevD s={16} style={{ transform: "rotate(90deg)" }} /> All Programs</button>
+          <button className="cd-back" onClick={() => navigate?.("catalog")}>
+            <IcChevD s={16} style={{ transform: "rotate(90deg)" }} /> All Programs
+          </button>
           <button className="cd-enq-btn" onClick={scrollToEnq}>Enquire Now</button>
         </div>
       </nav>
       <div className="breadcrumb">
         <button onClick={onBack}>Home</button>
         <span className="bc-sep"><IcChevR s={12} /></span>
-        <button onClick={onBack}>Training Catalog</button>
+        <button onClick={() => navigate?.("catalog")}>Training Catalog</button>
+        {crumbDomain && (
+          <>
+            <span className="bc-sep"><IcChevR s={12} /></span>
+            <button onClick={() => navigate?.("catalog")}>{crumbDomain}</button>
+          </>
+        )}
         <span className="bc-sep"><IcChevR s={12} /></span>
-        <button onClick={onBack}>Amazon Web Services (AWS)</button>
-        <span className="bc-sep"><IcChevR s={12} /></span>
-        <span style={{ color: "var(--ink)" }}>{name}</span>
+        <span style={{ color: "var(--ink)" }}>{crumbName}</span>
       </div>
-      <section className="cd-hero">
-        <div className="cd-hero-inner">
-          <div>
-            <div className="aws-badge"><IcCloud s={12} /> Amazon Web Services — Authorized Training</div>
-            <h1>Advanced Architecting<br />on <em>AWS</em></h1>
-            <p className="cd-desc">Build and optimise complex, scalable cloud architectures on AWS. This advanced course covers multi-account strategies, hybrid networking, deployment automation, and operational excellence for senior cloud engineers and architects.</p>
-            <div className="cd-meta-row">
-              {[["3 Days", <Ic size={15} d={<><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></>}/>], ["Advanced (300-level)", <IcTrend s={15} />], ["Virtual ILT / Classroom", <IcMon s={15} />]].map(([label, icon]) => (
-                <span key={label} className="cd-meta">{icon}<strong>{label}</strong></span>
-              ))}
-            </div>
-            <div className="feat-chips">
-              {[["Hands-on Labs", <IcFlask s={13} />], ["Expert Instructors", <IcAward s={13} />]].map(([l, ic]) => (
-                <span key={l} className="feat-chip">{ic}{l}</span>
-              ))}
-            </div>
-          </div>
-          <div ref={enqRef}><EnquiryCard scrollTo={scrollToEnq} /></div>
-        </div>
-      </section>
-
-      <div className="cd-content">
-        <div className="cd-main">
-          {/* Overview */}
-          <div className="cd-block">
-            <div className="sec-lbl">Course Overview</div>
-            <h2 className="cd-sec-title">What You'll <em>Learn</em></h2>
-            <p>This advanced, three-day course builds on core Architecting on AWS concepts and dives deep into sophisticated cloud infrastructure patterns. You'll develop skills for designing multi-account environments, implementing advanced networking topologies, automating deployments at scale, and operating complex workloads with precision on AWS.</p>
-            <p>Through instructor-led instruction and hands-on labs using real AWS environments, participants leave equipped to design solutions that meet advanced business requirements across performance, reliability, security, and cost dimensions.</p>
-            <div className="feats-grid">
-              {[["Hands-on Labs", "Real-world AWS environment labs reinforcing every concept covered.", <IcFlask s={18} />], ["Exam Aligned", "Curriculum aligns to the AWS Solutions Architect – Professional exam.", <IcAward s={18} />], ["Authorized Training", "Delivered by an AWS Authorized Training Partner with certified instructors.", <Ic size={18} d={<><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></>}/>], ["Fast-Track Format", "Intensive 3-day format designed to minimise time away from your business.", <IcZap s={18} />], ["Group Pricing", "Discounted rates for teams of 5 or more. Bulk exam vouchers available.", <Ic size={18} d={<><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a5 5 0 0110 0v2"/><path d="M16 6a3 3 0 110 6M21 21v-2a5 5 0 00-4-4.9"/></>}/>], ["Course Materials", "Official AWS digital courseware and lab guide included for all participants.", <Ic size={18} d={<><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></>}/>]].map(([h, p, ic]) => (
-                <div key={h} className="feat-card">
-                  <div className="fc-icon">{ic}</div>
-                  <h4>{h}</h4>
-                  <p>{p}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          {/* Who */}
-          <div className="cd-block">
-            <div className="sec-lbl">Audience</div>
-            <h2 className="cd-sec-title">Who Should <em>Attend</em></h2>
-            <p>Designed for experienced cloud professionals who already work with AWS and want to advance into complex, large-scale architecture design.</p>
-            <div className="who-grid">
-              {[["Solutions Architects", <IcCloud s={16} />], ["Cloud Engineers", <IcTarget s={16} />], ["Senior Developers", <Ic size={16} d={<path d="M16 18l6-6-6-6M8 6L2 12l6 6"/>}/>], ["IT Infrastructure Managers", <Ic size={16} d={<><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a5 5 0 0110 0v2"/><path d="M16 6a3 3 0 110 6M21 21v-2a5 5 0 00-4-4.9"/></>}/>], ["Technical Leads", <Ic size={16} d={<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>}/>], ["DevOps Architects", <IcTrend s={16} />]].map(([n, ic]) => (
-                <div key={n} className="who-chip"><div className="wc-ico">{ic}</div><span>{n}</span></div>
-              ))}
-            </div>
-          </div>
-          {/* Prerequisites */}
-          <div className="cd-block">
-            <div className="sec-lbl">Requirements</div>
-            <h2 className="cd-sec-title">Prerequisites</h2>
-            <p>Participants should have the following knowledge and experience before attending:</p>
-            <div className="prereq-list">
-              {["Completed 'Architecting on AWS' or demonstrated equivalent AWS experience", "2+ years of hands-on experience designing and deploying applications on AWS", "Strong understanding of networking concepts (TCP/IP, DNS, routing, VPN, Direct Connect)", "Familiarity with core AWS services: EC2, S3, VPC, IAM, RDS, Lambda", "Basic understanding of CloudFormation or infrastructure-as-code concepts"].map(p => (
-                <div key={p} className="prereq-item"><IcCheck s={16} />{p}</div>
-              ))}
-            </div>
-          </div>
-          {/* Curriculum */}
-          <div className="cd-block">
-            <div className="sec-lbl">Course Curriculum</div>
-            <h2 className="cd-sec-title">What's <em>Covered</em></h2>
-            <p>9 modules across 3 days, combining instructor-led sessions with hands-on AWS lab exercises.</p>
-            <Accordion items={CURRICULUM} />
-          </div>
-          {/* Related */}
-          <div className="cd-block">
-            <div className="sec-lbl">Related Programs</div>
-            <h2 className="cd-sec-title">You May Also <em>Like</em></h2>
-            <div className="related-grid">
-              {[["Architecting on AWS", "3 Days · Associate"], ["Security Engineering on AWS", "3 Days · Intermediate"], ["Developing on AWS", "3 Days · Intermediate"], ["Cloud Operations on AWS", "3 Days · Associate"]].map(([n, m]) => (
-                <button key={n} className="rel-card" onClick={() => window.scrollTo(0, 0)}>
-                  <div><div className="rel-name">{n}</div><div className="rel-meta">{m}</div></div>
-                  <IcArrow s={17} />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="cd-sticky">
-          <div className="side-card">
-            <h4>Other AWS Programs</h4>
-            {["AWS Technical Essentials", "Cloud Operations on AWS", "Security Engineering on AWS", "Developing on AWS", "MLOps Engineering on AWS", "Generative AI Essentials on AWS"].map(n => (
-              <button key={n} className="side-link" onClick={() => window.scrollTo(0, 0)}>{n}<IcArrow s={14} /></button>
-            ))}
-          </div>
-          <div className="group-card">
-            <p>Group Training</p>
-            <h4>Training a team of 5 or more?</h4>
-            <p className="sub">Get bulk pricing, dedicated batches, and custom scheduling for your team.</p>
-            <button className="group-btn" onClick={onBack}>Request Group Pricing</button>
-          </div>
-        </div>
-      </div>
-
+      {children}
       <footer className="footer">
         <div className="sec-wrap">
           <div className="footer-bottom">
@@ -1386,15 +1459,294 @@ const CourseDetailPage = ({ course, onBack }) => {
               ProTech<span>savvy</span>
             </button>
             <div className="footer-legal">
-              <a href="#" onClick={onBack}>Training Catalog</a>
-              <a href="#">Contact</a>
-              <a href="#">Privacy Policy</a>
+              <a href="#" onClick={(e) => { e.preventDefault(); navigate?.("catalog"); }}>Training Catalog</a>
+              <a href="#" onClick={(e) => e.preventDefault()}>Contact</a>
+              <a href="#" onClick={(e) => { e.preventDefault(); navigate?.("privacy"); }}>Privacy Policy</a>
             </div>
             <span className="footer-copy">© 2026 ProTechsavvy</span>
           </div>
         </div>
       </footer>
     </>
+  );
+
+  /* ---- Not found -------------------------------------------------------
+     The catalog lists ~353 topics but only the parsed courses have content.
+     A blank page reads as broken; this reads as "not published yet".      */
+  if (!course) {
+    const pretty = (slug || "")
+      .split("-")
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+
+    return (
+      <Chrome crumbName={pretty || "Course"}>
+        <section className="cd-hero">
+          <div className="cd-hero-inner">
+            <div>
+              <div className="aws-badge">Course Detail</div>
+              <h1>{pretty || "Course"}</h1>
+              <p className="cd-desc">
+                Full details for this programme are being finalised. Our team can
+                share the complete outline, schedule and pricing directly — send
+                an enquiry and we will get back to you within one working day.
+              </p>
+              <div className="feat-chips">
+                <span className="feat-chip">Corporate Delivery</span>
+                <span className="feat-chip">Virtual or Classroom</span>
+              </div>
+            </div>
+            <div ref={enqRef}><EnquiryCard scrollTo={scrollToEnq} courseName={pretty || slug} /></div>
+          </div>
+        </section>
+        <div className="cd-content">
+          <div className="cd-main">
+            <div className="cd-block">
+              <div className="sec-lbl">Available Now</div>
+              <h2 className="cd-sec-title">Browse Published <em>Programmes</em></h2>
+              <div className="related-grid">
+                {listCourses().slice(0, 6).map((c) => (
+                  <button key={c.slug} className="rel-card" onClick={() => goToCourse(c)}>
+                    <div>
+                      <div className="rel-name">{c.name}</div>
+                      <div className="rel-meta">{c.duration} · {c.level}</div>
+                    </div>
+                    <IcArrow s={17} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </Chrome>
+    );
+  }
+
+  /* ---- Found ----------------------------------------------------------- */
+  const overviewParas = (course.overview_body || "")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const metaItems = [
+    [course.duration, <Ic size={15} d={<><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M3 10h18M8 2v4M16 2v4" /></>} />],
+    [course.level, <IcTrend s={15} />],
+    [course.delivery_mode, <IcMon s={15} />],
+  ].filter(([label]) => label);
+
+  const cardIcons = [
+    <IcFlask s={18} />,
+    <IcAward s={18} />,
+    <Ic size={18} d={<><circle cx="9" cy="8" r="3" /><path d="M3 21v-2a5 5 0 0110 0v2" /><path d="M16 6a3 3 0 110 6M21 21v-2a5 5 0 00-4-4.9" /></>} />,
+    <IcMon s={18} />,
+    <IcZap s={18} />,
+    <Ic size={18} d={<><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></>} />,
+  ];
+
+  const roleIcons = [
+    <IcCloud s={16} />,
+    <IcTarget s={16} />,
+    <Ic size={16} d={<path d="M16 18l6-6-6-6M8 6L2 12l6 6" />} />,
+    <Ic size={16} d={<><circle cx="9" cy="8" r="3" /><path d="M3 21v-2a5 5 0 0110 0v2" /><path d="M16 6a3 3 0 110 6M21 21v-2a5 5 0 00-4-4.9" /></>} />,
+    <Ic size={16} d={<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />} />,
+    <IcTrend s={16} />,
+  ];
+
+  const totalTopics = (course.curriculum || []).reduce(
+    (n, m) => n + (m.topics?.length || 0),
+    0
+  );
+
+  return (
+    <Chrome crumbDomain={domainRoot} crumbName={course.name}>
+      <section className="cd-hero">
+        <div className="cd-hero-inner">
+          <div>
+            <div className="aws-badge">
+              <IcCloud s={12} /> {course.vendor || domainRoot}
+            </div>
+            <h1>{course.name}</h1>
+            {course.hero_summary && <p className="cd-desc">{course.hero_summary}</p>}
+            <div className="cd-meta-row">
+              {metaItems.map(([label, icon]) => (
+                <span key={label} className="cd-meta">{icon}<strong>{label}</strong></span>
+              ))}
+            </div>
+            <div className="feat-chips">
+              {(course.hero_badges || []).map((b) => (
+                <span key={b} className="feat-chip">{b}</span>
+              ))}
+            </div>
+          </div>
+          <div ref={enqRef}><EnquiryCard scrollTo={scrollToEnq} courseName={course.name} /></div>
+        </div>
+      </section>
+
+      <div className="cd-content">
+        <div className="cd-main">
+
+          {/* Overview + learning objectives */}
+          <div className="cd-block">
+            <div className="sec-lbl">Course Overview</div>
+            <h2 className="cd-sec-title">What You'll <em>Learn</em></h2>
+            {overviewParas.map((p, i) => <p key={i}>{p}</p>)}
+
+            {!!course.learning_objectives?.length && (
+              <div className="prereq-list" style={{ marginTop: 22 }}>
+                {course.learning_objectives.map((o) => (
+                  <div key={o} className="prereq-item"><IcCheck s={16} />{o}</div>
+                ))}
+              </div>
+            )}
+
+            <div className="feats-grid">
+              {CD_VALUE_CARDS.map(([h, p], i) => (
+                <div key={h} className="feat-card">
+                  <div className="fc-icon">{cardIcons[i % cardIcons.length]}</div>
+                  <h4>{h}</h4>
+                  <p>{p}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Audience */}
+          {!!course.audience_roles?.length && (
+            <div className="cd-block">
+              <div className="sec-lbl">Audience</div>
+              <h2 className="cd-sec-title">Who Should <em>Attend</em></h2>
+              <div className="who-grid">
+                {course.audience_roles.map((r, i) => (
+                  <div key={r} className="who-chip">
+                    <div className="wc-ico">{roleIcons[i % roleIcons.length]}</div>
+                    <span>{r}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Prerequisites */}
+          {!!course.prerequisites?.length && (
+            <div className="cd-block">
+              <div className="sec-lbl">Requirements</div>
+              <h2 className="cd-sec-title">Prerequisites</h2>
+              <p>Participants should have the following before attending:</p>
+              <div className="prereq-list">
+                {course.prerequisites.map((p) => (
+                  <div key={p} className="prereq-item"><IcCheck s={16} />{p}</div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Curriculum */}
+          {!!course.curriculum?.length && (
+            <div className="cd-block">
+              <div className="sec-lbl">Course Curriculum</div>
+              <h2 className="cd-sec-title">What's <em>Covered</em></h2>
+              <p>
+                {course.curriculum.length} modules and {totalTopics} topics
+                {course.duration ? ` across ${course.duration.toLowerCase()}` : ""},
+                combining instructor-led sessions with hands-on exercises.
+              </p>
+              <CdCurriculum modules={course.curriculum} />
+            </div>
+          )}
+
+          {/* Lab exercises */}
+          {!!course.lab_exercises?.length && (
+            <div className="cd-block">
+              <div className="sec-lbl">Practical Work</div>
+              <h2 className="cd-sec-title">Lab <em>Exercises</em></h2>
+              <div className="prereq-list">
+                {course.lab_exercises.map((l) => (
+                  <div key={l} className="prereq-item"><IcFlask s={16} />{l}</div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Outcomes */}
+          {!!course.course_outcomes?.length && (
+            <div className="cd-block">
+              <div className="sec-lbl">Outcomes</div>
+              <h2 className="cd-sec-title">After This <em>Course</em></h2>
+              <div className="prereq-list">
+                {course.course_outcomes.map((o) => (
+                  <div key={o} className="prereq-item"><IcCheck s={16} />{o}</div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* FAQs */}
+          {!!course.faqs?.length && (
+            <div className="cd-block">
+              <div className="sec-lbl">Questions</div>
+              <h2 className="cd-sec-title">Frequently <em>Asked</em></h2>
+              <CdCurriculum
+                modules={course.faqs.map((f, i) => ({
+                  module: `Q${i + 1}`,
+                  title: f.q,
+                  topics: [f.a],
+                }))}
+              />
+            </div>
+          )}
+
+          {/* Related */}
+          {!!related.length && (
+            <div className="cd-block">
+              <div className="sec-lbl">Related Programs</div>
+              <h2 className="cd-sec-title">You May Also <em>Like</em></h2>
+              <div className="related-grid">
+                {related.slice(0, 4).map((c) => (
+                  <button key={c.slug} className="rel-card" onClick={() => goToCourse(c)}>
+                    <div>
+                      <div className="rel-name">{c.name}</div>
+                      <div className="rel-meta">{c.duration} · {c.level}</div>
+                    </div>
+                    <IcArrow s={17} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="cd-sticky">
+          {!!related.length && (
+            <div className="side-card">
+              <h4>Other {domainRoot} Programs</h4>
+              {related.map((c) => (
+                <button key={c.slug} className="side-link" onClick={() => goToCourse(c)}>
+                  {c.name}<IcArrow s={14} />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {!!course.included?.length && (
+            <div className="side-card">
+              <h4>Included With The Course</h4>
+              {course.included.map((it) => (
+                <div key={it} className="prereq-item" style={{ padding: "7px 0" }}>
+                  <IcCheck s={15} />{it}
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="group-card">
+            <p>Group Training</p>
+            <h4>Training a team of 5 or more?</h4>
+            <p className="sub">Get bulk pricing, dedicated batches, and custom scheduling for your team.</p>
+            <button className="group-btn" onClick={scrollToEnq}>Request Group Pricing</button>
+          </div>
+        </div>
+      </div>
+    </Chrome>
   );
 };
 
@@ -1493,7 +1845,6 @@ const POPULAR_CATS = [
   { id: "powerbank", name: "Power Bank",               img: "", categorySlug: "electronics-and-gadgets" },
   { id: "speakers",  name: "Speakers",                 img: "", categorySlug: "electronics-and-gadgets" },
   { id: "mugs",      name: "Mugs",                     img: "", categorySlug: "drinkware-and-utility" },
-  { id: "gourmet",   name: "Gourmet",                  img: "" },
 ];
 
 const BASE = import.meta.env.BASE_URL;
@@ -1517,7 +1868,7 @@ const GIFT_HERO_BADGES = [
 
 /* ─── GIFT SUB-COMPONENTS ─── */
 const ImgSlot = () => (
-  <div className="imgslot"><IcImageSlot s={24} /><span>ADD IMAGE</span></div>
+  <div className="imgslot"><IcImageSlot s={24} /></div>
 );
 
 const GiftHero = ({ talkToSales }) => (
@@ -1530,7 +1881,7 @@ const GiftHero = ({ talkToSales }) => (
         <div className="gh-trust">Trusted by over <strong>50+</strong> Enterprises</div>
         <div className="gh-actions">
           <button className="gh-cta" onClick={talkToSales}>Connect With Us <IcArrow s={15} /></button>
-          <a className="gh-tel" href="tel:+910803153534"><IcPhone s={16} /> 080-3153534</a>
+          <a className="gh-tel" href={`tel:${CONTACT_PHONE_TEL}`}><IcPhone s={16} /> {CONTACT_PHONE_DISPLAY}</a>
         </div>
       </div>
       <div className="gh-visual">
@@ -1556,7 +1907,7 @@ const PopularCats = ({ refEl, onPick }) => (
       <div className="pcat-hdr"><h2>Popular Categories<br />for <em>Custom Corporate Gifts</em></h2></div>
       <div className="pcat-grid">
         {POPULAR_CATS.map(c => {
-          const imgEl = <div className="pcat-img">{c.img ? <img src={c.img} alt={c.name} /> : <ImgSlot />}</div>;
+          const imgEl = <div className="pcat-img"><GiftImage src={c.img} srcList={c.img ? undefined : categoryImageCandidates(c.name)} alt={c.name} fallback={<ImgSlot />} /></div>;
           return c.categorySlug ? (
             <Link key={c.id} className="pcat-card" to={routes.giftCategory(c.categorySlug)}>
               {imgEl}
@@ -1613,7 +1964,7 @@ const BRAND_SHOWCASES = [
     tag: "Electronics & Gadgets",
     title: <>Tech Gadgets for<br /><strong>Employees & Clients</strong></>,
     desc: "Customize premium tech products from the world's most popular brands by adding your company's logo. From power banks to smart watches — we source directly from top manufacturers.",
-    brands: ["Philips", "Bajaj", "Sony", "Samsung", "boAt", "Zebronics", "Portronics", "JBL"],
+    brands: ["Philips", "Noise", "Sony", "Xiaomi", "boAt", "Zebronics", "Portronics", "JBL"],
     reverse: false,
   },
   {
@@ -1621,16 +1972,8 @@ const BRAND_SHOWCASES = [
     tag: "Apparel",
     title: <>Apparel for<br /><strong>Employees & Clients</strong></>,
     desc: "Custom-branded corporate apparel tailored to your team's identity. T-shirts, jackets, uniforms, and more — with bulk pricing and guaranteed quality on every order.",
-    brands: ["Allen Solly", "Van Heusen", "Peter England", "Raymond", "Jockey", "Adidas", "Nike", "Puma"],
+    brands: ["Allen Solly", "Van Heusen", "Peter England", "Raymond", "Rare Rabbit", "Reebok", "Nike", "Puma"],
     reverse: true,
-  },
-  {
-    id: "drinkware",
-    tag: "Drinkware & Utility",
-    title: <>Drinkware for<br /><strong>Employees & Clients</strong></>,
-    desc: "Premium custom bottles, mugs, and drinkware curated from trusted brands. Personalise with your logo and gifting message for every occasion.",
-    brands: ["Milton", "Cello", "Borosil", "Tupperware", "Pexpo", "Nayasa", "Signoraware", "Wonderchef"],
-    reverse: false,
   },
   {
     id: "bags",
@@ -1638,9 +1981,40 @@ const BRAND_SHOWCASES = [
     title: <>Suitcases & Bags for<br /><strong>Employees & Clients</strong></>,
     desc: "Branded bags, backpacks, and travel accessories for your corporate gifting needs. Sourced from leading manufacturers with full customisation support.",
     brands: ["Skybags", "American Tourister", "Safari", "Wildcraft", "F Gear", "Aristocrat", "VIP", "Samsonite"],
-    reverse: true,
+    reverse: false,
   },
 ];
+
+const brandSlug = (name) =>
+  name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+// Actual filenames dropped into public/brands/ don't all follow the slug
+// convention (mixed casing, underscores, spaces, alternate spellings) — list
+// the exact names here rather than asking for a rename.
+const BRAND_FILE_ALIASES = {
+  philips: ["phillips.png"],
+  "peter-england": ["Peter_England.webp"],
+  "rare-rabbit": ["rare rabbit.jpg"],
+  "f-gear": ["fgear.png"],
+  "american-tourister": ["American-Tourister.png"],
+  aristocrat: ["Aristocrat.jpg"],
+  boat: ["Boat.webp"],
+  jbl: ["JBL.webp"],
+  nike: ["Nike.png"],
+  samsonite: ["Samsonite.png"],
+  zebronics: ["Zebronics.webp"],
+};
+
+const brandLogoCandidates = (name) => {
+  const slug = brandSlug(name);
+  const aliases = (BRAND_FILE_ALIASES[slug] || []).map(
+    (file) => `${import.meta.env.BASE_URL}brands/${encodeURIComponent(file)}`
+  );
+  const standard = ["png", "svg", "webp", "jpg"].map(
+    (ext) => `${import.meta.env.BASE_URL}brands/${slug}.${ext}`
+  );
+  return [...aliases, ...standard];
+};
 
 /* ── COMPONENTS ── */
 const CatCarousels = ({ talkToSales }) => (
@@ -1656,7 +2030,7 @@ const CatCarousels = ({ talkToSales }) => (
             {car.items.map(it => (
               <div key={it.label} className="ccar-item" onClick={talkToSales}>
                 <div className="ccar-img">
-                  {it.img ? <img src={it.img} alt={it.label} /> : <ImgSlot />}
+                  <GiftImage src={it.img} srcList={it.img ? undefined : categoryImageCandidates(it.label)} alt={it.label} fallback={<ImgSlot />} />
                 </div>
                 <span className="ccar-label">{it.label}</span>
               </div>
@@ -1682,7 +2056,7 @@ const BrandShowcase = ({ talkToSales }) => (
           <div className="bshow-brands">
             {s.brands.map(b => (
               <div key={b} className="bshow-brand">
-                <span className="bshow-brand-name">{b}</span>
+                <GiftImage srcList={brandLogoCandidates(b)} alt={b} fallback={<span className="bshow-brand-name">{b}</span>} />
               </div>
             ))}
           </div>
@@ -1705,6 +2079,9 @@ const TRUST_ITEMS = [
 
 const TrustBar = () => (
   <section className="tbar">
+    <div className="promise-hdr">
+      <h2>Our <em>Promise</em></h2>
+    </div>
     <div className="tbar-inner">
       {TRUST_ITEMS.map(item => (
         <div key={item.t} className="tbar-card">
@@ -1738,11 +2115,28 @@ const OurClients = () => (
 );
 
 const BulkForm = ({ refEl }) => {
-  const [sent, setSent] = useState(false);
-  const submit = (e) => {
-    e.preventDefault();
-    setSent(true);
+  const { submit, isSubmitting, isSuccess, isError, error } = useLeadForm("gifting");
+  const [fields, setFields] = useState({ name: "", company: "", phone: "", email: "", city: "", message: "" });
+
+  const set = k => e => setFields(f => ({ ...f, [k]: e.target.value }));
+
+  const handleSubmit = () => {
+    if (!fields.name.trim() || !fields.company.trim() || !fields.phone.trim() || !fields.email.trim()) return;
+
+    const messageParts = [
+      fields.city && `Delivery City: ${fields.city}`,
+      fields.message,
+    ].filter(Boolean);
+
+    submit({
+      name: fields.name.trim(),
+      email: fields.email.trim(),
+      company: fields.company.trim(),
+      phone: fields.phone.trim(),
+      message: messageParts.join("\n"),
+    });
   };
+
   return (
     <section className="bulk" ref={refEl} id="gift-bulk">
       <div className="bulk-card">
@@ -1755,7 +2149,7 @@ const BulkForm = ({ refEl }) => {
           </div>
         </div>
         <div className="bulk-right">
-          {sent ? (
+          {isSuccess ? (
             <div className="bulk-suc">
               <div className="bulk-suc-ico"><IcCheck s={22} /></div>
               <h4>Request Submitted</h4>
@@ -1765,23 +2159,23 @@ const BulkForm = ({ refEl }) => {
             <>
               <h3>Request a Bulk Quote</h3>
               <p className="bulk-rs">Tell us what you need — we respond within 24 hours.</p>
-              <form onSubmit={submit}>
+              <div>
+                {isError && <FormStatus type="error">{error?.message}</FormStatus>}
                 <div className="bulk-row">
-                  <div className="bulk-field"><input placeholder="Name *" required /></div>
-                  <div className="bulk-field"><input placeholder="Company *" required /></div>
+                  <div className="bulk-field"><input placeholder="Name *" required value={fields.name} onChange={set("name")} /></div>
+                  <div className="bulk-field"><input placeholder="Company *" required value={fields.company} onChange={set("company")} /></div>
                 </div>
                 <div className="bulk-row">
-                  <div className="bulk-field"><input placeholder="Phone *" required /></div>
-                  <div className="bulk-field"><input type="email" placeholder="Email" /></div>
+                  <div className="bulk-field"><input placeholder="Phone *" required value={fields.phone} onChange={set("phone")} /></div>
+                  <div className="bulk-field"><input type="email" placeholder="Email *" required value={fields.email} onChange={set("email")} /></div>
                 </div>
                 <div className="bulk-row">
-                  <div className="bulk-field"><input placeholder="Quantity" /></div>
-                  <div className="bulk-field"><input placeholder="Delivery City" /></div>
+                  <div className="bulk-field"><input placeholder="Delivery City" value={fields.city} onChange={set("city")} /></div>
                 </div>
-                <div className="bulk-field"><textarea placeholder="Message — products, branding, occasion, deadline..." /></div>
-                <button type="submit" className="bulk-submit">Submit</button>
+                <div className="bulk-field"><textarea placeholder="Message — products, branding, occasion, deadline..." value={fields.message} onChange={set("message")} /></div>
+                <button type="button" className="bulk-submit" disabled={isSubmitting} onClick={handleSubmit}>{isSubmitting ? "Submitting…" : "Submit"}</button>
                 <p className="bulk-legal">By submitting this form, you confirm that you've read ProTechsavvy's <a href="#">Privacy Policy</a> and accept its <a href="#">Terms &amp; Conditions</a>.</p>
-              </form>
+              </div>
             </>
           )}
         </div>
@@ -1792,7 +2186,29 @@ const BulkForm = ({ refEl }) => {
 
 /* category enquiry modal */
 const CatEnquiryModal = ({ cat, onClose }) => {
-  const [sent, setSent] = useState(false);
+  const { submit, isSubmitting, isSuccess, isError, error } = useLeadForm("gifting");
+  const [fields, setFields] = useState({ name: "", email: "", company: "", quantity: "", details: "" });
+
+  const set = k => e => setFields(f => ({ ...f, [k]: e.target.value }));
+
+  const handleSubmit = () => {
+    if (!fields.name.trim() || !fields.email.trim() || !fields.company.trim()) return;
+
+    const messageParts = [
+      fields.quantity && `Quantity: ${fields.quantity}`,
+      `Category: ${cat.name}`,
+      fields.details,
+    ].filter(Boolean);
+
+    submit({
+      name: fields.name.trim(),
+      email: fields.email.trim(),
+      company: fields.company.trim(),
+      message: messageParts.join("\n"),
+      item: cat.name,
+    });
+  };
+
   return (
     <>
       <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(11,30,61,.6)", backdropFilter: "blur(4px)", zIndex: 300 }} />
@@ -1807,26 +2223,27 @@ const CatEnquiryModal = ({ cat, onClose }) => {
           </div>
         </div>
         <div style={{ padding: "28px 32px" }}>
-          {sent ? (
+          {isSuccess ? (
             <div style={{ textAlign: "center", padding: "20px 0" }}>
               <div style={{ width: 48, height: 48, background: "linear-gradient(135deg,#16A34A,#22C55E)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px", boxShadow: "0 4px 14px rgba(22,163,74,.3)" }}><IcCheck s={22} /></div>
               <p style={{ fontWeight: 500, color: "var(--navy)", marginBottom: 4, fontSize: 16 }}>Enquiry Received!</p>
               <p style={{ fontSize: 13.5, color: "var(--muted)" }}>We'll reach out within 24 hours with products, customisation options, and bulk pricing.</p>
             </div>
           ) : (
-            <form onSubmit={e => { e.preventDefault(); setSent(true); }}>
+            <div>
+              {isError && <FormStatus type="error">{error?.message}</FormStatus>}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
-                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none" }} placeholder="Full Name *" required />
-                <input type="email" style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none" }} placeholder="Business Email *" required />
+                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none" }} placeholder="Full Name *" required value={fields.name} onChange={set("name")} />
+                <input type="email" style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none" }} placeholder="Business Email *" required value={fields.email} onChange={set("email")} />
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
-                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none" }} placeholder="Organisation *" required />
-                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none" }} placeholder="Approximate Quantity" />
+                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none" }} placeholder="Organisation *" required value={fields.company} onChange={set("company")} />
+                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none" }} placeholder="Approximate Quantity" value={fields.quantity} onChange={set("quantity")} />
               </div>
-              <textarea style={{ width: "100%", padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none", resize: "vertical", minHeight: 70, marginBottom: 14 }} placeholder="Any specific requirements, branding details, deadline, or delivery region..." />
-              <button type="submit" style={{ width: "100%", background: "linear-gradient(135deg,var(--blue),var(--blue2))", color: "#fff", border: "none", borderRadius: 10, padding: 13, fontSize: 15, fontWeight: 600, fontFamily: "'DM Sans',sans-serif", cursor: "pointer", boxShadow: "0 4px 18px rgba(0,82,255,.25)" }}>Send Enquiry</button>
+              <textarea style={{ width: "100%", padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none", resize: "vertical", minHeight: 70, marginBottom: 14 }} placeholder="Any specific requirements, branding details, deadline, or delivery region..." value={fields.details} onChange={set("details")} />
+              <button type="button" disabled={isSubmitting} onClick={handleSubmit} style={{ width: "100%", background: "linear-gradient(135deg,var(--blue),var(--blue2))", color: "#fff", border: "none", borderRadius: 10, padding: 13, fontSize: 15, fontWeight: 600, fontFamily: "'DM Sans',sans-serif", cursor: "pointer", boxShadow: "0 4px 18px rgba(0,82,255,.25)" }}>{isSubmitting ? "Submitting…" : "Send Enquiry"}</button>
               <p style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", marginTop: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}><IcLock s={12} /> Response within 24 hours · Fully confidential</p>
-            </form>
+            </div>
           )}
         </div>
       </div>
@@ -1871,11 +2288,13 @@ const TrainingSubNav = ({ onNavigate }) => {
   const [activeCat, setActiveCat] = useState(TECH_CATALOG[0].id);
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
+  const coursesBtnRef = useRef(null);
+  const searchInputRef = useRef(null);
   const closeAll = () => { setOpen(false); setQuery(""); };
 
   useEffect(() => {
     if (!open) return;
-    const fn = e => { if (e.key === "Escape") closeAll(); };
+    const fn = e => { if (e.key === "Escape") { closeAll(); coursesBtnRef.current?.focus(); } };
     document.addEventListener("keydown", fn);
     return () => document.removeEventListener("keydown", fn);
   }, [open]);
@@ -1902,9 +2321,14 @@ const TrainingSubNav = ({ onNavigate }) => {
         </button>
         <div className="tsn-links">
           <button
+            ref={coursesBtnRef}
             className={`tsn-link ${open ? "open" : ""}`}
             onMouseEnter={() => setOpen(true)}
-            onClick={() => setOpen(o => !o)}
+            onFocus={() => setOpen(true)}
+            onClick={() => {
+              setOpen(true);
+              requestAnimationFrame(() => searchInputRef.current?.focus());
+            }}
             aria-expanded={open}
           >
             Courses <IcChevD s={13} className="chev" />
@@ -1919,6 +2343,10 @@ const TrainingSubNav = ({ onNavigate }) => {
             Become a Trainer
           </button>
         </div>
+        <div className="tsn-contact">
+          <a href={`tel:${CONTACT_PHONE_TEL}`} aria-label={`Call ${CONTACT_PHONE_DISPLAY}`}><IcPhone s={14} /><span>{CONTACT_PHONE_DISPLAY}</span></a>
+          <a href={`mailto:${CONTACT_EMAIL}`} aria-label={`Email ${CONTACT_EMAIL}`}><IcMail s={14} /><span>{CONTACT_EMAIL}</span></a>
+        </div>
       </div>
 
       {open && (
@@ -1927,7 +2355,7 @@ const TrainingSubNav = ({ onNavigate }) => {
             <div className="nm2-search">
               <IcSearch s={16} />
               <input
-                autoFocus
+                ref={searchInputRef}
                 type="text"
                 placeholder="Search all courses — Kubernetes, SAP, Playwright, Bedrock…"
                 value={query}
@@ -1960,7 +2388,7 @@ const TrainingSubNav = ({ onNavigate }) => {
                     {results.slice(0, 60).map((r, i) => (
                       <button key={`${r.item}-${i}`} className="nm2-result" onClick={() => { onNavigate("course", { name: r.item }); closeAll(); }}>
                         <span className="nm2-result-name">{r.item}</span>
-                        <span className="nm2-result-path">{r.cat} · {r.group}</span>
+                        <span className="nm2-result-path">{r.group ? `${r.cat} · ${r.group}` : r.cat}</span>
                       </button>
                     ))}
                   </div>
@@ -2000,7 +2428,7 @@ const TrainingSubNav = ({ onNavigate }) => {
                 <div className="nm2-cols">
                   {cat.groups.map(g => (
                     <div key={g.group} className="nm2-group">
-                      <div className="nm2-group-title">{g.group}</div>
+                      {g.group && <div className="nm2-group-title">{g.group}</div>}
                       <ul className="nm2-group-list">
                         {g.items.map(it => (
                           <li key={it}>
@@ -2286,11 +2714,11 @@ const JobCard = ({ job, expanded, onToggle, onApply }) => (
 
 /* ─── CAREERS PAGE ─────────────────────────────────────────────────────────── */
 const CareersPage = ({ navigate }) => {
+  const { submit: submitLeadForm, isSubmitting, isSuccess, isError, error } = useLeadForm("career");
   const [form, setForm] = useState({
     fullName: "", email: "", mobile: "", linkedin: "",
     position: "", remarks: "", consent: false,
   });
-  const [sent, setSent] = useState(false);
   const [activeTab, setActiveTab] = useState("internship");
   const [expandedJob, setExpandedJob] = useState(null);
   const applyRef = useRef(null);
@@ -2305,9 +2733,23 @@ const CareersPage = ({ navigate }) => {
     applyRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const submit = e => {
-    e.preventDefault();
-    setSent(true);
+  const submit = () => {
+    if (!form.fullName.trim() || !form.email.trim() || !form.mobile.trim() || !form.consent) return;
+
+    const messageParts = [
+      form.position && `Applying For: ${form.position}`,
+      form.linkedin && `LinkedIn: ${form.linkedin}`,
+      form.remarks,
+    ].filter(Boolean);
+
+    submitLeadForm({
+      name: form.fullName.trim(),
+      email: form.email.trim(),
+      phone: form.mobile.trim(),
+      company: "",
+      message: messageParts.join("\n"),
+      item: form.position,
+    });
   };
 
   const visibleJobs = JOB_OPENINGS.filter(j => j.tab === activeTab);
@@ -2399,14 +2841,15 @@ const CareersPage = ({ navigate }) => {
           </div>
 
           <div className="cr-apply-card">
-            {sent ? (
+            {isSuccess ? (
               <div className="cr-thanks">
                 <div className="suc-ico"><IcCheck s={22} /></div>
                 <h4>Application Submitted</h4>
-                <p>Thank you for applying{form.position ? <> for <strong>{form.position}</strong></> : ""}. Our team will review your profile and reach out within 3–5 business days.<br /><br />Questions in the meantime? Email us at <a href="mailto:training@protechsavvy.com" style={{ color: "var(--blue)" }}>training@protechsavvy.com</a></p>
+                <p>Thank you for applying{form.position ? <> for <strong>{form.position}</strong></> : ""}. Our team will review your profile and reach out within 3–5 business days.<br /><br />Questions in the meantime? Email us at <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "var(--blue)" }}>{CONTACT_EMAIL}</a></p>
               </div>
             ) : (
-              <form onSubmit={submit}>
+              <div>
+                {isError && <FormStatus type="error">{error?.message}</FormStatus>}
                 <div className="cr-apply-section">
                   <div className="cr-apply-section-title">Position</div>
                   <div className="form-group">
@@ -2433,9 +2876,8 @@ const CareersPage = ({ navigate }) => {
                 <div className="cr-apply-section">
                   <div className="cr-apply-section-title">Documents</div>
                   <div className="form-group">
-                    <label>Resume / CV <span className="req">*</span></label>
-                    <input type="file" accept=".pdf,.doc,.docx" required />
-                    <div className="cr-file-hint">PDF, DOC, or DOCX — max 5 MB</div>
+                    <label>Resume / CV</label>
+                    <p className="cr-file-hint">Please email your CV to <a href="mailto:info@protechsavvy.com?subject=Job%20Application%20-%20CV">info@protechsavvy.com</a> — we'll match it to your application below using the name and email you provide.</p>
                   </div>
                 </div>
 
@@ -2448,9 +2890,9 @@ const CareersPage = ({ navigate }) => {
                   <input type="checkbox" required checked={form.consent} onChange={set("consent")} />
                   I confirm the information provided is accurate and consent to ProTechsavvy storing and using it for hiring evaluation purposes.
                 </label>
-                <button type="submit" className="form-submit">Submit Application</button>
+                <button type="button" className="form-submit" disabled={isSubmitting} onClick={submit}>{isSubmitting ? "Submitting…" : "Submit Application"}</button>
                 <p className="form-note"><IcLock s={13} /> We respect your privacy. Never shared with third parties.</p>
-              </form>
+              </div>
             )}
           </div>
         </div>
@@ -2769,7 +3211,7 @@ const FullCatalogPage = ({ navigate }) => {
                 key={cat.name}
                 id={`cat-${catSlug(cat.name)}`}
                 className="cat-section"
-                ref={(el) => (sectionRefs.current[i] = el)}
+                ref={(el) => { sectionRefs.current[i] = el; }}
               >
                 <aside className="cat-left">
                   <div className="cat-idx">{catPad2(i + 1)} / {catPad2(CATALOG.length)}</div>
@@ -2815,6 +3257,22 @@ const FullCatalogPage = ({ navigate }) => {
   );
 };
 
+/* ─── TESTIMONIALS PAGE ───────────────────────────────────────────────────── */
+const TestimonialsPage = ({ navigate }) => (
+  <div className="ab-page">
+    <TopBar />
+    <Nav onNavigate={navigate} scrollToForm={() => navigate("home")} />
+    <section className="ab-hero">
+      <div className="ab-hero-inner">
+        <h1>What Our <em>Learners Say</em></h1>
+        <p>Feedback from participants at Hexaware, Anunta Technology, Luxoft, MP Birla, and other organisations we've trained.</p>
+      </div>
+    </section>
+    <Testimonials title="Learner Feedback" />
+    <Footer onNavigate={navigate} scrollToForm={() => navigate("home")} />
+  </div>
+);
+
 /* ─── PLACEHOLDER PAGE (footer links with no dedicated page yet) ─────────── */
 const PLACEHOLDER_COPY = {
   "printing-methods": { title: "Printing Methods", body: "Details on our branding and printing methods for corporate gifting are coming soon." },
@@ -2841,7 +3299,6 @@ const PlaceholderPage = ({ navigate, slug }) => {
 
 /* ─── INNER APP (needs router context) ───────────────────────────────────── */
 function InnerApp() {
-  const [course, setCourse] = useState(null);
   const [pendingAnchor, setPendingAnchor] = useState(null);
   const routerNavigate = useNavigate();
   const { pathname } = useLocation();
@@ -2855,9 +3312,15 @@ function InnerApp() {
   }, [pathname, pendingAnchor]);
 
   const navigate = useCallback((p, extra) => {
-    if (p === "course" && extra) setCourse(extra);
     if (extra?.anchor) setPendingAnchor(`tr-${extra.anchor}`);
-    const map = { home: "/", gifting: "/gifting", careers: "/careers", course: "/course", training: "/training", catalog: "/catalog", skillstream: "/skillstream", "printing-methods": "/printing-methods", terms: "/terms", privacy: "/privacy" };
+
+    if (p === "course") {
+      const slug = routeSlugFor(extra);
+      routerNavigate(slug ? `/course/${slug}` : "/catalog");
+      return;
+    }
+
+    const map = { home: "/", gifting: "/gifting", careers: "/careers", training: "/training", catalog: "/catalog", skillstream: "/skillstream", testimonials: "/testimonials", "printing-methods": "/printing-methods", terms: "/terms", privacy: "/privacy" };
     routerNavigate(map[p] ?? "/");
   }, [routerNavigate]);
 
@@ -2871,13 +3334,16 @@ function InnerApp() {
         <Route path={routePatterns.giftCategory} element={<CategoryPage navigate={navigate} />} />
         <Route path={routePatterns.giftProduct} element={<ProductDetailPage navigate={navigate} />} />
         <Route path="/careers" element={<CareersPage navigate={navigate} />} />
+        <Route path="/testimonials" element={<TestimonialsPage navigate={navigate} />} />
         <Route path="/skillstream" element={<SkillStreamPage navigate={navigate} />} />
-        <Route path="/course" element={<CourseDetailPage course={course} onBack={() => navigate("home")} />} />
+        <Route path="/course/:slug" element={<CourseDetailPage navigate={navigate} onBack={() => navigate("home")} />} />
+        <Route path="/course" element={<Navigate to="/catalog" replace />} />
         <Route path="/printing-methods" element={<PlaceholderPage navigate={navigate} slug="printing-methods" />} />
         <Route path="/terms" element={<PlaceholderPage navigate={navigate} slug="terms" />} />
         <Route path="/privacy" element={<PlaceholderPage navigate={navigate} slug="privacy" />} />
         <Route path="*" element={<HomePage navigate={navigate} />} />
       </Routes>
+      <FloatingActions />
     </>
   );
 }
