@@ -22,53 +22,6 @@ const CONTACT_PHONE_DISPLAY = "080-3153534";
 const CONTACT_PHONE_TEL = "+918031535534";
 const CONTACT_EMAIL = "training@protechsavvy.com";
 
-/* ─── FONT LOADER ─────────────────────────────────────────────────────────── */
-function FontLoader() {
-  useEffect(() => {
-    const el = document.createElement("link");
-    el.rel = "stylesheet";
-    el.href = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap";
-    document.head.appendChild(el);
-    return () => { try { document.head.removeChild(el); } catch {} };
-  }, []);
-  return null;
-}
-
-/* ─── GLOBAL CSS ──────────────────────────────────────────────────────────── */
-
-/* ─── DATA ────────────────────────────────────────────────────────────────── */
-const INDUSTRIES = [
-  { name: "IT & Technology", icon: <path d="M9 4v3M12 4v3M15 4v3M9 17v3M12 17v3M15 17v3M4 9h3M4 12h3M4 15h3M17 9h3M17 12h3M17 15h3"/>, box: <rect x="7" y="7" width="10" height="10" rx="1"/> },
-  { name: "Banking & BFSI", bars: true },
-  { name: "Manufacturing & Engineering", cog: true },
-  { name: "Healthcare & Pharma", heart: true },
-  { name: "Retail & FMCG", shop: true },
-  { name: "Government & Public Sector", building: true },
-  { name: "Global Capability Centres", globe: true },
-  { name: "Aviation & Logistics", plane: true },
-  { name: "Construction & Infrastructure", layers: true },
-];
-
-const CURRICULUM = [
-  { num: "1", title: "Reviewing Architecting Concepts", count: 4, topics: ["AWS Well-Architected Framework review", "Design patterns refresher", "Single vs. multi-account considerations", "Key principles at scale"] },
-  { num: "2", title: "AWS Accounts and Organizations", count: 5, topics: ["AWS Organizations and service control policies", "AWS Control Tower", "Landing zone design", "Cross-account access patterns", "Account vending automation"] },
-  { num: "3", title: "Advanced Networking", count: 6, topics: ["Transit Gateway design and routing", "AWS PrivateLink and VPC endpoints", "Hybrid connectivity patterns", "Direct Connect and Site-to-Site VPN", "Network segmentation strategies", "DNS resolution in hybrid environments"] },
-  { num: "4", title: "Deployment & Infrastructure Management", count: 5, topics: ["CloudFormation advanced patterns", "AWS CDK fundamentals", "AWS Service Catalog", "Deployment strategies (Blue/Green, Canary)", "AWS Config and compliance automation"] },
-  { num: "5", title: "Storage Management at Scale", count: 4, topics: ["S3 advanced features and lifecycle policies", "Data lake architecture patterns", "Cross-region replication strategies", "Storage performance optimisation"] },
-  { num: "6", title: "Designing for Large Scale Applications", count: 5, topics: ["Event-driven architecture patterns", "Serverless at scale", "Caching strategies (ElastiCache, CloudFront)", "Database scaling and sharding", "Microservices design on AWS"] },
-  { num: "7", title: "Optimising for Cost", count: 4, topics: ["AWS Cost Explorer and budgeting tools", "Reserved Instances and Savings Plans", "Spot Instance architecture patterns", "Right-sizing and Compute Optimiser"] },
-  { num: "8", title: "Advanced Security", count: 6, topics: ["IAM advanced policies and permission boundaries", "Encryption at rest and in transit", "AWS Key Management Service (KMS)", "Amazon GuardDuty and Security Hub", "AWS WAF and Shield Advanced", "Zero-trust architecture patterns"] },
-  { num: "9", title: "Design Patterns & Best Practices", count: 5, topics: ["Well-Architected Framework deep dive", "Reliability and fault tolerance patterns", "Disaster recovery strategies (RTO/RPO)", "Operational excellence at scale", "Architecture review and case study"] },
-];
-
-const BATCHES = [
-  { dates: "16 – 18 Jun 2026", mode: "Virtual ILT", location: "Online", seats: "4 left", low: true },
-  { dates: "7 – 9 Jul 2026", mode: "Classroom", location: "Bengaluru", seats: "12 available", low: false },
-  { dates: "21 – 23 Jul 2026", mode: "Virtual ILT", location: "Online", seats: "Available", low: false },
-  { dates: "4 – 6 Aug 2026", mode: "Classroom", location: "Dubai, UAE", seats: "Available", low: false },
-  { dates: "18 – 20 Aug 2026", mode: "Virtual ILT", location: "Online", seats: "Available", low: false },
-];
-
 /* ─── SVG ICONS (reusable) ────────────────────────────────────────────────── */
 const Ic = ({ d, size = 16, extra = "", ...p }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>
@@ -83,7 +36,6 @@ const IcChevR = ({ s = 14 }) => <Ic size={s} d={<path d="M9 18l6-6-6-6"/>} />;
 const IcArrow = ({ s = 16 }) => <Ic size={s} d={<path d="M5 12h14M12 5l7 7-7 7"/>} />;
 const IcX = ({ s = 18 }) => <Ic size={s} d={<path d="M18 6L6 18M6 6l12 12"/>} />;
 const IcCheck = ({ s = 20 }) => <Ic size={s} d={<path d="M20 6L9 17l-5-5"/>} />;
-const IcClock = ({ s = 26 }) => <Ic size={s} d={<><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></>} />;
 const IcCloud = ({ s = 22 }) => <Ic size={s} d={<path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/>} />;
 const IcClip = ({ s = 22 }) => <Ic size={s} d={<><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V4a2 2 0 00-2-2h-2"/><path d="M9 12h6M9 16h4"/></>} />;
 const IcAward = ({ s = 22 }) => <Ic size={s} d={<><circle cx="12" cy="9" r="6"/><path d="M8.56 14.44L7 22l5-2.5L17 22l-1.56-7.56"/></>} />;
@@ -96,8 +48,6 @@ const IcMon = ({ s = 18 }) => <Ic size={s} d={<><rect x="2" y="3" width="20" hei
 const IcZap = ({ s = 16 }) => <Ic size={s} d={<path d="M13 2L3 14h9l-1 8 10-12h-9z"/>} />;
 const IcEdit = ({ s = 20 }) => <Ic size={s} d={<><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></>} />;
 const IcHeart = ({ s = 20 }) => <Ic size={s} d={<><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></>} />;
-const IcCalendar = ({ s = 14 }) => <Ic size={s} d={<><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></>} />;
-const IcPlay = ({ s = 14 }) => <Ic size={s} d={<><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4V8z" fill="currentColor" stroke="none"/></>} />;
 
 /* ─── TOPBAR ──────────────────────────────────────────────────────────────── */
 const TopBar = () => (
@@ -243,176 +193,6 @@ const TECH_CATALOG = [
     ],
   },
 ];
-
-/* ─── TRAINING MEGA MENU (nav bar — every category, every sub-group, every tech) ── */
-const TrainingNavMenu = ({ onNavigate }) => {
-  const [open, setOpen] = useState(false);
-  const [pinned, setPinned] = useState(false);
-  const [activeCat, setActiveCat] = useState(TECH_CATALOG[0].id);
-  const [query, setQuery] = useState("");
-
-  const q = query.trim().toLowerCase();
-  const closeAll = () => { setOpen(false); setPinned(false); setQuery(""); };
-
-  useEffect(() => {
-    if (!open) return;
-    const fn = e => { if (e.key === "Escape") closeAll(); };
-    document.addEventListener("keydown", fn);
-    return () => document.removeEventListener("keydown", fn);
-  }, [open]);
-
-  const trainingHref = `${import.meta.env.BASE_URL}training`;
-  const catalogHref = `${import.meta.env.BASE_URL}catalog`;
-
-  const results = q
-    ? TECH_CATALOG.flatMap(cat =>
-        cat.groups.flatMap(g =>
-          g.items
-            .filter(it =>
-              it.toLowerCase().includes(q) ||
-              g.group.toLowerCase().includes(q) ||
-              cat.name.toLowerCase().includes(q)
-            )
-            .map(it => ({ cat: cat.name, group: g.group, item: it }))
-        )
-      )
-    : [];
-
-  const cat = TECH_CATALOG.find(c => c.id === activeCat) || TECH_CATALOG[0];
-  const countOf = c => c.groups.reduce((a, g) => a + g.items.length, 0);
-
-  return (
-    <li
-      className="nav-item-drop nm2-item"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => { if (!pinned) closeAll(); }}
-    >
-      <a
-        className={`nav-drop-btn ${open ? "open" : ""}`}
-        href={trainingHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={e => { e.preventDefault(); setOpen(true); setPinned(true); }}
-      >
-        Training <IcChevD s={14} className="chev" />
-      </a>
-
-      {open && (
-        <div className="nm2-menu">
-          <div className="nm2-searchrow">
-            <div className="nm2-search">
-              <IcSearch s={16} />
-              <input
-                autoFocus
-                type="text"
-                placeholder="Search all technologies — Kubernetes, SAP, Playwright, Bedrock…"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                aria-label="Search technologies"
-              />
-              {query && (
-                <button className="nm2-search-clear" onClick={() => setQuery("")} aria-label="Clear">
-                  <IcX s={13} />
-                </button>
-              )}
-            </div>
-            <a
-              className="nm2-openall"
-              href={catalogHref}
-              onClick={e => { e.preventDefault(); onNavigate("catalog"); closeAll(); }}
-            >
-              Open full catalog <IcArrow s={13} />
-            </a>
-          </div>
-
-          {q ? (
-            <div className="nm2-results">
-              {results.length === 0 ? (
-                <div className="nm2-empty">No technologies match "{query}".</div>
-              ) : (
-                <>
-                  <div className="nm2-results-count">
-                    {results.length} result{results.length > 1 ? "s" : ""}
-                  </div>
-                  <div className="nm2-results-grid">
-                    {results.slice(0, 60).map((r, i) => (
-                      <button
-                        key={`${r.item}-${i}`}
-                        className="nm2-result"
-                        onClick={() => { onNavigate("course", { name: r.item }); closeAll(); }}
-                      >
-                        <span className="nm2-result-name">{r.item}</span>
-                        <span className="nm2-result-path">{r.group ? `${r.cat} · ${r.group}` : r.cat}</span>
-                      </button>
-                    ))}
-                  </div>
-                  {results.length > 60 && (
-                    <div className="nm2-more">
-                      +{results.length - 60} more — open the full catalog to see everything
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          ) : (
-            <div className="nm2-inner">
-              <div className="nm2-sidebar">
-                <div className="nm2-sidebar-label">Browse by Category</div>
-                {TECH_CATALOG.map(c => (
-                  <button
-                    key={c.id}
-                    className={`nm2-cat ${activeCat === c.id ? "active" : ""}`}
-                    onMouseEnter={() => setActiveCat(c.id)}
-                    onClick={() => setActiveCat(c.id)}
-                  >
-                    <span className="nm2-cat-name">
-                      {c.name}{c.isNew && <em className="nm2-new">NEW</em>}
-                    </span>
-                    <span className="nm2-cat-count">{countOf(c)}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="nm2-panel">
-                <div className="nm2-panel-hdr">
-                  <span>{cat.name}{cat.isNew && <em className="nm2-new">NEW</em>}</span>
-                  <a
-                    className="nm2-panel-all"
-                    href={catalogHref}
-                    onClick={e => { e.preventDefault(); onNavigate("catalog"); closeAll(); }}
-                  >
-                    View in catalog <IcArrow s={12} />
-                  </a>
-                </div>
-                <div className="nm2-cols">
-                  {cat.groups.map(g => (
-                    <div key={g.group} className="nm2-group">
-                      {g.group && <div className="nm2-group-title">{g.group}</div>}
-                      <ul className="nm2-group-list">
-                        {g.items.map(it => (
-                          <li key={it}>
-                            <button
-                              className="nm2-tech"
-                              onClick={() => { onNavigate("course", { name: it }); closeAll(); }}
-                            >
-                              {it}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-    </li>
-  );
-};
-
-/* ─── TRAINING NAV MEGA MENU STYLES ───────────────────────────────────────── */
 
 /* ─── TRAINING SUB-NAV + SKILLSTREAM STYLES ──────────────────────────────── */
 
@@ -592,39 +372,6 @@ const Industries = () => (
   </section>
 );
 
-/* ─── PILLARS ─────────────────────────────────────────────────────────────── */
-const PILLARS = [
-  { icon: <IcCloud s={22} />, title: "New-Age Technology Training", desc: "Prepare your workforce for the digital era — AI, Cloud, RPA, Cybersecurity, and DevOps programs designed for enterprise teams who need hands-on readiness, not just theory.", tags: ["Artificial Intelligence", "Cloud (AWS / Azure / GCP)", "DevOps", "Cybersecurity"] },
-  { icon: <IcClip s={22} />, title: "Project-Based Training", desc: "Equip your project teams with the frameworks to deliver on time and within budget — aligned to PMI, PRINCE2, Agile, and Scrum with real-world industry simulations.", tags: ["PMP / CAPM", "Agile / Scrum", "PRINCE2", "PMO Development"] },
-  { icon: <IcTarget s={22} />, title: "Induction Training", desc: "Accelerate new-hire productivity from Day 1 with structured, role-based induction programs that embed culture, compliance, and functional knowledge.", tags: ["New-Hire Onboarding", "Culture Integration", "Compliance Training", "LMS Integration"] },
-];
-
-const Pillars = ({ scrollToForm }) => (
-  <section className="sec pillars" id="pillars">
-    <div className="sec-wrap">
-      <div className="pillars-hdr">
-        <div>
-          <div className="sec-tag">Our Programs</div>
-          <h2 className="sec-title">Three Pillars of<br /><em>Corporate Training</em></h2>
-          <p className="sec-sub">Every program is built around your organisation's goals, culture, and workforce level — not a generic template.</p>
-        </div>
-        <button className="pillar-link" style={{ background: "none", border: "none" }} onClick={scrollToForm}>Request custom program →</button>
-      </div>
-      <div className="pillars-grid">
-        {PILLARS.map(p => (
-          <div key={p.title} className="pillar-card">
-            <div className="pillar-icon">{p.icon}</div>
-            <h3>{p.title}</h3>
-            <p>{p.desc}</p>
-            <div className="pillar-tags">{p.tags.map(t => <span key={t} className="ptag">{t}</span>)}</div>
-            <button className="pillar-cta" onClick={scrollToForm}>Explore Program Details <IcArrow s={14} /></button>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-);
-
 /* ─── WHY US ──────────────────────────────────────────────────────────────── */
 const WHY = [
   { icon: <IcEdit s={20} />, title: "100% Customised Programs", desc: "No two organisations are the same. Every training program is designed from scratch around your team's skill gaps, objectives, and culture." },
@@ -656,35 +403,6 @@ const WhyUs = () => (
   </section>
 );
 
-/* ─── MARKETS ─────────────────────────────────────────────────────────────── */
-const Markets = () => (
-  <section className="markets sec" id="markets">
-    <div className="sec-wrap">
-      <div className="sec-tag">Global Presence</div>
-      <h2 className="sec-title">Serving Three<br /><em>Key Markets</em></h2>
-      <p className="sec-sub">Tailored strategies, local knowledge, and on-ground delivery capability across three of the world's fastest-growing training markets.</p>
-      <div className="markets-grid">
-        {[
-          { cls: "m-india", title: "India", items: ["IT, BFSI, Manufacturing & GCC focus", "Bengaluru, Mumbai, Hyderabad, Pune, Delhi NCR", "NASSCOM-aligned programs", "Hindi & English delivery available", "CAGR 16.3% — fastest growing market"], stat: { icon: <IcTrend s={13} />, text: <><strong>16.3% CAGR</strong> — Fastest growing L&D market globally</> } },
-          { cls: "m-me", title: "Middle East", items: ["UAE, Saudi Arabia, Qatar coverage", "Vision 2030 & National Talent Strategy aligned", "Arabic & English delivery available", "KHDA-recognised programs", "$9.4B market projected by 2030"], stat: { icon: <IcTrend s={13} />, text: <><strong>9.5% CAGR</strong> — $9.4B market by 2030</> } },
-          { cls: "m-eu", title: "Europe", items: ["UK, Netherlands, Germany focus", "GDPR & Compliance training specialists", "Fully virtual delivery available", "Microsoft & PMI accredited programs", "Growing fastest alongside APAC"], stat: { icon: <IcGlobe s={13} />, text: <><strong>Virtual-first delivery</strong> — Full coverage remotely</> } },
-        ].map(m => (
-          <div key={m.title} className={`market-card ${m.cls}`}>
-            <div className="market-hdr">
-              <span className="mh-icon"><IcPin s={15} /></span>
-              {m.title}
-            </div>
-            <div className="market-body">
-              <ul>{m.items.map(it => <li key={it}>{it}</li>)}</ul>
-              <div className="market-stat">{m.stat.icon}<span>{m.stat.text}</span></div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-);
-
 /* ─── CTA BANNER ──────────────────────────────────────────────────────────── */
 const CtaBanner = ({ scrollToForm }) => (
   <div className="cta-banner">
@@ -701,7 +419,7 @@ const CtaBanner = ({ scrollToForm }) => (
 
 /* ─── PROPOSAL FORM ───────────────────────────────────────────────────────── */
 const ProposalForm = ({ formRef }) => {
-  const { submit, reset, isSubmitting, isSuccess, isError, error } = useLeadForm("training");
+  const { submit, isSubmitting, isSuccess, isError, error } = useLeadForm("training");
   const [fields, setFields] = useState({
     name: "", email: "", company: "", region: "", interests: "",
   });
@@ -829,9 +547,9 @@ const Footer = ({ onNavigate }) => (
           <div key={col.h} className="footer-col">
             <h4>{col.h}</h4>
             <ul>
-              {col.links.map(({ l, go, section }) => (
+              {col.links.map(({ l, go }) => (
                 <li key={l}>
-                  <a href="#" onClick={e => { e.preventDefault(); onNavigate(go, section ? { section } : undefined); }}>{l}</a>
+                  <a href="#" onClick={e => { e.preventDefault(); onNavigate(go); }}>{l}</a>
                 </li>
               ))}
             </ul>
@@ -1234,40 +952,13 @@ const HomePage = ({ navigate }) => {
       <HowItWorks />
       <Testimonials limit={6} />
       <ProposalForm formRef={formRef} />
-      <Footer onNavigate={navigate} scrollToForm={scrollToForm} />
+      <Footer onNavigate={navigate} />
     </>
   );
 };
 
 /* ─── COURSE DETAIL PAGE ──────────────────────────────────────────────────── */
-const Accordion = ({ items }) => {
-  const [open, setOpen] = useState(0);
-  return (
-    <div className="curriculum">
-      {items.map((item, i) => (
-        <div key={item.num} className="acc-item">
-          <button className={`acc-hdr ${open === i ? "open" : ""}`} onClick={() => setOpen(open === i ? -1 : i)}>
-            <div className="acc-hl">
-              <span className="acc-num">{item.num}</span>
-              <span className="acc-title">{item.title}</span>
-            </div>
-            <div className="acc-hr">
-              <span className="acc-count">{item.count} topics</span>
-              <span className={`acc-chev ${open === i ? "open" : ""}`}><IcChevD s={16} /></span>
-            </div>
-          </button>
-          <div className={`acc-body ${open === i ? "open" : ""}`}>
-            <div className="topic-grid">
-              {item.topics.map(t => <div key={t} className="topic-item">{t}</div>)}
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-};
-
-const EnquiryCard = ({ scrollTo, courseName }) => {
+const EnquiryCard = ({ courseName }) => {
   const { submit, isSubmitting, isSuccess, isError, error } = useLeadForm("training");
   const [fields, setFields] = useState({ name: "", email: "", company: "", region: "", mode: "" });
 
@@ -1333,8 +1024,6 @@ const CD_VALUE_CARDS = [
   ["Completion Certificate", "Every participant receives a certificate on finishing the course."],
 ];
 
-/* Curriculum accordion. Self-contained so it does not depend on the existing
-   <Accordion /> component or the global CURRICULUM constant.                */
 const CdCurriculum = ({ modules }) => {
   const [open, setOpen] = useState(0);
   if (!modules?.length) return null;
@@ -1496,7 +1185,7 @@ const CourseDetailPage = ({ onBack, navigate }) => {
                 <span className="feat-chip">Virtual or Classroom</span>
               </div>
             </div>
-            <div ref={enqRef}><EnquiryCard scrollTo={scrollToEnq} courseName={pretty || slug} /></div>
+            <div ref={enqRef}><EnquiryCard courseName={pretty || slug} /></div>
           </div>
         </section>
         <div className="cd-content">
@@ -1578,7 +1267,7 @@ const CourseDetailPage = ({ onBack, navigate }) => {
               ))}
             </div>
           </div>
-          <div ref={enqRef}><EnquiryCard scrollTo={scrollToEnq} courseName={course.name} /></div>
+          <div ref={enqRef}><EnquiryCard courseName={course.name} /></div>
         </div>
       </section>
 
@@ -1757,54 +1446,7 @@ const CourseDetailPage = ({ onBack, navigate }) => {
 /* ─── GIFT ICONS (new) ─── */
 const IcImageSlot = ({ s = 24 }) => <Ic size={s} d={<><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></>} />;
 const IcSearch = ({ s = 18 }) => <Ic size={s} d={<><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></>} />;
-const IcCart = ({ s = 22 }) => <Ic size={s} d={<><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 01-8 0"/></>} />;
 const IcTruck = ({ s = 20 }) => <Ic size={s} d={<><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/></>} />;
-const IcInsta = ({ s = 17 }) => <Ic size={s} d={<><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></>} />;
-const IcFb = ({ s = 17 }) => <Ic size={s} d={<path d="M15 3h-3a4 4 0 00-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 011-1h3z"/>} />;
-const IcTw = ({ s = 17 }) => <Ic size={s} d={<path d="M4 4l7 9m0 0l7-9M11 13l-7 7m16-16l-9 9m0 0l-3 0 0-3"/>} />;
-const IcLi = ({ s = 17 }) => <Ic size={s} d={<><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 10v7M7 7v.01M11 17v-4a2 2 0 014 0v4"/></>} />;
-const IcYt = ({ s = 17 }) => <Ic size={s} d={<><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></>} />;
-const IcPinSm = ({ s = 17 }) => <Ic size={s} d={<><path d="M9 18s-1-4-1-7a4 4 0 118 0c0 3-3 5-3 5"/><path d="M12 11v9"/></>} />;
-
-/* stamp badges for Our Promise */
-const StampAuthentic = () => (
-  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: "100%", height: "100%" }}>
-    <circle cx="60" cy="60" r="56" stroke="var(--blue)" strokeWidth="2" strokeDasharray="3 4" />
-    <circle cx="60" cy="60" r="44" stroke="var(--blue)" strokeWidth="1.5" />
-    <circle cx="60" cy="60" r="32" fill="var(--bp)" stroke="var(--blue)" strokeWidth="1.5" />
-    <path d="M50 60l7 7 14-15" stroke="var(--blue)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    {[0, 1, 2, 3, 4, 5, 6, 7].map(i => {
-      const a = (i / 8) * Math.PI * 2, x = 60 + Math.cos(a) * 38, y = 60 + Math.sin(a) * 38;
-      return <circle key={i} cx={x} cy={y} r="1.6" fill="var(--gold)" />;
-    })}
-  </svg>
-);
-const StampPrice = () => (
-  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: "100%", height: "100%" }}>
-    <circle cx="60" cy="60" r="56" stroke="var(--gold)" strokeWidth="2" strokeDasharray="3 4" />
-    <circle cx="60" cy="60" r="44" stroke="var(--gold)" strokeWidth="1.5" />
-    <circle cx="60" cy="60" r="32" fill="rgba(184,146,74,.08)" stroke="var(--gold)" strokeWidth="1.5" />
-    <path d="M60 46v24M60 70l-7-7M60 70l7-7" stroke="var(--gold3)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    <path d="M48 50h24" stroke="var(--gold3)" strokeWidth="3" strokeLinecap="round" />
-    {[0, 1, 2, 3, 4, 5, 6, 7].map(i => {
-      const a = (i / 8) * Math.PI * 2 + 0.4, x = 60 + Math.cos(a) * 38, y = 60 + Math.sin(a) * 38;
-      return <circle key={i} cx={x} cy={y} r="1.6" fill="var(--gold)" />;
-    })}
-  </svg>
-);
-const StampDelivery = () => (
-  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: "100%", height: "100%" }}>
-    <circle cx="60" cy="60" r="56" stroke="var(--navy)" strokeWidth="2" strokeDasharray="3 4" />
-    <circle cx="60" cy="60" r="44" fill="var(--navy)" />
-    <g stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none" transform="translate(38,46)">
-      <rect x="0" y="4" width="26" height="18" rx="1.5" />
-      <path d="M26 10h9l6 6v6H26z" />
-      <circle cx="9" cy="26" r="3.5" fill="var(--navy)" />
-      <circle cx="33" cy="26" r="3.5" fill="var(--navy)" />
-      <path d="M-8 9h8M-6 15h6" stroke="var(--blue2)" />
-    </g>
-  </svg>
-);
 
 /* gift-box hero illustration */
 const GiftHeroArt = () => (
@@ -1847,7 +1489,6 @@ const POPULAR_CATS = [
   { id: "mugs",      name: "Mugs",                     img: "", categorySlug: "drinkware-and-utility" },
 ];
 
-const BASE = import.meta.env.BASE_URL;
 const GIFT_CLIENTS = [
   { name: "Nutanix",   logo: `${import.meta.env.BASE_URL}nutanix.png` },
   { name: "Wayfair",   logo: `${import.meta.env.BASE_URL}wayfair.png` },
@@ -1901,8 +1542,8 @@ const GiftBanner = () => (
   <div className="gban"><span>Enjoy transparent pricing, curated collections, and direct-from-manufacturer rates.</span></div>
 );
 
-const PopularCats = ({ refEl, onPick }) => (
-  <section className="pcat" ref={refEl} id="gift-categories">
+const PopularCats = ({ onPick }) => (
+  <section className="pcat" id="gift-categories">
     <div className="pcat-inner">
       <div className="pcat-hdr"><h2>Popular Categories<br />for <em>Custom Corporate Gifts</em></h2></div>
       <div className="pcat-grid">
@@ -2254,7 +1895,6 @@ const CatEnquiryModal = ({ cat, onClose }) => {
 /* ─── GIFTING PAGE ─── */
 const GiftingPage = ({ navigate }) => {
   const [modalCat, setModalCat] = useState(null);
-  const catsRef = useRef(null);
   const bulkRef = useRef(null);
   const talkToSales = () => bulkRef.current?.scrollIntoView({ behavior: "smooth" });
 
@@ -2263,7 +1903,7 @@ const GiftingPage = ({ navigate }) => {
       <GiftNav navigate={navigate} talkToSales={talkToSales} />
       <GiftHero talkToSales={talkToSales} />
       <GiftBanner />
-      <PopularCats refEl={catsRef} onPick={setModalCat} />
+      <PopularCats onPick={setModalCat} />
       <CatCarousels talkToSales={talkToSales} />
       <BrandShowcase talkToSales={talkToSales} />
       <TrustBar />
@@ -2534,7 +2174,7 @@ const TrainingPage = ({ navigate }) => {
       <WhyUs />
       <CtaBanner scrollToForm={scrollToForm} />
       <ProposalForm formRef={formRef} />
-      <Footer onNavigate={navigate} scrollToForm={scrollToForm} />
+      <Footer onNavigate={navigate} />
     </>
   );
 };
@@ -2898,7 +2538,7 @@ const CareersPage = ({ navigate }) => {
         </div>
       </section>
 
-      <Footer onNavigate={navigate} scrollToForm={() => scrollToApply(null)} />
+      <Footer onNavigate={navigate} />
     </div>
   );
 };
@@ -3012,7 +2652,7 @@ const SkillStreamPage = ({ navigate }) => {
         <ProposalForm formRef={formRef} />
       </section>
 
-      <Footer onNavigate={navigate} scrollToForm={scrollToForm} />
+      <Footer onNavigate={navigate} />
     </div>
   );
 };
@@ -3252,7 +2892,7 @@ const FullCatalogPage = ({ navigate }) => {
         </>
       )}
 
-      <Footer onNavigate={navigate} scrollToForm={() => navigate("home")} />
+      <Footer onNavigate={navigate} />
     </div>
   );
 };
@@ -3269,7 +2909,7 @@ const TestimonialsPage = ({ navigate }) => (
       </div>
     </section>
     <Testimonials title="Learner Feedback" />
-    <Footer onNavigate={navigate} scrollToForm={() => navigate("home")} />
+    <Footer onNavigate={navigate} />
   </div>
 );
 
