@@ -152,7 +152,6 @@ const HERO_STATS = [
   { num: "100+", label: "Corporate Clients" },
   { num: "10K+", label: "Professionals Trained" },
   { num: "5+",   label: "Certified Programs" },
-  { num: "96%",  label: "Client Satisfaction" },
 ];
 const HERO_PILLS = ["PMP Certified", "AWS Partner", "ISO Aligned", "AI & Cloud", "Blended Learning", "Custom LMS"];
 
@@ -192,7 +191,7 @@ const Hero = ({ scrollToForm }) => (
 /* ─── STATS BAR ───────────────────────────────────────────────────────────── */
 const StatsBar = () => (
   <div className="stats-bar">
-    {[["100", "+", "Corporate Clients"], ["10", "K+", "Professionals Trained"], ["5", "+", "Certified Programs"], ["96", "%", "Satisfaction Rate"]].map(([n, s, l]) => (
+    {[["100", "+", "Corporate Clients"], ["10", "K+", "Professionals Trained"], ["5", "+", "Certified Programs"]].map(([n, s, l]) => (
       <div key={l} className="stat-item">
         <div className="stat-num">{n}<span>{s}</span></div>
         <div className="stat-label">{l}</div>
@@ -495,8 +494,6 @@ const HeroV2 = ({ navigate, scrollToForm }) => (
         <span className="hv-trust-item"><b>100+</b> Corporate Clients</span>
         <span className="hv-trust-sep" />
         <span className="hv-trust-item"><b>10K+</b> Professionals Trained</span>
-        <span className="hv-trust-sep" />
-        <span className="hv-trust-item"><b>96%</b> Satisfaction</span>
       </div>
     </div>
 
@@ -673,7 +670,6 @@ const HV_WHY_STATS = [
   { num: "100+", lbl: "Corporate Clients" },
   { num: "10K+", lbl: "Professionals Trained" },
   { num: "24hr", lbl: "Proposal Turnaround" },
-  { num: "96%",  lbl: "Client Satisfaction" },
 ];
 const HV_WHY_POINTS = [
   { t: "One Partner, Zero Juggling", d: "Training and gifting — one team, one SLA. No more vendor chaos across your L&D and admin calendar." },
