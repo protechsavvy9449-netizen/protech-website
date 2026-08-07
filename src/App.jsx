@@ -2600,7 +2600,7 @@ const FullCatalogPage = ({ navigate }) => {
   return (
     <div className="cat-root">
       <TopBar />
-      <Nav onNavigate={navigate} scrollToForm={() => navigate("home")} />
+      <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
 
       {/* HERO */}
       <section className="cat-hero">
@@ -2708,7 +2708,7 @@ const FullCatalogPage = ({ navigate }) => {
 const TestimonialsPage = ({ navigate }) => (
   <div className="ab-page">
     <TopBar />
-    <Nav onNavigate={navigate} scrollToForm={() => navigate("home")} />
+    <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
     <section className="ab-hero">
       <div className="ab-hero-inner">
         <h1>What Our <em>Learners Say</em></h1>
@@ -2732,7 +2732,7 @@ const PlaceholderPage = ({ navigate, slug }) => {
   return (
     <div className="ab-page">
       <TopBar />
-      <Nav onNavigate={navigate} scrollToForm={() => navigate("home")} />
+      <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
       <section className="ab-hero">
         <div className="ab-hero-inner">
           <h1>{copy.title}</h1>
@@ -2753,13 +2753,15 @@ function InnerApp() {
   useEffect(() => {
     if (pendingAnchor) {
       const el = document.getElementById(pendingAnchor);
-      if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); setPendingAnchor(null); return; }
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setPendingAnchor(null);
+      return;
     }
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [pathname, pendingAnchor]);
+  }, [pathname]);
 
   const navigate = useCallback((p, extra) => {
-    if (extra?.anchor) setPendingAnchor(`tr-${extra.anchor}`);
+    if (extra?.anchor) setPendingAnchor(extra.anchor);
 
     if (p === "course") {
       const slug = routeSlugFor(extra);
