@@ -36,6 +36,19 @@ button:focus{outline:none}
 .nav-cta{background:var(--navy);color:#fff;border:none;padding:10px 22px;border-radius:var(--r);font-size:13.5px;font-weight:500;transition:background .2s;cursor:pointer}
 .nav-cta:hover{background:var(--blue)}
 
+/* MOBILE NAV — hamburger, hidden above the breakpoint where .nav-links
+   is hidden below it, so exactly one of the two is ever visible. */
+.nav-burger{display:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;color:var(--navy);background:none;border:none;cursor:pointer;flex-shrink:0}
+.nav-burger:hover{background:var(--cream)}
+.nav-burger:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.nav-mobile-overlay{position:fixed;inset:0;top:68px;z-index:190;background:rgba(11,30,61,.35);animation:fadeIn .18s ease}
+.nav-mobile-panel{position:fixed;top:68px;left:0;right:0;z-index:191;background:var(--ivory);border-bottom:1px solid var(--bdr);box-shadow:0 20px 50px rgba(11,30,61,.18);padding:8px 5% 24px;max-height:calc(100vh - 68px);overflow-y:auto;animation:tpSlide .2s cubic-bezier(.16,1,.3,1)}
+.nav-mobile-links{list-style:none;display:flex;flex-direction:column}
+.nav-mobile-links a{display:block;font-size:16px;color:var(--ink);padding:14px 4px;border-bottom:1px solid var(--bdrH)}
+.nav-mobile-links a:hover{color:var(--blue)}
+.nav-mobile-cta{width:100%;margin-top:18px;padding:13px;font-size:14.5px}
+@media(prefers-reduced-motion:reduce){.nav-mobile-overlay,.nav-mobile-panel{animation:none}}
+
 /* NAV DROPDOWN MENU (Training / About) */
 .nav-item-drop{position:relative}
 .nav-drop-btn{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:400;color:var(--muted);background:none;border:none;padding:7px 13px;border-radius:8px;transition:color .18s,background .18s;cursor:pointer;font-family:var(--font-body)}
@@ -74,6 +87,8 @@ button:focus{outline:none}
   .nm-sidebar-label{display:none}
   .nm-course-grid{grid-template-columns:1fr}
   .nm-clink:nth-child(odd){border-right:none;padding-right:0}
+  .nav-links,.main-nav > .nav-cta{display:none}
+  .nav-burger{display:flex}
 }
 
 /* HERO */
@@ -411,7 +426,6 @@ h2.cd-sec-title em{font-style:italic;color:var(--blue)}
   .tp-clink:nth-child(odd){border-right:none;padding-right:0}
 }
 @media(max-width:600px){
-  .nav-links{display:none}
   .pillars-grid{grid-template-columns:1fr}
   .why-grid{grid-template-columns:1fr}
   .markets-grid{grid-template-columns:1fr}

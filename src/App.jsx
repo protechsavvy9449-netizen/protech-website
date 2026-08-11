@@ -137,6 +137,118 @@ const AboutNavDropdown = ({ onNavigate }) => {
   );
 };
 
+/* ─── MOBILE NAV ──────────────────────────────────────────────────────────── */
+const IcMenu = ({ s = 22 }) => <Ic size={s} d={<path d="M4 7h16M4 12h16M4 17h16" />} />;
+
+const MOBILE_NAV_ID = "mobile-nav-panel";
+
+const MobileNav = ({ onNavigate, scrollToForm }) => {
+  const [open, setOpen] = useState(false);
+  const panelRef = useRef(null);
+  const toggleRef = useRef(null);
+  const { pathname } = useLocation();
+  const lastPathname = useRef(pathname);
+
+  const close = useCallback(() => setOpen(false), []);
+
+  const go = (target) => {
+    close();
+    onNavigate(target);
+  };
+
+  // Close on route change (covers navigation triggered from outside the
+  // panel too, e.g. browser back/forward) rather than only on link click.
+  // Guarded on both "the route actually changed" and "the panel is open"
+  // so this doesn't call setState on mount or on every unrelated render.
+  useEffect(() => {
+    if (lastPathname.current !== pathname) {
+      lastPathname.current = pathname;
+      if (open) close();
+    }
+  }, [pathname, open, close]);
+
+  // Lock body scroll while open so the panel doesn't scroll-jump the page
+  // behind it, and restore whatever the prior value was on close/unmount.
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prevOverflow; };
+  }, [open]);
+
+  // Escape to close, plus a focus trap while open: Tab/Shift+Tab cycle
+  // within the panel instead of escaping to the page behind it.
+  useEffect(() => {
+    if (!open) return;
+    const panel = panelRef.current;
+    const focusable = () =>
+      panel
+        ? [...panel.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        : [];
+
+    focusable()[0]?.focus();
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        close();
+        toggleRef.current?.focus();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, close]);
+
+  return (
+    <>
+      <button
+        ref={toggleRef}
+        className="nav-burger"
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
+        aria-controls={MOBILE_NAV_ID}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {open ? <IcX s={22} /> : <IcMenu s={22} />}
+      </button>
+      {open && (
+        <>
+          <div className="nav-mobile-overlay" onClick={close} />
+          <div id={MOBILE_NAV_ID} className="nav-mobile-panel" ref={panelRef} role="dialog" aria-modal="true" aria-label="Site navigation">
+            <ul className="nav-mobile-links">
+              <li><a href="#" onClick={(e) => { e.preventDefault(); go("home"); }}>Home</a></li>
+              <li><a href="#" onClick={(e) => { e.preventDefault(); go("training"); }}>Training</a></li>
+              <li><a href="#" onClick={(e) => { e.preventDefault(); go("gifting"); }}>Gifting</a></li>
+              {ABOUT_NAV_ITEMS.map(({ label, go: target }) => (
+                <li key={label}><a href="#" onClick={(e) => { e.preventDefault(); go(target); }}>{label}</a></li>
+              ))}
+            </ul>
+            <button
+              className="nav-cta nav-mobile-cta"
+              onClick={() => { close(); scrollToForm(); }}
+            >
+              Request a Proposal
+            </button>
+          </div>
+        </>
+      )}
+    </>
+  );
+};
+
 /* ─── NAV ─────────────────────────────────────────────────────────────────── */
 const Nav = ({ onNavigate, scrollToForm }) => {
   return (
@@ -152,6 +264,7 @@ const Nav = ({ onNavigate, scrollToForm }) => {
         <AboutNavDropdown onNavigate={onNavigate} />
       </ul>
       <button className="nav-cta" onClick={scrollToForm}>Request a Proposal</button>
+      <MobileNav onNavigate={onNavigate} scrollToForm={scrollToForm} />
     </nav>
   );
 };
