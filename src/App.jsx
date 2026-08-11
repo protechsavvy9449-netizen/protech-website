@@ -61,6 +61,7 @@ const ABOUT_NAV_ITEMS = [
   { label: "Testimonials", go: "testimonials" },
   { label: "Gallery", go: "careers" },
   { label: "Contact Us", go: "careers" },
+  { label: "Careers", go: "careers" },
 ];
 
 const AboutNavDropdown = ({ onNavigate }) => {
@@ -127,8 +128,8 @@ const Nav = ({ onNavigate, scrollToForm }) => {
   return (
     <nav className="main-nav">
       <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => onNavigate("home")}>
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
-        ProTech<span>savvy</span>
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
+        ProTechSavvy
       </button>
       <ul className="nav-links">
         <li><a href="#" onClick={e => { e.preventDefault(); onNavigate("home"); }}>Home</a></li>
@@ -157,7 +158,7 @@ const Hero = ({ scrollToForm }) => (
         <span>B2B Corporate Training Specialists</span>
       </div>
       <h1 className="hero-title">Building <em>Future-Ready</em><br />Teams for Global<br />Organisations</h1>
-      <p className="hero-sub">ProTechsavvy delivers customised induction programs, project-based training, and new-age technology learning.</p>
+      <p className="hero-sub">ProTechSavvy delivers customised induction programs, project-based training, and new-age technology learning.</p>
       <div className="hero-btns">
         <button className="btn-primary" onClick={scrollToForm}>Request a Training Proposal <IcArrow s={15} /></button>
         <button className="btn-outline-w" onClick={() => document.getElementById("tr-skillstream")?.scrollIntoView({ behavior: "smooth" })}>Explore Programs</button>
@@ -244,7 +245,7 @@ const WhyUs = () => (
   <section className="why-sec">
     <div className="sec-wrap">
       <div className="why-hdr">
-        <div className="sec-tag">Why ProTechsavvy</div>
+        <div className="sec-tag">Why ProtechSavvy</div>
         <h2 className="sec-title">What Makes<br /><em>Us Different</em></h2>
         <p className="sec-sub">Companies with formalised training programs see a 218% increase in income per employee. We make that outcome our responsibility.</p>
       </div>
@@ -312,7 +313,7 @@ const ProposalForm = ({ formRef }) => {
           <div className="form-grid">
             <div className="form-info">
               <div className="fi-inner">
-                <p className="fi-eyebrow">Why ProTechsavvy</p>
+                <p className="fi-eyebrow">Why ProtechSavvy</p>
                 <h2>Everything Handled.<br />End to End.</h2>
                 <p>We respond within 24 hours with a program outline tailored to your organisation's goals, team size, and industry.</p>
                 {[
@@ -396,8 +397,8 @@ const Footer = ({ onNavigate }) => (
       <div className="footer-grid">
         <div className="footer-brand">
           <button className="footer-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => onNavigate("home")}>
-            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
-            ProTech<span>savvy</span>
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
+            ProtechSavvy
           </button>
           <p className="footer-tagline">B2B corporate training specialists helping organisations build future-ready, high-performing teams.</p>
         </div>
@@ -422,7 +423,7 @@ const Footer = ({ onNavigate }) => (
         </div>
       </div>
       <div className="footer-bottom">
-        <span className="footer-copy">© 2026 ProTechsavvy. All rights reserved.</span>
+        <span className="footer-copy">© 2026 ProtechSavvy. All rights reserved.</span>
         <div className="footer-legal">
           <a href="#" onClick={e => { e.preventDefault(); onNavigate("terms"); }}>Terms of Use</a>
           <a href="#" onClick={e => { e.preventDefault(); onNavigate("privacy"); }}>Privacy Policy</a>
@@ -492,7 +493,7 @@ const HeroV2 = ({ navigate, scrollToForm }) => (
     </div>
 
     <div className="hv-rail">
-      <div className="hv-rail-lbl"><span>ProTechsavvy Platform</span><em>End-to-End</em></div>
+      <div className="hv-rail-lbl"><span>ProtechSavvy Platform</span><em>End-to-End</em></div>
       <div className="hv-vcards">
         {HV_RAIL.map(v => (
           <button key={v.name} className="hv-vcard" onClick={() => navigate(v.go)}>
@@ -531,12 +532,12 @@ const BrandArch = () => (
       <div style={{ maxWidth: 580 }}>
         <div className="sec-tag">Brand Architecture</div>
         <h2 className="sec-title">Two verticals.<br /><em>One partner.</em></h2>
-        <p className="sec-sub">ProTechsavvy unifies enterprise learning and corporate gifting under one leadership — every engagement handled to the same premium standard, with zero accountability gaps.</p>
+        <p className="sec-sub">ProtechSavvy unifies enterprise learning and corporate gifting under one leadership — every engagement handled to the same premium standard, with zero accountability gaps.</p>
       </div>
       <div className="hv-brand-grid">
         <div className="hv-bcard parent">
           <div className="hv-bcard-tag">✦ Parent Brand · Single Point of Accountability</div>
-          <h3>ProTechsavvy</h3>
+          <h3>ProtechSavvy</h3>
           <div className="hv-bcard-sub">Unified Learning &amp; Gifting</div>
           <p>The brand that orchestrates it all. Professional, reliable and outcome-driven — one contract, one SLA, one team answerable for everything.</p>
           <span className="hv-bcard-mono">PS</span>
@@ -676,7 +677,7 @@ const WhyV2 = () => (
   <section className="hv-why">
     <div className="sec-wrap">
       <div style={{ maxWidth: 560 }}>
-        <div className="sec-tag">Why ProTechsavvy</div>
+        <div className="sec-tag">Why ProtechSavvy</div>
         <h2 className="sec-title">The partner your<br /><em>teams deserve.</em></h2>
       </div>
       <div className="hv-why-stats">
@@ -688,7 +689,7 @@ const WhyV2 = () => (
         ))}
       </div>
       <div className="hv-quote">
-        <p>"ProTechsavvy took our L&D calendar from scattered vendors to one accountable partner. Programs land on time, and our teams actually rate the trainers."</p>
+        <p>"ProtechSavvy took our L&D calendar from scattered vendors to one accountable partner. Programs land on time, and our teams actually rate the trainers."</p>
         <span>— L&amp;D Head, Global Capability Centre · Bengaluru</span>
       </div>
       <div className="hv-why-points">
@@ -723,7 +724,7 @@ const GiftingSpotlight = ({ navigate, scrollToForm }) => (
     <div className="sec-wrap">
       <div className="hv-gift-grid">
         <div>
-          <div className="sec-tag">ProTechsavvy Gifting</div>
+          <div className="sec-tag">ProtechSavvy Gifting</div>
           <h2 className="sec-title">Every gift tells<br />a story. <em>Make it yours.</em></h2>
           <div className="hv-gift-cats">
             {hvGiftCats().map(c => (
@@ -950,8 +951,8 @@ const Chrome = ({ children, crumbDomain, crumbName, onBack, navigate, scrollToEn
     </div>
     <nav className="cd-nav">
       <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
-        ProTech<span>savvy</span>
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
+        ProtechSavvy
       </button>
       <div className="cd-nav-right">
         <button className="cd-back" onClick={() => navigate?.("catalog")}>
@@ -978,15 +979,15 @@ const Chrome = ({ children, crumbDomain, crumbName, onBack, navigate, scrollToEn
       <div className="sec-wrap">
         <div className="footer-bottom">
           <button className="footer-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
-            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
-            ProTech<span>savvy</span>
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
+            ProtechSavvy
           </button>
           <div className="footer-legal">
             <a href="#" onClick={(e) => { e.preventDefault(); navigate?.("catalog"); }}>Training Catalog</a>
             <a href="#" onClick={(e) => e.preventDefault()}>Contact</a>
             <a href="#" onClick={(e) => { e.preventDefault(); navigate?.("privacy"); }}>Privacy Policy</a>
           </div>
-          <span className="footer-copy">© 2026 ProTechsavvy</span>
+          <span className="footer-copy">© 2026 ProTechSavvy</span>
         </div>
       </div>
     </footer>
@@ -1298,7 +1299,7 @@ const CourseDetailPage = ({ onBack, navigate }) => {
 };
 
 /* ════════════════════════════════════════════════════════════════════════════
-   GIFTING — CorporateGyft-style marketplace, ProTechsavvy theme
+   GIFTING — CorporateGyft-style marketplace, ProtechSavvy theme
    ════════════════════════════════════════════════════════════════════════════ */
 
 /* ─── GIFT ICONS (new) ─── */
@@ -1673,7 +1674,7 @@ const BulkForm = ({ refEl }) => {
                 </div>
                 <div className="bulk-field"><textarea placeholder="Message — products, branding, occasion, deadline..." value={fields.message} onChange={set("message")} /></div>
                 <button type="button" className="bulk-submit" disabled={isSubmitting} onClick={handleSubmit}>{isSubmitting ? "Submitting…" : "Submit"}</button>
-                <p className="bulk-legal">By submitting this form, you confirm that you've read ProTechsavvy's <a href="#">Privacy Policy</a> and accept its <a href="#">Terms &amp; Conditions</a>.</p>
+                <p className="bulk-legal">By submitting this form, you confirm that you've read ProTechSavvy's <a href="#">Privacy Policy</a> and accept its <a href="#">Terms &amp; Conditions</a>.</p>
               </div>
             </>
           )}
@@ -1811,8 +1812,8 @@ const TrainingSubNav = ({ onNavigate }) => {
     <div className="tsn" onMouseLeave={closeAll}>
       <div className="tsn-inner">
         <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => { closeAll(); onNavigate("home"); }}>
-          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
-          ProTech<span>savvy</span>
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
+          ProTechSavvy
         </button>
         <div className="tsn-links">
           <button
@@ -2303,12 +2304,15 @@ const CareersPage = ({ navigate }) => {
           <p className="cr-open-note">
             Don't see the right fit? <button onClick={() => scrollToApply(null)}>Send a general application</button> — we'll reach out when something opens up.
           </p>
+          <p className="cr-open-note">
+            Trainers and subject-matter experts — select <strong>Trainer / Freelance Instructor</strong> above and tell us your specialisms in the remarks.
+          </p>
         </div>
       </section>
 
       <section className="cr-why">
         <div className="cr-why-hdr">
-          <div className="sec-tag">Why ProTechsavvy</div>
+          <div className="sec-tag">Why ProTechSavvy</div>
           <h2 className="sec-title">Why Join <em>Our Team</em></h2>
         </div>
         <div className="cr-why-grid">
@@ -2348,6 +2352,7 @@ const CareersPage = ({ navigate }) => {
                     <label>Applying For</label>
                     <select value={form.position} onChange={set("position")}>
                       <option value="">General Application</option>
+                      <option>Trainer / Freelance Instructor</option>
                       {JOB_OPENINGS.map(j => <option key={j.title}>{j.title}</option>)}
                     </select>
                   </div>
@@ -2380,7 +2385,7 @@ const CareersPage = ({ navigate }) => {
 
                 <label className="cr-consent">
                   <input type="checkbox" required checked={form.consent} onChange={set("consent")} />
-                  I confirm the information provided is accurate and consent to ProTechsavvy storing and using it for hiring evaluation purposes.
+                  I confirm the information provided is accurate and consent to ProTechSavvy storing and using it for hiring evaluation purposes.
                 </label>
                 <button type="button" className="form-submit" disabled={isSubmitting} onClick={submit}>{isSubmitting ? "Submitting…" : "Submit Application"}</button>
                 <p className="form-note"><IcLock s={13} /> We respect your privacy. Never shared with third parties.</p>
@@ -2443,7 +2448,7 @@ const SkillStreamPage = ({ navigate }) => {
             <span>SkillStream</span>
           </div>
           <h1>Live Webinars, Workshops &<br /><em>On-Demand Learning</em></h1>
-          <p>Free sessions, expert-led workshops, and recordings on the tools and technologies shaping the workplace — curated by ProTechsavvy.</p>
+          <p>Free sessions, expert-led workshops, and recordings on the tools and technologies shaping the workplace — curated by ProTechSavvy.</p>
         </div>
       </section>
 
@@ -2474,7 +2479,7 @@ const SkillStreamPage = ({ navigate }) => {
       <section className="ss-about">
         <div className="ss-about-inner">
           <div className="ss-about-lead">
-            <div className="sec-tag">About ProTechsavvy</div>
+            <div className="sec-tag">About ProTechSavvy</div>
             <p>We connect organisations with the talent and training they need to grow — delivering staffing and upskilling services across IT, BFSI, manufacturing, healthcare, and government sectors.</p>
           </div>
 

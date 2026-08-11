@@ -19,8 +19,8 @@ export const GiftFooter = ({ navigate }) => (
       <div className="gfoot-grid">
         <div className="gfoot-brand">
           <button className="gfoot-logo" onClick={() => navigate("home")}>
-            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechsavvy" className="nav-logo-img" />
-            ProTech<span>savvy</span>
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
+            ProtechSavvy
           </button>
           <p className="gfoot-desc">A B2B corporate gifting platform bridging brands and trusted suppliers — making it simple to discover, customise, and source premium gifts at scale.</p>
           <div className="gfoot-contact-h">Our Contact</div>
@@ -38,7 +38,7 @@ export const GiftFooter = ({ navigate }) => (
             <input placeholder="example@example.com" aria-label="Email address" />
             <button>SUBSCRIBE</button>
           </div>
-          <p className="gfoot-subnote">By subscribing you acknowledge that you've read ProTechsavvy's Privacy Policy and agree to its terms.</p>
+          <p className="gfoot-subnote">By subscribing you acknowledge that you've read ProtechSavvy's Privacy Policy and agree to its terms.</p>
           <div className="gfoot-socials">
             <span className="gfoot-social"><InstagramIcon /></span>
             <span className="gfoot-social"><FacebookIcon /></span>
@@ -50,7 +50,7 @@ export const GiftFooter = ({ navigate }) => (
         </div>
       </div>
       <div className="gfoot-bottom">
-        <span className="gfoot-copy">© 2026 ProTechsavvy. All rights reserved.</span>
+        <span className="gfoot-copy">© 2026 ProtechSavvy. All rights reserved.</span>
         <div className="gfoot-legal"><a>Privacy Policy</a><a>Terms of Use</a><a>Sitemap</a></div>
       </div>
     </div>
