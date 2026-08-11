@@ -435,7 +435,7 @@ const Footer = ({ onNavigate }) => (
 
 /* ════════════════════════════════════════════════════════════════════════════
    HOME PAGE V2 — structure modeled on 4syz.com, rebuilt in the navy/gold/blue
-   design system (Cormorant Garamond · DM Sans · JetBrains Mono).
+   design system (Cormorant Garamond · DM Sans).
    ════════════════════════════════════════════════════════════════════════════ */
 
 
@@ -899,7 +899,7 @@ const CdCurriculum = ({ modules }) => {
               }}
             >
               <span style={{
-                fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: ".06em",
+                fontFamily: "var(--font-body)", fontSize: 11, letterSpacing: ".06em",
                 color: "#B8924A", flexShrink: 0, minWidth: 62, textTransform: "uppercase",
               }}>
                 {m.module}
@@ -908,7 +908,7 @@ const CdCurriculum = ({ modules }) => {
                 {m.title}
               </span>
               <span style={{
-                fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+                fontFamily: "var(--font-body)", fontSize: 11,
                 color: "rgba(11,30,61,.45)", flexShrink: 0,
               }}>
                 {m.topics.length} topics
@@ -1716,8 +1716,8 @@ const CatEnquiryModal = ({ cat, onClose }) => {
         <div style={{ height: 132, position: "relative", overflow: "hidden", background: "linear-gradient(135deg,var(--navy),var(--navy2))" }}>
           <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 32px" }}>
             <div>
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--gold2)", marginBottom: 6 }}>Enquire About</div>
-              <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 30, fontWeight: 300, color: "#fff" }}>{cat.name}</div>
+              <div style={{ fontFamily: "var(--font-body)", fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--gold2)", marginBottom: 6 }}>Enquire About</div>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: 30, fontWeight: 300, color: "#fff" }}>{cat.name}</div>
             </div>
             <button onClick={onClose} style={{ width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,.15)", border: "1px solid rgba(255,255,255,.25)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", cursor: "pointer", flexShrink: 0 }}><IcX s={16} /></button>
           </div>
@@ -1733,15 +1733,15 @@ const CatEnquiryModal = ({ cat, onClose }) => {
             <div>
               {isError && <FormStatus type="error">{error?.message}</FormStatus>}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
-                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none" }} placeholder="Full Name *" required value={fields.name} onChange={set("name")} />
-                <input type="email" style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none" }} placeholder="Business Email *" required value={fields.email} onChange={set("email")} />
+                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none" }} placeholder="Full Name *" required value={fields.name} onChange={set("name")} />
+                <input type="email" style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none" }} placeholder="Business Email *" required value={fields.email} onChange={set("email")} />
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
-                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none" }} placeholder="Organisation *" required value={fields.company} onChange={set("company")} />
-                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none" }} placeholder="Approximate Quantity" value={fields.quantity} onChange={set("quantity")} />
+                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none" }} placeholder="Organisation *" required value={fields.company} onChange={set("company")} />
+                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none" }} placeholder="Approximate Quantity" value={fields.quantity} onChange={set("quantity")} />
               </div>
-              <textarea style={{ width: "100%", padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "'DM Sans',sans-serif", outline: "none", resize: "vertical", minHeight: 70, marginBottom: 14 }} placeholder="Any specific requirements, branding details, deadline, or delivery region..." value={fields.details} onChange={set("details")} />
-              <button type="button" disabled={isSubmitting} onClick={handleSubmit} style={{ width: "100%", background: "linear-gradient(135deg,var(--blue),var(--blue2))", color: "#fff", border: "none", borderRadius: 10, padding: 13, fontSize: 15, fontWeight: 600, fontFamily: "'DM Sans',sans-serif", cursor: "pointer", boxShadow: "0 4px 18px rgba(0,82,255,.25)" }}>{isSubmitting ? "Submitting…" : "Send Enquiry"}</button>
+              <textarea style={{ width: "100%", padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none", resize: "vertical", minHeight: 70, marginBottom: 14 }} placeholder="Any specific requirements, branding details, deadline, or delivery region..." value={fields.details} onChange={set("details")} />
+              <button type="button" disabled={isSubmitting} onClick={handleSubmit} style={{ width: "100%", background: "linear-gradient(135deg,var(--blue),var(--blue2))", color: "#fff", border: "none", borderRadius: 10, padding: 13, fontSize: 15, fontWeight: 600, fontFamily: "var(--font-body)", cursor: "pointer", boxShadow: "0 4px 18px rgba(0,82,255,.25)" }}>{isSubmitting ? "Submitting…" : "Send Enquiry"}</button>
               <p style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", marginTop: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}><IcLock s={12} /> Response within 24 hours · Fully confidential</p>
             </div>
           )}

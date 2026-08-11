@@ -8,7 +8,7 @@
 .tsn .nav-logo-img{height:36px}
 
 .tsn-links{display:flex;align-items:center;gap:32px}
-.tsn-link{display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:var(--ink);padding:8px 0;transition:color .16s;white-space:nowrap;cursor:pointer;background:none;border:none}
+.tsn-link{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:15px;font-weight:500;color:var(--ink);padding:8px 0;transition:color .16s;white-space:nowrap;cursor:pointer;background:none;border:none}
 .tsn-link:hover,.tsn-link.open{color:var(--blue)}
 .tsn-link .chev{transition:transform .22s;stroke:currentColor}
 .tsn-link.open .chev{transform:rotate(180deg)}
@@ -51,7 +51,7 @@
 .tsv-hdr .sec-sub{margin:0 auto;text-align:center}
 .tsv-cta-row{display:flex;justify-content:center;margin-top:24px}
 .tsv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:48px;max-width:1200px;margin-left:auto;margin-right:auto}
-.tsv-card{display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 14px 24px;border-radius:var(--rl);border:1px solid transparent;background:transparent;cursor:pointer;transition:all .22s;font-family:'DM Sans',sans-serif}
+.tsv-card{display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 14px 24px;border-radius:var(--rl);border:1px solid transparent;background:transparent;cursor:pointer;transition:all .22s;font-family:var(--font-body)}
 .tsv-card:hover{border-color:var(--bb);background:var(--bp);transform:translateY(-3px)}
 .tsv-card.active{background:var(--cream);border:1px solid var(--gold)}
 .tsv-card.active:hover{border-color:var(--gold);background:var(--cream);transform:translateY(-3px)}
@@ -67,7 +67,7 @@
 .tsv-detail{display:flex;align-items:flex-start;gap:22px;max-width:900px;margin:40px auto 0;padding:32px 36px;background:var(--cream);border:1px solid var(--bdr);border-radius:var(--rl);animation:tsvFade .35s ease}
 .tsv-detail-ic{width:52px;height:52px;border-radius:50%;background:#fff;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold3);flex-shrink:0}
 .tsv-detail-ic svg{stroke:currentColor}
-.tsv-detail-title{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:24px;color:var(--navy);margin:0 0 8px}
-.tsv-detail-desc{font-family:'DM Sans',sans-serif;font-size:14.5px;line-height:1.7;color:var(--muted);margin:0}
+.tsv-detail-title{font-family:var(--font-display);font-weight:500;font-size:24px;color:var(--navy);margin:0 0 8px}
+.tsv-detail-desc{font-family:var(--font-body);font-size:14.5px;line-height:1.7;color:var(--muted);margin:0}
 @keyframes tsvFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.tsv-detail{flex-direction:column;padding:24px;gap:14px}}

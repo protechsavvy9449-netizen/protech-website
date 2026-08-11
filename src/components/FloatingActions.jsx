@@ -52,7 +52,7 @@ const FloatingActions = () => {
           align-items: center;
           gap: 12px;
           text-decoration: none;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: var(--font-body);
         }
         .pts-wa-label {
           background: #fff;
