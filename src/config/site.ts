@@ -1,9 +1,11 @@
 /**
  * Company facts. Single source of truth.
  * Marketing copy does NOT belong here - that becomes WordPress content.
+ *
+ * Phone numbers and email addresses are NOT defined here — they live in
+ * ./contact, the only file in the codebase where those literals appear.
+ * Import from there directly rather than re-exporting through this file.
  */
-
-import { CONTACT_EMAIL, CONTACT_EMAIL_GIFTING, TRAINING_PHONE, GIFTING_PHONE } from "./contact";
 
 export const site = {
   name: "ProTechSavvy",
@@ -11,15 +13,6 @@ export const site = {
   nameParts: { prefix: "ProTechSavvy", accent: "" },
 
   tagline: "Unified Learning & Gifting Solutions",
-
-  /** Re-exported from ./contact — that file is the actual source of truth
-   *  for phone/email so there is exactly one place to update a number. */
-  contact: {
-    email: CONTACT_EMAIL,
-    giftingEmail: CONTACT_EMAIL_GIFTING,
-    training: TRAINING_PHONE,
-    gifting: GIFTING_PHONE,
-  },
 
   office: {
     city: "Bengaluru",

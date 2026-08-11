@@ -1,19 +1,12 @@
 import { useLocation } from "react-router-dom";
 import { getCourse } from "../data/courses";
+import { TRAINING_PHONE } from "../config/contact";
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   SET THIS BEFORE DEPLOYING
-   ═══════════════════════════════════════════════════════════════════════════
-   International format, digits only. No +, no spaces, no dashes.
-   India: country code 91 followed by the 10-digit mobile number.
-
-     +91 98765 43210   ->   "919876543210"
-
-   MUST be a mobile number. 080-3153534 is a landline and WhatsApp will
-   reject it — the link opens to an error page, which is worse than no
-   button at all.
-   ══════════════════════════════════════════════════════════════════════════ */
-const WA_NUMBER = "919108042543"; // <-- REPLACE
+/* WhatsApp needs international-format digits only (no +, spaces, dashes),
+   e.g. "919876543210" — derived from contact.js rather than duplicated here
+   so there's exactly one place a phone number literal is defined. MUST be
+   a mobile number; a landline is rejected by WhatsApp with an error page. */
+const WA_NUMBER = TRAINING_PHONE.india.href.replace(/^tel:\+?/, "");
 
 const LABEL = "Chat with us";
 const LABEL_PREFIX = "Need Help?";
@@ -32,12 +25,8 @@ const FloatingActions = () => {
 
   const href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
 
-  if (import.meta.env.DEV) {
-    if (WA_NUMBER === "919999999999") {
-      console.warn("[FloatingActions] WA_NUMBER is still the placeholder — set a real mobile number.");
-    } else if (!/^\d{10,15}$/.test(WA_NUMBER)) {
-      console.warn("[FloatingActions] WA_NUMBER must be digits only, international format, no + or spaces.");
-    }
+  if (import.meta.env.DEV && !/^\d{10,15}$/.test(WA_NUMBER)) {
+    console.warn("[FloatingActions] WA_NUMBER must be digits only, international format, no + or spaces — check TRAINING_PHONE.india in config/contact.js.");
   }
 
   return (

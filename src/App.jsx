@@ -2271,7 +2271,7 @@ const CareersPage = ({ navigate }) => {
                   <div className="cr-apply-section-title">Documents</div>
                   <div className="form-group">
                     <label>Resume / CV</label>
-                    <p className="cr-file-hint">Please email your CV to <a href="mailto:info@protechsavvy.com?subject=Job%20Application%20-%20CV">info@protechsavvy.com</a> — we'll match it to your application below using the name and email you provide.</p>
+                    <p className="cr-file-hint">Please email your CV to <a href={`mailto:${CONTACT_EMAIL}?subject=Job%20Application%20-%20CV`}>{CONTACT_EMAIL}</a> — we'll match it to your application below using the name and email you provide.</p>
                   </div>
                 </div>
 
