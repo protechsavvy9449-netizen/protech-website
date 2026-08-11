@@ -18,6 +18,29 @@ import Testimonials from "./components/Testimonials";
 import { SiteFooter } from "./components/SiteFooter";
 import { TRAINING_FOOTER } from "./config/footer";
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, CONTACT_EMAIL, GIFTING_PHONE } from "./config/contact";
+import { site } from "./config/site";
+import { JsonLd } from "./components/JsonLd";
+
+const SITE_ORIGIN = "https://protechsavvy.com";
+
+/** "3 Days" / "1 Day" -> "P3D" / "P1D" (ISO 8601, what schema.org Course
+ *  duration expects). courses.json only ever uses this "N Day(s)" shape
+ *  (checked all 251 records), so a full duration parser isn't needed. */
+const isoDuration = (duration) => {
+  const n = parseInt(duration, 10);
+  return Number.isFinite(n) ? `P${n}D` : undefined;
+};
+
+const breadcrumbJsonLd = (items) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map(({ name, path }, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name,
+    item: `${SITE_ORIGIN}${path}`,
+  })),
+});
 
 /* ─── SVG ICONS (reusable) ────────────────────────────────────────────────── */
 const Ic = ({ d, size = 16, extra = "", ...p }) => (
@@ -1007,8 +1030,35 @@ const CourseDetailPage = ({ onBack, navigate }) => {
     0
   );
 
+  const courseJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: course.name,
+    description: course.hero_summary || course.name,
+    provider: {
+      "@type": "Organization",
+      name: site.name,
+      sameAs: SITE_ORIGIN,
+    },
+    ...(isoDuration(course.duration) && {
+      hasCourseInstance: {
+        "@type": "CourseInstance",
+        courseMode: course.delivery_mode || undefined,
+        courseWorkload: isoDuration(course.duration),
+      },
+    }),
+  };
+
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Training Catalog", path: "/catalog" },
+    { name: course.name, path: `/course/${course.slug}` },
+  ]);
+
   return (
     <Chrome crumbDomain={domainRoot} crumbName={course.name} onBack={onBack} navigate={navigate} scrollToEnq={scrollToEnq}>
+      <JsonLd data={courseJsonLd} />
+      <JsonLd data={breadcrumbs} />
       <section className="cd-hero">
         <div className="cd-hero-inner">
           <div>
