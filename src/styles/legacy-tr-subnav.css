@@ -7,19 +7,15 @@
 .tsn-inner{max-width:1200px;margin:0 auto;height:76px;display:flex;align-items:center;gap:40px}
 .tsn .nav-logo-img{height:36px}
 
-.tsn-links{display:flex;align-items:center;gap:32px}
+/* Pinned right now that the contact cluster (formerly here, right of the
+   links) has moved to the footer. */
+.tsn-links{display:flex;align-items:center;gap:32px;margin-left:auto}
 .tsn-link{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:15px;font-weight:500;color:var(--ink);padding:8px 0;transition:color .16s;white-space:nowrap;cursor:pointer;background:none;border:none}
 .tsn-link:hover,.tsn-link.open{color:var(--blue)}
 .tsn-link .chev{transition:transform .22s;stroke:currentColor}
 .tsn-link.open .chev{transform:rotate(180deg)}
-.tsn-link:focus-visible,.tsn-contact a:focus-visible,.nav-logo:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
-@media (prefers-reduced-motion:reduce){.tsn-link,.tsn-link .chev,.tsn-contact a{transition:none}}
-
-/* Contact cluster: pinned right, separated from the links by a divider. */
-.tsn-contact{display:flex;align-items:center;gap:18px;margin-left:auto;padding-left:24px;border-left:1px solid var(--bdr)}
-.tsn-contact a{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);white-space:nowrap;transition:color .18s}
-.tsn-contact a:hover{color:var(--navy)}
-.tsn-contact svg{stroke:var(--gold);flex-shrink:0}
+.tsn-link:focus-visible,.nav-logo:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.tsn-link,.tsn-link .chev{transition:none}}
 
 /* the Courses mega panel reuses nm2-* styles — just pushed below the sub-nav.
    Matches .tsn-inner's height at each breakpoint so it never overlaps the header. */
@@ -29,19 +25,11 @@
 @media(max-width:1199px){
   .tsn-inner{gap:24px}
   .tsn-links{gap:24px}
-  .tsn-contact a:last-child{display:none}
-}
-@media(max-width:1023px){
-  .tsn-contact{gap:14px}
-  .tsn-contact a span{display:none}
-  .tsn-contact a{padding:6px}
 }
 @media(max-width:767px){
   .tsn-inner{height:64px;gap:16px}
   .tsn-links{overflow-x:auto;scrollbar-width:none}
   .tsn-links::-webkit-scrollbar{display:none}
-  .tsn-contact{padding-left:16px;gap:0}
-  .tsn-contact a:last-child{display:none}
 }
 
 /* ── SKILLSTREAM SERVICES STRIP ───────────────────────────────────────────── */

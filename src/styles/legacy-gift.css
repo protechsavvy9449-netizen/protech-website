@@ -11,10 +11,6 @@
 .gn-actions{display:flex;align-items:center;gap:22px}
 .gn-sales{background:var(--navy);color:#fff;border:none;padding:12px 26px;border-radius:var(--r);font-size:14px;font-weight:600;font-family:var(--font-body);cursor:pointer;transition:background .2s}
 .gn-sales:hover{background:var(--blue)}
-.gn-contact{display:flex;flex-direction:column;gap:3px}
-.gn-contact a{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);transition:color .18s}
-.gn-contact a:hover{color:var(--navy)}
-.gn-contact svg{stroke:var(--gold);flex-shrink:0}
 .gn-cart{position:relative;cursor:pointer;color:var(--navy)}
 .gn-cart svg{stroke:var(--navy)}
 .gn-cart-dot{position:absolute;top:-6px;right:-8px;background:var(--gold);color:#fff;font-size:10px;font-weight:600;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-body)}
@@ -215,7 +211,6 @@
   .pcat-grid{grid-template-columns:repeat(4,1fr)}
 }
 @media(max-width:860px){
-  .gn-contact{display:none}
   .gh-inner{grid-template-columns:1fr;gap:36px}
   .gh-visual{height:300px}
   .gh-gift svg{width:240px}

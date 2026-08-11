@@ -3,6 +3,8 @@
  * Marketing copy does NOT belong here - that becomes WordPress content.
  */
 
+import { CONTACT_EMAIL, CONTACT_EMAIL_GIFTING, TRAINING_PHONE, GIFTING_PHONE } from "./contact";
+
 export const site = {
   name: "ProTechSavvy",
   /** Rendered as a single unsplit word: ProTechSavvy */
@@ -10,14 +12,13 @@ export const site = {
 
   tagline: "Unified Learning & Gifting Solutions",
 
+  /** Re-exported from ./contact — that file is the actual source of truth
+   *  for phone/email so there is exactly one place to update a number. */
   contact: {
-    email: "training@protechsavvy.com",
-    giftingEmail: "info@protechsavvy.com",
-    /** Verified landline used across the training pages. */
-    phone: "080-3153534",
-    phoneHref: "tel:+910803153534",
-    salesMobile: "080-3153534",
-    salesMobileHref: "tel:+910803153534",
+    email: CONTACT_EMAIL,
+    giftingEmail: CONTACT_EMAIL_GIFTING,
+    training: TRAINING_PHONE,
+    gifting: GIFTING_PHONE,
   },
 
   office: {

@@ -15,7 +15,9 @@ import { categoryImageCandidates } from "./features/gifting/giftImages";
 import { useLeadForm } from "./hooks/useLeadForm";
 import FormStatus from "./components/ui/FormStatus";
 import Testimonials from "./components/Testimonials";
-import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, CONTACT_EMAIL } from "./config/contact";
+import { SiteFooter } from "./components/SiteFooter";
+import { TRAINING_FOOTER } from "./config/footer";
+import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, CONTACT_EMAIL, GIFTING_PHONE } from "./config/contact";
 
 /* ─── SVG ICONS (reusable) ────────────────────────────────────────────────── */
 const Ic = ({ d, size = 16, extra = "", ...p }) => (
@@ -23,7 +25,6 @@ const Ic = ({ d, size = 16, extra = "", ...p }) => (
     {d}
   </svg>
 );
-const IcMail = ({ s = 14 }) => <Ic size={s} d={<><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 4l10 9 10-9"/></>} />;
 const IcPhone = ({ s = 14 }) => <Ic size={s} d={<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3-8.6A2 2 0 014.2 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.8a2 2 0 01-.4 2.1L7 11.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.8.3 1.7.6 2.8.7A2 2 0 0122 16.9z"/>} />;
 const IcGlobe = ({ s = 14 }) => <Ic size={s} d={<><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></>} />;
 const IcChevD = ({ s = 14, className = "", ...rest }) => <Ic size={s} className={className} {...rest} d={<path d="M6 9l6 6 6-6"/>} />;
@@ -36,22 +37,12 @@ const IcClip = ({ s = 22 }) => <Ic size={s} d={<><rect x="8" y="2" width="8" hei
 const IcAward = ({ s = 22 }) => <Ic size={s} d={<><circle cx="12" cy="9" r="6"/><path d="M8.56 14.44L7 22l5-2.5L17 22l-1.56-7.56"/></>} />;
 const IcTarget = ({ s = 22 }) => <Ic size={s} d={<><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1" fill="white" stroke="none"/></>} />;
 const IcLock = ({ s = 16 }) => <Ic size={s} d={<><rect x="5" y="11" width="14" height="11" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></>} />;
-const IcPin = ({ s = 16 }) => <Ic size={s} d={<><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></>} />;
 const IcTrend = ({ s = 14 }) => <Ic size={s} d={<><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></>} />;
 const IcFlask = ({ s = 18 }) => <Ic size={s} d={<><path d="M9 3h6M7 3l-1.5 9h13L17 3"/><path d="M5.5 12l-1.5 7a1 1 0 001 1h14a1 1 0 001-1l-1.5-7"/></>} />;
 const IcMon = ({ s = 18 }) => <Ic size={s} d={<><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></>} />;
 const IcZap = ({ s = 16 }) => <Ic size={s} d={<path d="M13 2L3 14h9l-1 8 10-12h-9z"/>} />;
 const IcEdit = ({ s = 20 }) => <Ic size={s} d={<><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></>} />;
 const IcHeart = ({ s = 20 }) => <Ic size={s} d={<><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></>} />;
-
-/* ─── TOPBAR ──────────────────────────────────────────────────────────────── */
-const TopBar = () => (
-  <div className="topbar">
-    <span className="tb-item"><IcMail /> {CONTACT_EMAIL}</span>
-    <span className="tb-sep" />
-    <span className="tb-item"><IcPhone /> {CONTACT_PHONE_DISPLAY}</span>
-  </div>
-);
 
 /* ─── TRAINING SUB-NAV + SKILLSTREAM STYLES ──────────────────────────────── */
 
@@ -360,77 +351,8 @@ const ProposalForm = ({ formRef }) => {
 };
 
 /* ─── FOOTER ──────────────────────────────────────────────────────────────── */
-const FOOTER_COLS = [
-  {
-    h: "About Us",
-    links: [
-      { l: "Company", go: "careers" },
-      { l: "Testimonials", go: "testimonials" },
-      { l: "Gallery", go: "careers" },
-      { l: "Contact Us", go: "careers" },
-    ],
-  },
-  {
-    h: "Training",
-    links: [
-      { l: "Catalog", go: "catalog" },
-      { l: "Become a Trainer", go: "careers" },
-    ],
-  },
-  {
-    h: "Gifting",
-    links: [
-      { l: "Printing Methods", go: "printing-methods" },
-    ],
-  },
-  {
-    h: "Work With Us",
-    links: [
-      { l: "Careers", go: "careers" },
-    ],
-  },
-];
-
 const Footer = ({ onNavigate }) => (
-  <footer className="footer">
-    <div className="sec-wrap">
-      <div className="footer-grid">
-        <div className="footer-brand">
-          <button className="footer-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => onNavigate("home")}>
-            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
-            ProTechSavvy
-          </button>
-          <p className="footer-tagline">B2B corporate training specialists helping organisations build future-ready, high-performing teams.</p>
-        </div>
-        {FOOTER_COLS.map(col => (
-          <div key={col.h} className="footer-col">
-            <h4>{col.h}</h4>
-            <ul>
-              {col.links.map(({ l, go }) => (
-                <li key={l}>
-                  <a href="#" onClick={e => { e.preventDefault(); onNavigate(go); }}>{l}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <div className="footer-col">
-          <h4>Connect With Us</h4>
-          <ul>
-            <li><a href={`tel:${CONTACT_PHONE_TEL}`} className="footer-contact-link"><span className="footer-flag">🇮🇳</span> {CONTACT_PHONE_DISPLAY}</a></li>
-            <li><a href="mailto:info@protechsavvy.com" className="footer-contact-link">info@protechsavvy.com</a></li>
-          </ul>
-        </div>
-      </div>
-      <div className="footer-bottom">
-        <span className="footer-copy">© 2026 ProTechSavvy. All rights reserved.</span>
-        <div className="footer-legal">
-          <a href="#" onClick={e => { e.preventDefault(); onNavigate("terms"); }}>Terms of Use</a>
-          <a href="#" onClick={e => { e.preventDefault(); onNavigate("privacy"); }}>Privacy Policy</a>
-        </div>
-      </div>
-    </div>
-  </footer>
+  <SiteFooter navigate={onNavigate} config={TRAINING_FOOTER} />
 );
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -944,11 +866,6 @@ const CdCurriculum = ({ modules }) => {
    whole subtree (including EnquiryCard) on every parent re-render. */
 const Chrome = ({ children, crumbDomain, crumbName, onBack, navigate, scrollToEnq }) => (
   <>
-    <div className="cd-topbar">
-      <span className="tb-item"><IcMail /> {CONTACT_EMAIL}</span>
-      <span className="tb-sep" />
-      <span className="tb-item"><IcPhone /> {CONTACT_PHONE_DISPLAY}</span>
-    </div>
     <nav className="cd-nav">
       <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
         <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
@@ -975,22 +892,7 @@ const Chrome = ({ children, crumbDomain, crumbName, onBack, navigate, scrollToEn
       <span style={{ color: "var(--ink)" }}>{crumbName}</span>
     </div>
     {children}
-    <footer className="footer">
-      <div className="sec-wrap">
-        <div className="footer-bottom">
-          <button className="footer-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
-            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
-            ProTechSavvy
-          </button>
-          <div className="footer-legal">
-            <a href="#" onClick={(e) => { e.preventDefault(); navigate?.("catalog"); }}>Training Catalog</a>
-            <a href="#" onClick={(e) => e.preventDefault()}>Contact</a>
-            <a href="#" onClick={(e) => { e.preventDefault(); navigate?.("privacy"); }}>Privacy Policy</a>
-          </div>
-          <span className="footer-copy">© 2026 ProTechSavvy</span>
-        </div>
-      </div>
-    </footer>
+    <SiteFooter navigate={navigate} config={TRAINING_FOOTER} />
   </>
 );
 
@@ -1381,7 +1283,7 @@ const GiftHero = ({ talkToSales }) => (
         <div className="gh-trust">Trusted by over <strong>50+</strong> Enterprises</div>
         <div className="gh-actions">
           <button className="gh-cta" onClick={talkToSales}>Connect With Us <IcArrow s={15} /></button>
-          <a className="gh-tel" href={`tel:${CONTACT_PHONE_TEL}`}><IcPhone s={16} /> {CONTACT_PHONE_DISPLAY}</a>
+          <a className="gh-tel" href={GIFTING_PHONE.india.href}><IcPhone s={16} /> {GIFTING_PHONE.india.display}</a>
         </div>
       </div>
       <div className="gh-visual">
@@ -1839,10 +1741,6 @@ const TrainingSubNav = ({ onNavigate }) => {
             Become a Trainer
           </button>
         </div>
-        <div className="tsn-contact">
-          <a href={`tel:${CONTACT_PHONE_TEL}`} aria-label={`Call ${CONTACT_PHONE_DISPLAY}`}><IcPhone s={14} /><span>{CONTACT_PHONE_DISPLAY}</span></a>
-          <a href={`mailto:${CONTACT_EMAIL}`} aria-label={`Email ${CONTACT_EMAIL}`}><IcMail s={14} /><span>{CONTACT_EMAIL}</span></a>
-        </div>
       </div>
 
       {open && (
@@ -2008,8 +1906,8 @@ const TrainingServices = ({ scrollToForm }) => {
 };
 
 /* Training's own header, mirroring GiftNav's role for GiftingPage: a single
-   dedicated nav for this page, separate from the shared TopBar/Nav used by
-   other pages. Only TrainingSubNav's bar is shown; its label links home. */
+   dedicated nav for this page, separate from the shared Nav used by other
+   pages. Only TrainingSubNav's bar is shown; its label links home. */
 const TrainingHeader = ({ navigate }) => (
   <TrainingSubNav onNavigate={navigate} />
 );
@@ -2249,7 +2147,6 @@ const CareersPage = ({ navigate }) => {
 
   return (
     <div className="cr-page">
-      <TopBar />
       <Nav onNavigate={navigate} scrollToForm={() => scrollToApply(null)} />
 
       <section className="cr-hero">
@@ -2438,7 +2335,6 @@ const SkillStreamPage = ({ navigate }) => {
 
   return (
     <div className="ss-page">
-      <TopBar />
       <Nav onNavigate={navigate} scrollToForm={scrollToForm} />
 
       <section className="ss-hero">
@@ -2594,7 +2490,6 @@ const FullCatalogPage = ({ navigate }) => {
 
   return (
     <div className="cat-root">
-      <TopBar />
       <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
 
       {/* HERO */}
@@ -2702,7 +2597,6 @@ const FullCatalogPage = ({ navigate }) => {
 /* ─── TESTIMONIALS PAGE ───────────────────────────────────────────────────── */
 const TestimonialsPage = ({ navigate }) => (
   <div className="ab-page">
-    <TopBar />
     <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
     <section className="ab-hero">
       <div className="ab-hero-inner">
@@ -2726,7 +2620,6 @@ const PlaceholderPage = ({ navigate, slug }) => {
   const copy = PLACEHOLDER_COPY[slug] ?? { title: "Coming Soon", body: "This page is coming soon." };
   return (
     <div className="ab-page">
-      <TopBar />
       <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
       <section className="ab-hero">
         <div className="ab-hero-inner">
