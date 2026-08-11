@@ -28,8 +28,8 @@ export const GiftNav = ({ navigate, talkToSales }) => {
     <nav className="gn" onMouseLeave={() => { setOpenMenu(null); setActiveGroup(null); }}>
       <div className="gn-top">
         <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer", fontSize: 24 }} onClick={() => navigate("home")}>
-          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
-          ProtechSavvy
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
+          ProTechSavvy
         </button>
         <div className="gn-search">
           <input placeholder="Search for products..." aria-label="Search products" />

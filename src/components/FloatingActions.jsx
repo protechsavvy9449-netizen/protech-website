@@ -27,8 +27,8 @@ const FloatingActions = () => {
   const course = courseMatch ? getCourse(courseMatch[1]) : null;
 
   const message = course
-    ? `Hi ProtechSavvy, I'd like details on "${course.name}" — schedule, pricing and corporate batch options.`
-    : `Hi ProtechSavvy, I'd like to know more about your corporate training programmes.`;
+    ? `Hi ProTechSavvy, I'd like details on "${course.name}" — schedule, pricing and corporate batch options.`
+    : `Hi ProTechSavvy, I'd like to know more about your corporate training programmes.`;
 
   const href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
 
@@ -113,7 +113,7 @@ const FloatingActions = () => {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat with ProtechSavvy on WhatsApp"
+        aria-label="Chat with ProTechSavvy on WhatsApp"
       >
         <span className="pts-wa-label show">
           <span>{LABEL_PREFIX}</span> <b>{LABEL}</b>

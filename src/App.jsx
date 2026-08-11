@@ -245,7 +245,7 @@ const WhyUs = () => (
   <section className="why-sec">
     <div className="sec-wrap">
       <div className="why-hdr">
-        <div className="sec-tag">Why ProtechSavvy</div>
+        <div className="sec-tag">Why ProTechSavvy</div>
         <h2 className="sec-title">What Makes<br /><em>Us Different</em></h2>
         <p className="sec-sub">Companies with formalised training programs see a 218% increase in income per employee. We make that outcome our responsibility.</p>
       </div>
@@ -313,7 +313,7 @@ const ProposalForm = ({ formRef }) => {
           <div className="form-grid">
             <div className="form-info">
               <div className="fi-inner">
-                <p className="fi-eyebrow">Why ProtechSavvy</p>
+                <p className="fi-eyebrow">Why ProTechSavvy</p>
                 <h2>Everything Handled.<br />End to End.</h2>
                 <p>We respond within 24 hours with a program outline tailored to your organisation's goals, team size, and industry.</p>
                 {[
@@ -397,8 +397,8 @@ const Footer = ({ onNavigate }) => (
       <div className="footer-grid">
         <div className="footer-brand">
           <button className="footer-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => onNavigate("home")}>
-            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
-            ProtechSavvy
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
+            ProTechSavvy
           </button>
           <p className="footer-tagline">B2B corporate training specialists helping organisations build future-ready, high-performing teams.</p>
         </div>
@@ -423,7 +423,7 @@ const Footer = ({ onNavigate }) => (
         </div>
       </div>
       <div className="footer-bottom">
-        <span className="footer-copy">© 2026 ProtechSavvy. All rights reserved.</span>
+        <span className="footer-copy">© 2026 ProTechSavvy. All rights reserved.</span>
         <div className="footer-legal">
           <a href="#" onClick={e => { e.preventDefault(); onNavigate("terms"); }}>Terms of Use</a>
           <a href="#" onClick={e => { e.preventDefault(); onNavigate("privacy"); }}>Privacy Policy</a>
@@ -493,7 +493,7 @@ const HeroV2 = ({ navigate, scrollToForm }) => (
     </div>
 
     <div className="hv-rail">
-      <div className="hv-rail-lbl"><span>ProtechSavvy Platform</span><em>End-to-End</em></div>
+      <div className="hv-rail-lbl"><span>ProTechSavvy Platform</span><em>End-to-End</em></div>
       <div className="hv-vcards">
         {HV_RAIL.map(v => (
           <button key={v.name} className="hv-vcard" onClick={() => navigate(v.go)}>
@@ -532,12 +532,12 @@ const BrandArch = () => (
       <div style={{ maxWidth: 580 }}>
         <div className="sec-tag">Brand Architecture</div>
         <h2 className="sec-title">Two verticals.<br /><em>One partner.</em></h2>
-        <p className="sec-sub">ProtechSavvy unifies enterprise learning and corporate gifting under one leadership — every engagement handled to the same premium standard, with zero accountability gaps.</p>
+        <p className="sec-sub">ProTechSavvy unifies enterprise learning and corporate gifting under one leadership — every engagement handled to the same premium standard, with zero accountability gaps.</p>
       </div>
       <div className="hv-brand-grid">
         <div className="hv-bcard parent">
           <div className="hv-bcard-tag">✦ Parent Brand · Single Point of Accountability</div>
-          <h3>ProtechSavvy</h3>
+          <h3>ProTechSavvy</h3>
           <div className="hv-bcard-sub">Unified Learning &amp; Gifting</div>
           <p>The brand that orchestrates it all. Professional, reliable and outcome-driven — one contract, one SLA, one team answerable for everything.</p>
           <span className="hv-bcard-mono">PS</span>
@@ -677,7 +677,7 @@ const WhyV2 = () => (
   <section className="hv-why">
     <div className="sec-wrap">
       <div style={{ maxWidth: 560 }}>
-        <div className="sec-tag">Why ProtechSavvy</div>
+        <div className="sec-tag">Why ProTechSavvy</div>
         <h2 className="sec-title">The partner your<br /><em>teams deserve.</em></h2>
       </div>
       <div className="hv-why-stats">
@@ -689,7 +689,7 @@ const WhyV2 = () => (
         ))}
       </div>
       <div className="hv-quote">
-        <p>"ProtechSavvy took our L&D calendar from scattered vendors to one accountable partner. Programs land on time, and our teams actually rate the trainers."</p>
+        <p>"ProTechSavvy took our L&D calendar from scattered vendors to one accountable partner. Programs land on time, and our teams actually rate the trainers."</p>
         <span>— L&amp;D Head, Global Capability Centre · Bengaluru</span>
       </div>
       <div className="hv-why-points">
@@ -724,7 +724,7 @@ const GiftingSpotlight = ({ navigate, scrollToForm }) => (
     <div className="sec-wrap">
       <div className="hv-gift-grid">
         <div>
-          <div className="sec-tag">ProtechSavvy Gifting</div>
+          <div className="sec-tag">ProTechSavvy Gifting</div>
           <h2 className="sec-title">Every gift tells<br />a story. <em>Make it yours.</em></h2>
           <div className="hv-gift-cats">
             {hvGiftCats().map(c => (
@@ -870,7 +870,7 @@ const EnquiryCard = ({ courseName }) => {
 
 /* Site-wide value props. Deliberately NOT per-course: the catalog docs carry
    no descriptions for these, and inventing 54 sets of them would be fiction.
-   These describe how ProtechSavvy delivers, so reuse is honest.             */
+   These describe how ProTechSavvy delivers, so reuse is honest.             */
 const CD_VALUE_CARDS = [
   ["Hands-on Labs", "Guided exercises in a live environment reinforce every concept covered."],
   ["Expert Instructors", "Delivered by practitioners working in the field, not career trainers."],
@@ -951,8 +951,8 @@ const Chrome = ({ children, crumbDomain, crumbName, onBack, navigate, scrollToEn
     </div>
     <nav className="cd-nav">
       <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
-        ProtechSavvy
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
+        ProTechSavvy
       </button>
       <div className="cd-nav-right">
         <button className="cd-back" onClick={() => navigate?.("catalog")}>
@@ -979,8 +979,8 @@ const Chrome = ({ children, crumbDomain, crumbName, onBack, navigate, scrollToEn
       <div className="sec-wrap">
         <div className="footer-bottom">
           <button className="footer-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
-            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProtechSavvy" className="nav-logo-img" />
-            ProtechSavvy
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
+            ProTechSavvy
           </button>
           <div className="footer-legal">
             <a href="#" onClick={(e) => { e.preventDefault(); navigate?.("catalog"); }}>Training Catalog</a>
@@ -1299,7 +1299,7 @@ const CourseDetailPage = ({ onBack, navigate }) => {
 };
 
 /* ════════════════════════════════════════════════════════════════════════════
-   GIFTING — CorporateGyft-style marketplace, ProtechSavvy theme
+   GIFTING — CorporateGyft-style marketplace, ProTechSavvy theme
    ════════════════════════════════════════════════════════════════════════════ */
 
 /* ─── GIFT ICONS (new) ─── */

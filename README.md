@@ -1,4 +1,4 @@
-# ProtechSavvy — Step 3: Foundation layer
+# ProTechSavvy — Step 3: Foundation layer
 
 Drop-in files for the refactor. **Nothing renders yet and nothing is deleted.**
 After installing this, your site must look exactly as it does today.

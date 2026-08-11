@@ -4,9 +4,9 @@
  */
 
 export const site = {
-  name: "ProtechSavvy",
-  /** Rendered as a single unsplit word: ProtechSavvy */
-  nameParts: { prefix: "ProtechSavvy", accent: "" },
+  name: "ProTechSavvy",
+  /** Rendered as a single unsplit word: ProTechSavvy */
+  nameParts: { prefix: "ProTechSavvy", accent: "" },
 
   tagline: "Unified Learning & Gifting Solutions",
 
@@ -32,6 +32,6 @@ export const site = {
 
   legal: {
     copyright: (year: number = new Date().getFullYear()): string =>
-      `© ${year} ProtechSavvy. All rights reserved.`,
+      `© ${year} ProTechSavvy. All rights reserved.`,
   },
 } as const;
