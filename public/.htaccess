@@ -5,6 +5,26 @@
   # Leave the WordPress CMS subdirectory alone
   RewriteRule ^cms/ - [L]
 
+  # "Project Management & Agile" category removed from the training
+  # catalog — its 14 course-detail pages are gone. The category itself
+  # was never a standalone URL (only an in-page #cat-... scroll anchor
+  # on /catalog, which fragments never reach the server), so only the
+  # course pages need a server-side redirect.
+  RewriteRule ^course/pmp-certification-preparation/?$ /catalog [R=301,L]
+  RewriteRule ^course/prince2-foundation-practitioner/?$ /catalog [R=301,L]
+  RewriteRule ^course/agile-fundamentals/?$ /catalog [R=301,L]
+  RewriteRule ^course/scrum-master-certification-preparation/?$ /catalog [R=301,L]
+  RewriteRule ^course/product-owner-certification-preparation/?$ /catalog [R=301,L]
+  RewriteRule ^course/safe-scaled-agile-framework-fundamentals/?$ /catalog [R=301,L]
+  RewriteRule ^course/kanban-method-fundamentals/?$ /catalog [R=301,L]
+  RewriteRule ^course/lean-management-principles/?$ /catalog [R=301,L]
+  RewriteRule ^course/jira-project-work-management/?$ /catalog [R=301,L]
+  RewriteRule ^course/confluence-team-collaboration/?$ /catalog [R=301,L]
+  RewriteRule ^course/project-risk-management/?$ /catalog [R=301,L]
+  RewriteRule ^course/program-management/?$ /catalog [R=301,L]
+  RewriteRule ^course/portfolio-management/?$ /catalog [R=301,L]
+  RewriteRule ^course/organizational-change-management/?$ /catalog [R=301,L]
+
   # Serve existing files and directories as-is
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d

@@ -77,6 +77,28 @@ const fuzzy = (s) => {
   return best;
 };
 
+/** Slugs deleted along with the "Project Management & Agile" category.
+ *  Routed explicitly to /catalog so a stale in-app link or browser
+ *  history entry redirects instead of hitting the not-found state.
+ *  Fresh page loads/search-engine hits are handled server-side by the
+ *  matching 301s in public/.htaccess — this is the client-side half. */
+export const REMOVED_COURSE_SLUGS = [
+  "pmp-certification-preparation",
+  "prince2-foundation-practitioner",
+  "agile-fundamentals",
+  "scrum-master-certification-preparation",
+  "product-owner-certification-preparation",
+  "safe-scaled-agile-framework-fundamentals",
+  "kanban-method-fundamentals",
+  "lean-management-principles",
+  "jira-project-work-management",
+  "confluence-team-collaboration",
+  "project-risk-management",
+  "program-management",
+  "portfolio-management",
+  "organizational-change-management",
+];
+
 export const listCourses = () => courses;
 
 export const getCourse = (input) => {

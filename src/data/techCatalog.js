@@ -5,7 +5,7 @@
  * mega-menu (TrainingSubNav) and the full catalog page (FullCatalogPage).
  * Previously duplicated as TECH_CATALOG and CATALOG in App.jsx with two
  * different shapes; merged here after confirming byte-identical topic
- * lists across all 22 categories.
+ * lists across all categories.
  */
 
 export const TECH_CATALOG = [
@@ -104,12 +104,6 @@ export const TECH_CATALOG = [
     name: "Service Management (ITSM)",
     isNew: false,
     items: ["ServiceNow Administration","ServiceNow Development","ITIL Foundation","ITSM Processes","Incident Management","Change Management","Problem Management","CMDB","Asset Management","Discovery","HRSD","CSM","Jira Service Management","BMC Remedy"],
-  },
-  {
-    id: "project-management-and-agile",
-    name: "Project Management & Agile",
-    isNew: false,
-    items: ["PMP","PRINCE2","Agile Fundamentals","Scrum Master","Product Owner","SAFe","Kanban","Lean","Jira","Confluence","Risk Management","Program Management","Portfolio Management","Change Management"],
   },
   {
     id: "business-intelligence",

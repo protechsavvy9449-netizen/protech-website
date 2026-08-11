@@ -8,7 +8,7 @@ import CategoryPage from "./features/gifting/pages/CategoryPage";
 import ProductDetailPage from "./features/gifting/pages/ProductDetailPage";
 import { GiftNav } from "./features/gifting/components/GiftNav";
 import { GiftFooter } from "./features/gifting/components/GiftFooter";
-import { getCourse, listCourses, routeSlugFor } from "./data/courses";
+import { getCourse, listCourses, routeSlugFor, REMOVED_COURSE_SLUGS } from "./data/courses";
 import { TECH_CATALOG, topicCount } from "./data/techCatalog";
 import GiftImage from "./features/gifting/GiftImage";
 import { categoryImageCandidates } from "./features/gifting/giftImages";
@@ -2780,6 +2780,9 @@ function InnerApp() {
         <Route path="/careers" element={<CareersPage navigate={navigate} />} />
         <Route path="/testimonials" element={<TestimonialsPage navigate={navigate} />} />
         <Route path="/skillstream" element={<SkillStreamPage navigate={navigate} />} />
+        {REMOVED_COURSE_SLUGS.map((slug) => (
+          <Route key={slug} path={`/course/${slug}`} element={<Navigate to="/catalog" replace />} />
+        ))}
         <Route path="/course/:slug" element={<CourseDetailPage navigate={navigate} onBack={() => navigate("home")} />} />
         <Route path="/course" element={<Navigate to="/catalog" replace />} />
         <Route path="/printing-methods" element={<PlaceholderPage navigate={navigate} slug="printing-methods" />} />
