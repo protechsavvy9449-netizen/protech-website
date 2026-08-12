@@ -2535,7 +2535,7 @@ const SkillStreamPage = ({ navigate }) => {
 
   return (
     <div className="ss-page">
-      <Nav onNavigate={navigate} scrollToForm={scrollToForm} />
+      <TrainingHeader navigate={navigate} />
 
       <section className="ss-hero">
         <div className="ss-hero-inner">
@@ -2690,7 +2690,7 @@ const FullCatalogPage = ({ navigate }) => {
 
   return (
     <div className="cat-root">
-      <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
+      <TrainingHeader navigate={navigate} />
 
       {/* HERO */}
       <section className="cat-hero">
@@ -2797,7 +2797,7 @@ const FullCatalogPage = ({ navigate }) => {
 /* ─── TESTIMONIALS PAGE ───────────────────────────────────────────────────── */
 const TestimonialsPage = ({ navigate }) => (
   <div className="ab-page">
-    <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
+    <TrainingHeader navigate={navigate} />
     <section className="ab-hero">
       <div className="ab-hero-inner">
         <h1>What Our <em>Learners Say</em></h1>
