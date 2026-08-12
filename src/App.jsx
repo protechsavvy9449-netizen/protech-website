@@ -2031,9 +2031,28 @@ const TSV_ITEMS = [
   },
 ];
 
+const TSV_TAB_ID = (i) => `tsv-tab-${i}`;
+const TSV_PANEL_ID = (i) => `tsv-panel-${i}`;
+
 const TrainingServices = ({ scrollToForm }) => {
   const [active, setActive] = useState(0);
-  const svc = TSV_ITEMS[active];
+  const tabRefs = useRef([]);
+
+  const focusTab = (i) => tabRefs.current[i]?.focus();
+
+  const onTabKeyDown = (e, i) => {
+    const last = TSV_ITEMS.length - 1;
+    let next = null;
+    if (e.key === "ArrowRight") next = i === last ? 0 : i + 1;
+    else if (e.key === "ArrowLeft") next = i === 0 ? last : i - 1;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = last;
+    if (next === null) return;
+    e.preventDefault();
+    setActive(next);
+    focusTab(next);
+  };
+
   return (
     <section className="tsv" id="tr-skillstream">
       <div className="tsv-hdr">
@@ -2044,25 +2063,43 @@ const TrainingServices = ({ scrollToForm }) => {
           <button className="btn-primary" onClick={scrollToForm}>Begin Upskilling Now <IcArrow s={15} /></button>
         </div>
       </div>
-      <div className="tsv-grid">
+      <div className="tsv-grid" role="tablist" aria-label="Training services">
         {TSV_ITEMS.map((s, i) => (
           <button
             key={s.name}
+            ref={(el) => { tabRefs.current[i] = el; }}
+            id={TSV_TAB_ID(i)}
+            role="tab"
+            aria-selected={i === active}
+            aria-controls={TSV_PANEL_ID(i)}
+            tabIndex={i === active ? 0 : -1}
             className={`tsv-card ${i === active ? "active" : ""}`}
             onClick={() => setActive(i)}
-            aria-pressed={i === active}
+            onKeyDown={(e) => onTabKeyDown(e, i)}
           >
             <span className="tsv-ic">{s.ic}</span>
             <span className="tsv-name">{s.name}</span>
           </button>
         ))}
       </div>
-      <div className="tsv-detail" key={svc.name}>
-        <div className="tsv-detail-ic">{svc.ic}</div>
-        <div>
-          <h3 className="tsv-detail-title">{svc.name}</h3>
-          <p className="tsv-detail-desc">{svc.desc}</p>
-        </div>
+      <div className="tsv-detail-stack">
+        {TSV_ITEMS.map((s, i) => (
+          <div
+            key={s.name}
+            id={TSV_PANEL_ID(i)}
+            role="tabpanel"
+            aria-labelledby={TSV_TAB_ID(i)}
+            hidden={i !== active}
+            aria-hidden={i !== active}
+            className={`tsv-detail ${i === active ? "active" : ""}`}
+          >
+            <div className="tsv-detail-ic">{s.ic}</div>
+            <div>
+              <h3 className="tsv-detail-title">{s.name}</h3>
+              <p className="tsv-detail-desc">{s.desc}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

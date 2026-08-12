@@ -39,23 +39,65 @@
 .tsv-hdr .sec-sub{margin:0 auto;text-align:center}
 .tsv-cta-row{display:flex;justify-content:center;margin-top:24px}
 .tsv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:48px;max-width:1200px;margin-left:auto;margin-right:auto}
-.tsv-card{display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 14px 24px;border-radius:var(--rl);border:1px solid transparent;background:transparent;cursor:pointer;transition:all .22s;font-family:var(--font-body)}
-.tsv-card:hover{border-color:var(--bb);background:var(--bp);transform:translateY(-3px)}
-.tsv-card.active{background:var(--cream);border:1px solid var(--gold)}
-.tsv-card.active:hover{border-color:var(--gold);background:var(--cream);transform:translateY(-3px)}
-.tsv-ic{width:66px;height:66px;border-radius:50%;background:var(--cream);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;color:var(--navy);transition:all .22s;flex-shrink:0}
-.tsv-card:hover .tsv-ic{background:var(--bp);border-color:var(--bb);color:var(--blue)}
+.tsv-card{display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 14px 24px;border-radius:var(--rl);border:1px solid transparent;background:transparent;cursor:pointer;font-family:var(--font-body);
+  transition:border-color .18s ease-out,background-color .18s ease-out,transform .18s ease-out;
+}
+.tsv-card:hover,.tsv-card:focus-visible{border-color:var(--bb);background:var(--bp);transform:translateY(-2px)}
+.tsv-card.active{background:var(--cream);border-color:var(--gold);transition:border-color .2s ease-out,background-color .2s ease-out}
+.tsv-card.active:hover,.tsv-card.active:focus-visible{border-color:var(--gold);background:var(--cream);transform:translateY(-2px)}
+/* Visible focus ring on every tab, distinct from hover/active (which use
+   border+background): reset.css turns off the UA default with
+   button:focus{outline:none} sitewide, so it's restored here explicitly. */
+.tsv-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tsv-ic{width:66px;height:66px;border-radius:50%;background:var(--cream);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;color:var(--navy);flex-shrink:0;
+  transition:border-color .18s ease-out,background-color .18s ease-out,color .18s ease-out,transform .18s ease-out;
+}
+.tsv-card:hover .tsv-ic,.tsv-card:focus-visible .tsv-ic{background:var(--bp);border-color:var(--bb);color:var(--blue);transform:scale(1.05)}
 .tsv-card.active .tsv-ic{background:#fff;color:var(--gold3);border-color:var(--gold)}
+/* Confirming motion when a tab becomes the active one: a brief scale
+   settle on its icon. Runs once per activation (animation, not a :hover
+   transition) so it plays even though it's operated via click/keyboard,
+   not a pointer that could stay hovering. */
+.tsv-card.active .tsv-ic{animation:tsvIconSettle .3s cubic-bezier(.34,1.56,.64,1)}
 .tsv-ic svg{stroke:currentColor}
 .tsv-name{font-size:13.5px;font-weight:600;color:var(--blue);text-align:center;line-height:1.4}
 .tsv-card.active .tsv-name{color:var(--gold3)}
 @media(max-width:960px){.tsv-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){.tsv-grid{grid-template-columns:repeat(2,1fr)}}
 
-.tsv-detail{display:flex;align-items:flex-start;gap:22px;max-width:900px;margin:40px auto 0;padding:32px 36px;background:var(--cream);border:1px solid var(--bdr);border-radius:var(--rl);animation:tsvFade .35s ease}
+/* Panels are grid-stacked (all in the same cell) so the container's
+   height always follows whichever panel is tallest, including mid-
+   crossfade when both the outgoing and incoming panel are visible at
+   once -- guarantees no layout shift between services without
+   measuring anything in JS. */
+.tsv-detail-stack{display:grid;max-width:900px;margin:40px auto 0}
+.tsv-detail{grid-area:1/1;display:flex;align-items:flex-start;gap:22px;padding:32px 36px;background:var(--cream);border:1px solid var(--bdr);border-radius:var(--rl);
+  opacity:0;transform:translateY(8px);pointer-events:none;
+  transition:opacity .2s ease-out,transform .2s ease-out;
+}
+.tsv-detail.active{opacity:1;transform:translateY(0);pointer-events:auto}
+/* [hidden] still needs an explicit display here: the grid-stack layout
+   above requires every panel present and laid out (not display:none)
+   for the crossfade, so the UA's default [hidden]{display:none} is
+   overridden -- opacity 0 + pointer-events:none above is what actually
+   keeps the inactive panels invisible and inert, [hidden] only keeps
+   them out of the accessibility tree and tab order. */
+.tsv-detail[hidden]{display:flex}
 .tsv-detail-ic{width:52px;height:52px;border-radius:50%;background:#fff;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold3);flex-shrink:0}
 .tsv-detail-ic svg{stroke:currentColor}
 .tsv-detail-title{font-family:var(--font-display);font-weight:500;font-size:24px;color:var(--navy);margin:0 0 8px}
 .tsv-detail-desc{font-family:var(--font-body);font-size:14.5px;line-height:1.7;color:var(--muted);margin:0}
-@keyframes tsvFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tsvIconSettle{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 @media(max-width:600px){.tsv-detail{flex-direction:column;padding:24px;gap:14px}}
+
+@media(prefers-reduced-motion:reduce){
+  /* Specificity has to match (or beat) every rule above that sets
+     transition/animation/transform on these elements, since a media
+     query doesn't change how CSS specificity ties are broken -- a
+     bare .tsv-card here would lose to .tsv-card.active elsewhere in
+     the file regardless of this block coming later. */
+  .tsv-card,.tsv-card.active,.tsv-ic,.tsv-card.active .tsv-ic,.tsv-detail{transition:none!important;animation:none!important}
+  .tsv-card:hover,.tsv-card:focus-visible,.tsv-card.active:hover,.tsv-card.active:focus-visible{transform:none!important}
+  .tsv-card:hover .tsv-ic,.tsv-card:focus-visible .tsv-ic{transform:none!important}
+  .tsv-detail{transform:none!important}
+}
