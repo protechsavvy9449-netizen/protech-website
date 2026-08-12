@@ -1901,7 +1901,7 @@ const TrainingSubNav = ({ onNavigate }) => {
             SkillStream
           </button>
           <button className="tsn-link" onClick={() => { closeAll(); onNavigate("careers"); }}>
-            Become a Trainer
+            Careers
           </button>
         </div>
       </div>

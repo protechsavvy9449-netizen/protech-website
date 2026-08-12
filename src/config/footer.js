@@ -12,7 +12,6 @@ export const TRAINING_FOOTER = {
   email: CONTACT_EMAIL,
   quickLinks: [
     { label: "Training Catalog", go: "catalog" },
-    { label: "Become a Trainer", go: "careers" },
     { label: "Testimonials", go: "testimonials" },
     { label: "Careers", go: "careers" },
   ],
