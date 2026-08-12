@@ -777,7 +777,7 @@ const hvGiftMinis = () => [
   { ic: <IcTruck s={17} />, t: "Pan-Region Delivery",  d: "On-time dispatch, every time." },
 ];
 
-const GiftingSpotlight = ({ navigate, scrollToForm }) => (
+const GiftingSpotlight = ({ navigate }) => (
   <section className="hv-gift">
     <div className="sec-wrap">
       <div className="hv-gift-grid">
@@ -794,7 +794,7 @@ const GiftingSpotlight = ({ navigate, scrollToForm }) => (
           </div>
           <div className="hv-gift-btns">
             <button className="hv-gift-btn" onClick={() => navigate("gifting")}>Explore Catalogue <IcArrow s={14} /></button>
-            <button className="hv-gift-btn ghost" onClick={scrollToForm}>Request Bulk Quote</button>
+            <button className="hv-gift-btn ghost" onClick={() => navigate("gifting", { anchor: "gift-bulk" })}>Request Bulk Quote</button>
           </div>
         </div>
         <div className="hv-gift-visual">
@@ -862,7 +862,7 @@ const HomePage = ({ navigate }) => {
       <BrandArch />
       <ServicesTabs navigate={navigate} scrollToForm={scrollToForm} />
       <WhyV2 />
-      <GiftingSpotlight navigate={navigate} scrollToForm={scrollToForm} />
+      <GiftingSpotlight navigate={navigate} />
       <HowItWorks />
       <Testimonials limit={6} />
       <ProposalForm formRef={formRef} />

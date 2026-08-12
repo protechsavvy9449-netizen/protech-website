@@ -11,7 +11,7 @@ import { routes } from "../../../config/routes";
 export default function GiftingNotFound({ navigate, title, message }) {
   return (
     <>
-      <GiftNav navigate={navigate} talkToSales={() => navigate("gifting")} />
+      <GiftNav navigate={navigate} talkToSales={() => navigate("gifting", { anchor: "gift-bulk" })} />
       <section className="gift-404">
         <div className="gift-404-inner">
           <span className="gift-404-eyebrow">Gifting</span>

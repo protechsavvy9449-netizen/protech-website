@@ -100,7 +100,7 @@ export default function ProductDetailPage({ navigate }) {
 
   return (
     <>
-      <GiftNav navigate={navigate} talkToSales={() => navigate("gifting")} />
+      <GiftNav navigate={navigate} talkToSales={() => navigate("gifting", { anchor: "gift-bulk" })} />
 
       <Breadcrumb
         items={[
