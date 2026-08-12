@@ -14,6 +14,7 @@ export const TRAINING_FOOTER = {
     { label: "Training Catalog", go: "catalog" },
     { label: "Testimonials", go: "testimonials" },
     { label: "Careers", go: "careers" },
+    { label: "Blog", go: "blog" },
   ],
   newsletterNote: `By subscribing you acknowledge that you've read ${site.name}'s Privacy Policy and agree to its terms.`,
   legalLinks: [
@@ -42,7 +43,7 @@ export const GIFTING_FOOTER = {
     { label: "Printing Methods", go: "printing-methods" },
     { label: "Help Center" },
     { label: "Contact Us", go: "careers" },
-    { label: "Blogs" },
+    { label: "Blogs", go: "blog" },
   ],
   newsletterNote: `By subscribing you acknowledge that you've read ${site.name}'s Privacy Policy and agree to its terms.`,
   legalLinks: GIFTING_LEGAL_LINKS,

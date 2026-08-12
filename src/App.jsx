@@ -20,6 +20,10 @@ import { TRAINING_FOOTER } from "./config/footer";
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, CONTACT_EMAIL, GIFTING_PHONE } from "./config/contact";
 import { site } from "./config/site";
 import { JsonLd } from "./components/JsonLd";
+import Breadcrumb from "./components/ui/Breadcrumb";
+import { CalendarIcon, ImageSlotIcon } from "./components/ui/icons";
+import { BLOG_SECTIONS, getBlogSection } from "./config/blog";
+import { usePostsByCategory, usePostBySlug } from "./hooks/usePosts";
 
 const SITE_ORIGIN = "https://protechsavvy.com";
 
@@ -76,6 +80,7 @@ const ABOUT_NAV_ITEMS = [
   { label: "Gallery", go: "careers" },
   { label: "Contact Us", go: "careers" },
   { label: "Careers", go: "careers" },
+  { label: "Blog", go: "blog" },
 ];
 
 const AboutNavDropdown = ({ onNavigate }) => {
@@ -2832,6 +2837,132 @@ const PlaceholderPage = ({ navigate, slug }) => {
   );
 };
 
+/* ─── BLOG ────────────────────────────────────────────────────────────────── */
+const BLOG_POST_DATE_FMT = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
+
+const BlogPostCard = ({ post, sectionSlug, navigate }) => (
+  <button className="blog-card" onClick={() => navigate("blog-post", { section: sectionSlug, slug: post.slug })}>
+    <div className="blog-card-img">
+      {post.image ? (
+        <img src={post.image} alt={post.imageAlt || post.title} loading="lazy" />
+      ) : (
+        <ImageSlotIcon size={26} />
+      )}
+    </div>
+    <div className="blog-card-body">
+      <span className="blog-card-date"><CalendarIcon size={12} />{BLOG_POST_DATE_FMT.format(new Date(post.date))}</span>
+      <h3 className="blog-card-title">{post.title}</h3>
+      <p className="blog-card-excerpt">{post.excerpt}</p>
+      <span className="blog-card-link">Read More <IcArrow s={13} /></span>
+    </div>
+  </button>
+);
+
+const BlogSectionEmpty = ({ label }) => (
+  <div className="blog-empty">
+    <ImageSlotIcon size={30} />
+    <h4>New {label} Stories, Coming Soon</h4>
+    <p>We're preparing our first {label.toLowerCase()} posts. Check back shortly.</p>
+  </div>
+);
+
+const BlogSectionError = () => (
+  <div className="blog-empty">
+    <h4>Couldn't Load Posts</h4>
+    <p>Something went wrong reaching our content server. Please try again shortly.</p>
+  </div>
+);
+
+const BlogSection = ({ section, navigate }) => {
+  const { posts, isLoading, isError, isEmpty } = usePostsByCategory(section.slug);
+  return (
+    <section className="blog-section" id={`blog-${section.slug}`}>
+      <div className="blog-section-hdr">
+        <h2 className="blog-section-title">{section.label}</h2>
+        <p className="blog-section-desc">{section.description}</p>
+      </div>
+      {isLoading && (
+        <div className="blog-grid">
+          {[0, 1, 2].map((i) => <div key={i} className="blog-card-skel" />)}
+        </div>
+      )}
+      {isError && <BlogSectionError />}
+      {isEmpty && <BlogSectionEmpty label={section.label} />}
+      {!isLoading && !isError && posts.length > 0 && (
+        <div className="blog-grid">
+          {posts.map((post) => (
+            <BlogPostCard key={post.id} post={post} sectionSlug={section.slug} navigate={navigate} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};
+
+const BlogIndexPage = ({ navigate }) => (
+  <div className="ab-page blog-page">
+    <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
+    <section className="ab-hero">
+      <div className="ab-hero-inner">
+        <Breadcrumb items={[{ label: "Home", href: routes.home() }, { label: "Blog" }]} />
+        <h1>The ProTechSavvy <em>Blog</em></h1>
+        <p>Perspectives on corporate training and corporate gifting, from the teams behind both.</p>
+      </div>
+    </section>
+    {BLOG_SECTIONS.map((section) => (
+      <BlogSection key={section.slug} section={section} navigate={navigate} />
+    ))}
+    <Footer onNavigate={navigate} />
+  </div>
+);
+
+const BlogPostPage = ({ navigate }) => {
+  const { section: sectionSlug, postSlug: slug } = useParams();
+  const section = getBlogSection(sectionSlug);
+  const { post, isLoading, isError, isNotFound } = usePostBySlug(slug);
+
+  const crumbs = [
+    { label: "Home", href: routes.home() },
+    { label: "Blog", href: routes.blog() },
+    ...(section ? [{ label: section.label, href: `${routes.blog()}#blog-${section.slug}` }] : []),
+    { label: post?.title || "…" },
+  ];
+
+  return (
+    <div className="ab-page blog-page">
+      <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
+      <section className="ab-hero blog-post-hero">
+        <div className="ab-hero-inner">
+          <Breadcrumb items={crumbs} />
+          {isLoading && <h1>Loading…</h1>}
+          {(isError || isNotFound || !section) && !isLoading && (
+            <>
+              <h1>Post Not Found</h1>
+              <p>This post may have been moved or unpublished. <Link to={routes.blog()}>Back to the blog</Link>.</p>
+            </>
+          )}
+          {post && section && !isLoading && (
+            <>
+              <h1>{post.title}</h1>
+              <div className="blog-post-meta">
+                <span><CalendarIcon size={13} />{BLOG_POST_DATE_FMT.format(new Date(post.date))}</span>
+                {post.author && <span>{post.author}</span>}
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+      {post && section && !isLoading && (
+        <div className="blog-post-body sec-wrap">
+          {post.image && <img className="blog-post-hero-img" src={post.image} alt={post.imageAlt || post.title} />}
+          <div className="blog-post-content" dangerouslySetInnerHTML={{ __html: post.content }} />
+        </div>
+      )}
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+};
+
 /* ─── INNER APP (needs router context) ───────────────────────────────────── */
 function InnerApp() {
   const [pendingAnchor, setPendingAnchor] = useState(null);
@@ -2857,7 +2988,12 @@ function InnerApp() {
       return;
     }
 
-    const map = { home: "/", gifting: "/gifting", careers: "/careers", training: "/training", catalog: "/catalog", skillstream: "/skillstream", testimonials: "/testimonials", "printing-methods": "/printing-methods", terms: "/terms", privacy: "/privacy" };
+    if (p === "blog-post") {
+      routerNavigate(extra?.section && extra?.slug ? routes.blogPost(extra.section, extra.slug) : routes.blog());
+      return;
+    }
+
+    const map = { home: "/", gifting: "/gifting", careers: "/careers", training: "/training", catalog: "/catalog", skillstream: "/skillstream", testimonials: "/testimonials", "printing-methods": "/printing-methods", terms: "/terms", privacy: "/privacy", blog: "/blog" };
     routerNavigate(map[p] ?? "/");
   }, [routerNavigate]);
 
@@ -2881,6 +3017,8 @@ function InnerApp() {
         <Route path="/printing-methods" element={<PlaceholderPage navigate={navigate} slug="printing-methods" />} />
         <Route path="/terms" element={<PlaceholderPage navigate={navigate} slug="terms" />} />
         <Route path="/privacy" element={<PlaceholderPage navigate={navigate} slug="privacy" />} />
+        <Route path={routePatterns.blog} element={<BlogIndexPage navigate={navigate} />} />
+        <Route path={routePatterns.blogPost} element={<BlogPostPage navigate={navigate} />} />
         <Route path="*" element={<HomePage navigate={navigate} />} />
       </Routes>
       <FloatingActions />

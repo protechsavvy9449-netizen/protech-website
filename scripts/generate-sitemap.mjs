@@ -13,7 +13,7 @@
  * with Vite's bundled transformWithOxc rather than requiring a separate
  * TS runtime dependency (tsx/ts-node) just for this one script.
  */
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -24,14 +24,62 @@ const SITE_ORIGIN = "https://protechsavvy.com";
 const OUT_DIR = path.join(ROOT, "dist");
 const TMP_DIR = mkdtempSync(path.join(tmpdir(), "pts-sitemap-"));
 
+/** Minimal .env reader -- just need VITE_WP_API's value, not a full
+ *  dotenv dependency for one line. This script runs as plain Node
+ *  outside Vite, so import.meta.env isn't available here. */
+function readWpApiBase() {
+  const envPath = path.join(ROOT, ".env");
+  if (!existsSync(envPath)) return null;
+  const match = readFileSync(envPath, "utf8").match(/^VITE_WP_API=(.+)$/m);
+  return match ? match[1].trim().replace(/\/+$/, "") : null;
+}
+
+const BLOG_SECTIONS = ["training", "gifting"];
+
+/** Best-effort: build-time blog post enumeration for the sitemap. A
+ *  failure here (CORS doesn't apply server-side, but the network could
+ *  still be down, or the training/gifting categories may not exist yet
+ *  in WordPress) must never fail the whole build -- falls back to zero
+ *  blog URLs and logs why. */
+async function fetchBlogPostUrls(wpApiBase) {
+  if (!wpApiBase) return [];
+  const urls = [];
+  for (const section of BLOG_SECTIONS) {
+    try {
+      const catRes = await fetch(`${wpApiBase}/wp/v2/categories?slug=${section}`);
+      if (!catRes.ok) throw new Error(`categories?slug=${section} -> ${catRes.status}`);
+      const [category] = await catRes.json();
+      if (!category) {
+        console.warn(`[sitemap] no WordPress category with slug "${section}" -- skipping (create it in WP admin to include ${section} posts)`);
+        continue;
+      }
+
+      let page = 1;
+      for (;;) {
+        const postsRes = await fetch(`${wpApiBase}/wp/v2/posts?categories=${category.id}&per_page=100&page=${page}&_fields=slug,modified`);
+        if (!postsRes.ok) throw new Error(`posts?categories=${category.id}&page=${page} -> ${postsRes.status}`);
+        const posts = await postsRes.json();
+        for (const post of posts) urls.push({ section, slug: post.slug, modified: post.modified });
+        const totalPages = Number(postsRes.headers.get("X-WP-TotalPages") ?? 1);
+        if (page >= totalPages || posts.length === 0) break;
+        page++;
+      }
+    } catch (err) {
+      console.warn(`[sitemap] couldn't fetch ${section} posts for sitemap -- continuing without them:`, err.message);
+    }
+  }
+  return urls;
+}
+
 function xmlEscape(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;",
   })[c]);
 }
 
-function urlEntry(loc, { changefreq = "monthly", priority = "0.5" } = {}) {
-  return `  <url>\n    <loc>${xmlEscape(SITE_ORIGIN + loc)}</loc>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+function urlEntry(loc, { changefreq = "monthly", priority = "0.5", lastmod } = {}) {
+  const lastmodTag = lastmod ? `\n    <lastmod>${xmlEscape(lastmod.slice(0, 10))}</lastmod>` : "";
+  return `  <url>\n    <loc>${xmlEscape(SITE_ORIGIN + loc)}</loc>${lastmodTag}\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
 }
 
 async function main() {
@@ -74,6 +122,17 @@ async function main() {
   urls.push(urlEntry("/printing-methods", { priority: "0.3" }));
   urls.push(urlEntry("/terms", { changefreq: "yearly", priority: "0.2" }));
   urls.push(urlEntry("/privacy", { changefreq: "yearly", priority: "0.2" }));
+  urls.push(urlEntry("/blog", { changefreq: "weekly", priority: "0.6" }));
+
+  // Blog posts -- fetched live from WordPress at build time, since posts
+  // are published there directly with no rebuild trigger. Best-effort:
+  // see fetchBlogPostUrls for what happens if WP is unreachable or the
+  // training/gifting categories don't exist yet.
+  const wpApiBase = readWpApiBase();
+  const blogPosts = await fetchBlogPostUrls(wpApiBase);
+  for (const post of blogPosts) {
+    urls.push(urlEntry(`/blog/${post.section}/${post.slug}`, { priority: "0.5", lastmod: post.modified }));
+  }
 
   // Gifting categories + products.
   for (const cat of GIFT_CATEGORIES) {
@@ -93,7 +152,7 @@ async function main() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 
   writeFileSync(path.join(OUT_DIR, "sitemap.xml"), xml);
-  console.log(`[sitemap] wrote dist/sitemap.xml -- ${urls.length} URLs (${GIFT_CATEGORIES.length} gifting categories, ${GIFT_PRODUCTS.length} gifting products, ${courses.length} courses)`);
+  console.log(`[sitemap] wrote dist/sitemap.xml -- ${urls.length} URLs (${GIFT_CATEGORIES.length} gifting categories, ${GIFT_PRODUCTS.length} gifting products, ${courses.length} courses, ${blogPosts.length} blog posts)`);
 
   rmSync(TMP_DIR, { recursive: true, force: true });
 }

@@ -22,6 +22,14 @@ export const routes = {
   giftCategory: (categorySlug: string) => `/gifting/c/${categorySlug}`,
   giftProduct: (categorySlug: string, productSlug: string) =>
     `/gifting/c/${categorySlug}/p/${productSlug}`,
+
+  /** Blog. Posts are nested under section (WP category slug) for the same
+   *  reason gifting products are nested under category: slugs never
+   *  collide across sections, and it reads as a real information
+   *  architecture rather than a flat dump. */
+  blog: () => "/blog",
+  blogSection: (section: string) => `/blog/${section}`,
+  blogPost: (section: string, postSlug: string) => `/blog/${section}/${postSlug}`,
 } as const;
 
 /** Route patterns for <Route path=...>. Keep in sync with the builders above. */
@@ -37,4 +45,7 @@ export const routePatterns = {
   course: "/course/:slug",
   giftCategory: "/gifting/c/:categorySlug",
   giftProduct: "/gifting/c/:categorySlug/p/:productSlug",
+  blog: "/blog",
+  blogSection: "/blog/:section",
+  blogPost: "/blog/:section/:postSlug",
 } as const;
