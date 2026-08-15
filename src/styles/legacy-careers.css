@@ -9,7 +9,7 @@
 .cr-hero h1 em{font-style:italic;color:#80C4FF}
 .cr-hero p{color:rgba(255,255,255,.65);font-size:15.5px;max-width:620px;line-height:1.75;margin-bottom:30px}
 .cr-hero-stats{display:flex;gap:36px;flex-wrap:wrap}
-.cr-hstat-num{font-family:var(--font-display);font-size:30px;font-weight:300;color:var(--gold2);line-height:1}
+.cr-hstat-num{font-family:var(--font-display);font-size:30px;font-weight:300;color:var(--gold2);line-height:1.15}
 .cr-hstat-label{font-size:12px;color:rgba(255,255,255,.5);margin-top:4px}
 
 /* Openings section */

@@ -28,7 +28,7 @@
 }
 @media(max-width:767px){
   .tsn-inner{height:64px;gap:16px}
-  .tsn-links{overflow-x:auto;scrollbar-width:none}
+  .tsn-links{gap:18px;overflow-x:auto;scrollbar-width:none}
   .tsn-links::-webkit-scrollbar{display:none}
 }
 

@@ -12,14 +12,14 @@
 
   /* Additive: font stacks were repeated ~60 times as string literals.
      Existing feature CSS still uses the literals, so nothing shifts. */
-  --font-display:'Cormorant Garamond', Georgia, serif;
-  --font-body:'DM Sans', system-ui, sans-serif;
+  --font-display:'Spectral', Georgia, serif;
+  --font-body:'Instrument Sans', system-ui, -apple-system, sans-serif;
 
   /* Site is down to two families (display + body). These two names are
      kept as aliases to --font-body so the ~60 existing call sites that
      still reference the old three-family scheme (serif/sans/mono) don't
      need editing one by one. JetBrains Mono is gone; labels that used to
-     be mono now render in DM Sans, still uppercased and letter-spaced. */
+     be mono now render in Instrument Sans, still uppercased and letter-spaced. */
   --font-serif:var(--font-display);
   --font-sans:var(--font-body);
   --font-mono:var(--font-body);

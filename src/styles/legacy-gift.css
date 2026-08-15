@@ -63,7 +63,7 @@
 .gh-gift svg{width:340px;height:auto;filter:drop-shadow(20px 30px 50px rgba(0,0,0,.35));animation:float 6s ease-in-out infinite}
 .gh-fcard{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 18px;backdrop-filter:blur(8px);display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
 .gh-fcard svg{stroke:var(--gold2);flex-shrink:0}
-.gh-fcard-t{font-family:var(--font-display);font-size:18px;font-weight:500;color:#fff;line-height:1}
+.gh-fcard-t{font-family:var(--font-display);font-size:18px;font-weight:500;color:#fff;line-height:1.15}
 .gh-fcard-s{font-size:11px;color:rgba(255,255,255,.55);margin-top:3px}
 .gh-fc1{top:18px;left:-8px;animation:floatB 6s ease-in-out .6s infinite}
 .gh-fc2{top:46%;right:-14px;animation:floatB 6s ease-in-out 1.2s infinite}

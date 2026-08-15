@@ -12,6 +12,9 @@ body{font-family:var(--font-body);background:var(--ivory);color:var(--ink);font-
 a{text-decoration:none;color:inherit}
 button{font-family:var(--font-body);cursor:pointer;background:transparent;border:none;padding:0}
 button:focus{outline:none}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-.02em;line-height:1.15}
+
+.eyebrow{font-family:var(--font-body);font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 @keyframes floatB{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
@@ -113,7 +116,7 @@ button:focus{outline:none}
 .hc-label{font-family:var(--font-body);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:20px}
 .hs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
 .hs-item{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:15px}
-.hs-num{font-family:var(--font-display);font-size:30px;font-weight:300;color:#fff;line-height:1}
+.hs-num{font-family:var(--font-display);font-size:30px;font-weight:300;color:#fff;line-height:1.15}
 .hs-num span{color:#80A8FF}
 .hs-label{font-size:11.5px;color:rgba(255,255,255,.48);margin-top:3px}
 .hero-tags{display:flex;flex-wrap:wrap;gap:7px}
@@ -131,7 +134,7 @@ button:focus{outline:none}
 .stats-bar{background:#fff;border-bottom:1px solid var(--bdrH);border-top:1px solid var(--bdrH);display:grid;grid-template-columns:repeat(3,1fr)}
 .stat-item{padding:22px 24px;text-align:center;position:relative}
 .stat-item+.stat-item::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);height:44px;width:1px;background:var(--bdrH)}
-.stat-num{font-family:var(--font-display);font-size:36px;font-weight:300;color:var(--navy);line-height:1;margin-bottom:4px}
+.stat-num{font-family:var(--font-display);font-size:36px;font-weight:300;color:var(--navy);line-height:1.15;margin-bottom:4px}
 .stat-num span{color:var(--blue)}
 .stat-label{font-size:12.5px;color:var(--muted)}
 
@@ -400,7 +403,7 @@ h2.cd-sec-title em{font-style:italic;color:var(--blue)}
 .impact-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
 .impact-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:24px 26px;transition:background .2s,border-color .2s}
 .impact-card:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
-.impact-num{font-family:var(--font-display);font-size:clamp(36px,5vw,54px);font-weight:300;color:var(--gold2);line-height:1;margin-bottom:6px}
+.impact-num{font-family:var(--font-display);font-size:clamp(36px,5vw,54px);font-weight:300;color:var(--gold2);line-height:1.15;margin-bottom:6px}
 .impact-num span{color:var(--gold2)}
 .impact-lbl{font-size:13px;color:rgba(255,255,255,.55);letter-spacing:.01em}
 .impact-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
