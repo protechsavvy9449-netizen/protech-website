@@ -198,6 +198,77 @@ const giftingPosts: Post[] = [
     author: AUTHORS.team,
     readTimeMinutes: 6,
   },
+  {
+    id: "gf-2",
+    slug: "what-to-prepare-before-ordering-branded-corporate-gifts",
+    category: "gifting",
+    title: "What to Prepare Before You Order Branded Corporate Gifts",
+    excerpt: "The biggest cause of a delayed gifting order isn't the branding method — it's what happens before production starts. A practical pre-order checklist.",
+    content: `<p>The single biggest cause of a delayed or disappointing corporate gifting order isn't the branding method — it's what happens before production ever starts. A vague logo file, an unconfirmed quantity, or a colour nobody signed off on can cost more time than choosing between engraving and screen printing ever will.</p>
+
+      <p>This is a practical checklist for what to have ready before you place a bulk or branded order, so the only surprises left are good ones.</p>
+
+      <h2>Artwork: get the file right before anything else</h2>
+
+      <p>Almost every production delay traces back to artwork that wasn't production-ready.</p>
+
+      <ul>
+        <li><strong>Vector first.</strong> AI, EPS, PDF or CDR files scale cleanly to any print size and branding method. A high-resolution PNG can work for full-colour digital methods, but it's the fallback, not the default.</li>
+        <li><strong>Confirm the exact colour reference.</strong> A Pantone, CMYK or RGB value avoids the single most common dispute in a gifting order: "that's not quite our blue." Colour also renders differently across ink, thread, foil and engraved metal, so the same Pantone can look slightly different depending on the method — worth knowing going in, not discovering on delivery.</li>
+        <li><strong>Sign off on placement, not just the logo itself.</strong> Size, location, orientation and the safe area around the mark should be approved before bulk production, not assumed from a mockup.</li>
+      </ul>
+
+      <h2>Get a sample before you commit to volume</h2>
+
+      <p>A physical sample or first-off approval matters most in exactly the situations where it's tempting to skip it: an unfamiliar product, an unusual coating, tapered drinkware, or a premium gift set. These are the cases where a method that looks fine on a flat mockup can behave differently on the actual surface — a coating that resists ink adhesion, a curve that distorts a logo, a metal alloy that engraves differently than expected.</p>
+
+      <p>A sample is a small cost against a full production run that has to be scrapped or reworked. Skipping it to save a few days at the front of the timeline is the most common way to lose far more time at the back of it.</p>
+
+      <h2>Know how the gift will actually be used</h2>
+
+      <p>Durability requirements should be confirmed before production, not assumed. If a mug is going in a dishwasher, if a bag will sit outdoors at an event, if a bottle gets handled daily rather than displayed on a shelf — say so upfront. Decoration durability depends on both the branding method and the product substrate together, so the same logo can hold up perfectly on one product and wear off quickly on another. This is also where food-contact claims need care: that suitability shouldn't be assumed unless the ink, coating and print location have been specifically cleared for it.</p>
+
+      <h2>Quantity changes more than the price</h2>
+
+      <p>It's easy to treat quantity as purely a budget line, but it also affects which branding method makes sense in the first place. Methods with a fixed setup cost per colour or per screen become more economical at higher volumes; digital, sample-friendly methods often make more sense for smaller or personalised runs even when a printed method would technically work. Deciding on quantity early — even a realistic range — makes the method conversation more useful than having it in the abstract.</p>
+
+      <p>Print area and finish belong in the same conversation as quantity, not after it. The available branding space on the product, and whether the finish should read as printed, engraved, recessed, raised, textured, metallic or frosted, both narrow the realistic options before a single sample is made — settling these upfront means the sample stage confirms a decision rather than reopening one.</p>
+
+      <h2>The information that actually gets a quote moving</h2>
+
+      <p>Before reaching out for a quote or proposal, having these ready shortens the back-and-forth considerably:</p>
+
+      <ul>
+        <li>Logo or artwork (ideally vector)</li>
+        <li>Preferred product or product category</li>
+        <li>Quantity, or a realistic range</li>
+        <li>Budget range</li>
+        <li>Branding requirement or finish you have in mind</li>
+        <li>Delivery location</li>
+        <li>Required delivery date</li>
+      </ul>
+
+      <p>None of these need to be final. But a rough answer to each is enough for a supplier to recommend a realistic method and timeline, instead of guessing.</p>
+
+      <h2>Timelines: build in room for approval steps</h2>
+
+      <p>A production timeline isn't just manufacturing time — it includes artwork approval, sample review and, for larger runs, a bulk-production sign-off before the full order goes ahead. That last step is a deliberate safeguard, not red tape: production shouldn't proceed on a full run without the client's approval first, precisely so nobody is billed for a batch that hasn't been confirmed. Building that approval window into your timeline upfront avoids the scramble of an event date that assumed production started before it actually could.</p>
+
+      <p>This is also where the earlier decisions pay off or don't. An order with production-ready artwork, a confirmed colour reference and an approved sample moves through this stage quickly, because there's nothing left to relitigate. An order where any of those were left vague tends to lose exactly the days it can least afford, right before a launch date or an event.</p>
+
+      <p>Once production is underway, changes get harder and costlier the further along the order is — which is the practical reason to settle material, shape, quantity and finish before committing to a method, rather than mid-run. If you haven't settled on a method yet, our guide to <a href="/blog/gifting/how-to-choose-a-branding-method-by-material-and-shape">choosing a branding method by material and product shape</a> is the place to start.</p>
+
+      <h2>Bringing it together</h2>
+
+      <p>None of this is complicated, but it's exactly the kind of detail that's easy to skip when a deadline feels tight. Production-ready artwork, an honest quantity range, a sample where it matters, and clarity on how the gift will actually be used — sorted out before an order is placed rather than discovered during it — is what separates a smooth bulk order from one that runs into avoidable delays.</p>
+
+      <p>If you're planning a bulk or branded gifting order and want a straight answer on what to prepare, <strong>Talk to Sales</strong> and share what you have so far. We'll tell you what's missing before it becomes a delay.</p>`,
+    date: "2026-09-20",
+    image: mockImageAsset("assets/branding/branded-merch-flat-lay.jpg"),
+    imageAlt: "Flat lay of coordinated branded corporate gifts — a kraft mailer box, insulated water bottle, folded T-shirt, notebook, pen, canvas tote bag and lanyard — arranged with a matching logo print across every item.",
+    author: AUTHORS.team,
+    readTimeMinutes: 5,
+  },
 ];
 
 export const MOCK_POSTS: Post[] = [...trainingPosts, ...giftingPosts];
