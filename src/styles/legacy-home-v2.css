@@ -52,9 +52,9 @@
   font-family:var(--font-body);letter-spacing:.03em}
 .hv-vcard>svg{margin-left:auto;stroke:rgba(255,255,255,.4);flex-shrink:0;transition:transform .2s}
 .hv-vcard:hover>svg{transform:translateX(4px);stroke:#80C4FF}
-.hv-rail-cta{margin-top:12px;width:100%;background:transparent;border:1.5px solid rgba(184,146,74,.45);
+.hv-rail-cta{margin-top:12px;width:100%;background:rgba(10,18,40,.55);border:1.5px solid rgba(184,146,74,.45);
   color:var(--gold2);border-radius:var(--r);padding:12px;font-size:13px;font-weight:500;
-  font-family:var(--font-body);transition:all .2s;cursor:pointer}
+  font-family:var(--font-body);transition:all .2s;cursor:pointer;backdrop-filter:blur(6px)}
 .hv-rail-cta:hover{background:rgba(184,146,74,.12);border-color:var(--gold2)}
 
 /* ── 5. LOGO MARQUEE ───────────────────────────────────────────────────── */

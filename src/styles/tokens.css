@@ -34,4 +34,19 @@
   --nav-link-size:13.5px;
   --nav-link-gap:2px;
   --footer-padding-block:58px 26px;
+
+  /* Animated hero backgrounds (HeroBackground component) -- Home, Training
+     and Gifting heroes only. Distinct from --navy/--navy2/--gold/--gold2
+     above (those are the site's general UI palette) because the shader
+     compositions need a wider tonal range -- a deeper base than --navy,
+     a mid blue between --navy2 and --blue, and a softer gold than --gold2
+     -- than the existing tokens cover. Values match the approved
+     prototype exactly. */
+  --hero-navy-base:#0C1838;
+  --hero-navy-deep:#10224A;
+  --hero-blue-mid:#224496;
+  --hero-blue-bright:#467DE1;
+  --hero-gold:#B99150;
+  --hero-gold-soft:#D2A55F;
+  --hero-dot-blue:rgba(170,200,255,1);
 }

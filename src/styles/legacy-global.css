@@ -24,6 +24,26 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.02em;line-height:1.15}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
 
+/* float/floatB/pulse are continuous, indefinite loops (hero badge dots,
+   the gifting hero's floating gift illustration and stat cards) rather
+   than one-shot entrances -- exactly the kind of motion
+   prefers-reduced-motion is meant to suppress. fadeUp/fadeIn/tpSlide are
+   left alone: they're brief, single-run entrance transitions, not
+   ongoing motion. Added alongside the HeroBackground components (which
+   already render a single static frame under reduced motion) so the
+   whole hero -- background and foreground decoration alike -- actually
+   goes still, not just the new animated backgrounds.
+   .hv-ticker-track and .hv-logos-track (the scrolling banner above the
+   Home hero, and the client-logo marquee further down the page -- both
+   share the hvTicker keyframe, defined in legacy-home-v2.css) aren't
+   part of the hero section at all, but they're the same category of
+   continuous motion and were found still running during reduced-motion
+   verification of the Home hero background -- paused here for the same
+   reason. */
+@media(prefers-reduced-motion:reduce){
+  .hero-badge-dot,.gh-badge-dot,.gh-gift svg,.gh-fcard,.hv-ticker-track,.hv-logos-track{animation:none!important}
+}
+
 /* NAV */
 .main-nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 max(5%,calc((100% - var(--layout-max-width))/2));height:var(--header-height);background:rgba(250,248,245,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr)}
 @media(max-width:767px){.main-nav{height:var(--header-height-mobile)}}

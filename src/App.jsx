@@ -26,6 +26,7 @@ import {
   CONTACT_EMAIL_SUPPORT, COMPANY_ADDRESS, COMPANY_ADDRESS_MAPS_URL,
 } from "./config/contact";
 import ContactForm from "./components/ContactForm";
+import { HeroBackground } from "./components/HeroBackground";
 import { site } from "./config/site";
 import { JsonLd } from "./components/JsonLd";
 import Breadcrumb from "./components/ui/Breadcrumb";
@@ -305,6 +306,7 @@ const HERO_PILLS = ["PMP Certified", "AWS Partner", "ISO Aligned", "AI & Cloud",
 
 const Hero = ({ scrollToForm }) => (
   <section className="hero">
+    <HeroBackground variant="training" />
     <div style={{ position: "relative", zIndex: 1 }}>
       <div className="hero-badge">
         <span className="hero-badge-dot" />
@@ -555,6 +557,7 @@ const HV_RAIL = [
 
 const HeroV2 = ({ navigate, scrollToForm }) => (
   <section className="hv-hero">
+    <HeroBackground variant="home" />
     <div className="hv-hero-left">
       <div className="hero-badge">
         <span className="hero-badge-dot" />
@@ -1460,6 +1463,7 @@ const ImgSlot = () => (
 
 const GiftHero = ({ talkToSales }) => (
   <section className="gh">
+    <HeroBackground variant="gifting" />
     <div className="gh-inner">
       <div>
         <div className="gh-badge"><span className="gh-badge-dot" /><span>Corporate Gifting Specialists</span></div>
