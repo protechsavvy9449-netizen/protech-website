@@ -34,14 +34,14 @@ function readWpApiBase() {
   return match ? match[1].trim().replace(/\/+$/, "") : null;
 }
 
-const BLOG_SECTIONS = ["training"];
+const BLOG_SECTIONS = ["training", "gifting"];
 
 /** Best-effort: build-time blog post enumeration for the sitemap. A
  *  failure here (CORS doesn't apply server-side, but the network could
- *  still be down, or the training category may not exist yet in
- *  WordPress) must never fail the whole build -- falls back to zero
- *  blog URLs and logs why. */
-async function fetchBlogPostUrls(wpApiBase) {
+ *  still be down, or a category may not exist yet in WordPress) must
+ *  never fail the whole build -- falls back to zero blog URLs (the
+ *  caller then falls back further, to mockPosts.ts) and logs why. */
+async function fetchLiveBlogPostUrls(wpApiBase) {
   if (!wpApiBase) return [];
   const urls = [];
   for (const section of BLOG_SECTIONS) {
@@ -69,6 +69,36 @@ async function fetchBlogPostUrls(wpApiBase) {
     }
   }
   return urls;
+}
+
+/**
+ * Mirrors generate-rss.mjs's loadMockPosts -- same standalone transform,
+ * same reason (mockPosts.ts only has a type-only, compile-time-erased
+ * import, so it resolves with no sibling-import rewiring needed). Used
+ * as the sitemap's fallback so /blog/<section>/<slug> URLs exist even
+ * before any WordPress category is created, same as the RSS feed already
+ * does -- previously this script had no such fallback, so every mock
+ * post (training and gifting alike) was silently absent from the
+ * sitemap regardless of how much mock content existed.
+ */
+async function loadMockBlogPostUrls() {
+  const tmpDir = mkdtempSync(path.join(tmpdir(), "pts-sitemap-mock-"));
+  try {
+    const src = readFileSync(path.join(ROOT, "src/data/mockPosts.ts"), "utf8");
+    const js = (await transformWithOxc(src, "mockPosts.ts", { sourcemap: false })).code;
+    const tmpFile = path.join(tmpDir, "mockPosts.mjs");
+    writeFileSync(tmpFile, js);
+    const { MOCK_POSTS } = await import(pathToFileURL(tmpFile).href);
+    return MOCK_POSTS.map((p) => ({ section: p.category, slug: p.slug, modified: p.date }));
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+async function fetchBlogPostUrls(wpApiBase) {
+  const live = await fetchLiveBlogPostUrls(wpApiBase);
+  if (live.length > 0) return live;
+  return loadMockBlogPostUrls();
 }
 
 function xmlEscape(s) {
@@ -129,9 +159,9 @@ async function main() {
   urls.push(urlEntry("/blog", { changefreq: "weekly", priority: "0.6" }));
 
   // Blog posts -- fetched live from WordPress at build time, since posts
-  // are published there directly with no rebuild trigger. Best-effort:
-  // see fetchBlogPostUrls for what happens if WP is unreachable or the
-  // training category doesn't exist yet.
+  // are published there directly with no rebuild trigger; falls back to
+  // src/data/mockPosts.ts (same as generate-rss.mjs) when no WP category
+  // exists yet or the live fetch returns nothing. See fetchBlogPostUrls.
   const wpApiBase = readWpApiBase();
   const blogPosts = await fetchBlogPostUrls(wpApiBase);
   for (const post of blogPosts) {

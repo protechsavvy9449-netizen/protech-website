@@ -117,18 +117,22 @@ inlined inside `CourseDetailPage`.
 
 ## Blog: pointing `getPosts` at the real content source
 
-`/blog` (plus the Training section appended to `/training`) currently
-renders from **mock data** (`src/data/mockPosts.ts` — 6 Training posts)
-because the `training` category doesn't exist yet in WordPress, so every
-live fetch legitimately returns zero posts.
+`/blog` (plus the single-category section appended to `/training`)
+currently renders from **mock data** (`src/data/mockPosts.ts` — 7 Training
+posts, 1 Gifting post as of 2026-09) because neither the `training` nor
+`gifting` category exists yet in WordPress, so every live fetch
+legitimately returns zero posts.
 
 Everything reads through one module, `src/lib/posts.ts`
 (`getPosts({ category, limit, page })` / `getPost({ category, slug })`), so
 switching to live content is a two-step change with no component edits:
 
 1. **In WordPress admin** (Posts → Categories), create a category with
-   exactly this slug: `training`. Publish at least one post so the empty
-   state has something to replace.
+   exactly this slug for each section in `src/config/blog.js`'s
+   `BLOG_SECTIONS` you want live — currently `training` and `gifting`.
+   Publish at least one post per category so the empty state has
+   something to replace; a category with zero posts still resolves (not
+   an error), it's just treated as "no posts" the same as before.
 2. **In `.env`**, add:
    ```
    VITE_USE_MOCK_POSTS=false
@@ -144,6 +148,19 @@ in `src/types/posts.ts`) is exactly what `api/posts.js`'s `mapPost` produces
 from a live WP response, so every component (`PostCard`, `CategorySection`,
 the post detail page) already renders either source identically.
 
+**What happens to the mock posts themselves once this flips:** nothing
+migrates automatically — `mockPosts.ts` simply stops being read once
+`USE_MOCK_POSTS` is false, categories exist, and WP returns at least one
+post for a given category (see `getPosts` in `lib/posts.ts`: it only reads
+`mockPosts.ts` at all when `USE_MOCK_POSTS` is true). Any mock post you
+want to keep publishing — including the two training/gifting posts added
+2026-09 — has to be **re-entered as a real WordPress post** in the
+matching category, with the same slug if you want its URL
+(`/blog/<category>/<slug>`) to keep working rather than redirect or 404.
+`mockPosts.ts`'s `content` field is already the exact HTML WP's post
+editor would store, so it can be pasted into WP's HTML/code editor view
+directly rather than retyped by hand.
+
 **Resilience already in place once live:**
 - 8s timeout + 2 retries with exponential backoff (`src/api/constants.js`'s
   `REQUEST_TIMEOUT_MS`/`RETRY`), reused from the existing lead-form fetch
@@ -156,7 +173,8 @@ the post detail page) already renders either source identically.
   appears when there's no cache to fall back to — typically just the very
   first load if WordPress is unreachable.
 - `scripts/generate-sitemap.mjs` and `scripts/generate-rss.mjs` both fetch
-  blog posts from WordPress at build time already (best-effort — a failure
-  there never fails the build); `generate-rss.mjs` additionally falls back
-  to `mockPosts.ts` if the live fetch returns zero posts, so `dist/rss.xml`
-  always has content.
+  blog posts from WordPress at build time first (best-effort — a failure
+  there never fails the build), and both fall back to `mockPosts.ts` if
+  the live fetch returns zero posts, so `dist/sitemap.xml` and
+  `dist/rss.xml` always have blog content, from whichever source is
+  actually live.

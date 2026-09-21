@@ -1,5 +1,4 @@
 import type { Post } from "../types/posts";
-import { asset } from "../config/env";
 
 /**
  * Seed content so the blog template renders before WordPress has any
@@ -10,10 +9,24 @@ import { asset } from "../config/env";
  * Most images below are inline SVG placeholders (no stock photography
  * shipped for those posts) tinted per category so the layout reads
  * correctly at a glance; replace `image`/`imageAlt` with real WP
- * featured-image URLs post-launch. The gifting and most recent training
- * post are the exception -- they use real photos shipped in
- * public/assets/branding/ and public/assets/insights/ respectively.
+ * featured-image URLs post-launch. The gifting post is the exception --
+ * it uses a real photo shipped in public/assets/branding/.
+ *
+ * Deliberately NOT importing src/config/env.ts's asset() helper here,
+ * even though its logic is exactly what mockImageAsset() below
+ * duplicates: this file is also loaded standalone by
+ * scripts/generate-rss.mjs (transformed by itself into a temp .mjs, with
+ * no bundler to resolve sibling imports), and env.ts reads
+ * import.meta.env, which only exists under Vite. Importing it here
+ * previously broke `npm run build`'s RSS step outright
+ * (ERR_MODULE_NOT_FOUND on config/env). Every other file in the app
+ * should still import asset() from config/env.ts as normal -- this
+ * inlined copy exists only because this specific file has a second,
+ * non-Vite runtime to support.
  */
+function mockImageAsset(fileName: string): string {
+  return `/${fileName.replace(/^\/+/, "")}`;
+}
 
 function placeholderImage(seed: string, tint: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
@@ -99,11 +112,12 @@ const trainingPosts: Post[] = [
 
       <p>That's a training design problem as much as a technology one — and it's the kind of program we build for organisations at ProTechSavvy: customised around your team's actual roles and workflows, not a generic tool walkthrough. If your team is rolling out AI tools and wants the upskilling to actually hold up past the first month, we can help design that program.</p>`,
     date: "2026-09-21",
-    /* TODO: swap for a real photo once supplied -- see the task notes on
-       this post. Path is reserved at public/assets/insights/ai-upskilling-team-learning.jpg;
-       once that file exists, change this back to
-       asset("assets/insights/ai-upskilling-team-learning.jpg") and replace
-       imageAlt with real alt text describing the actual photo. */
+    /* TODO: swap for a real photo once supplied and its licence verified.
+       Path is reserved at public/assets/insights/ai-upskilling-team-learning.jpg;
+       once that file genuinely exists on disk, change this to
+       mockImageAsset("assets/insights/ai-upskilling-team-learning.jpg")
+       -- NOT config/env.ts's asset(), see the file-level comment above --
+       and replace imageAlt with real alt text describing the actual photo. */
     image: placeholderImage("tr7", "#0B1E3D"),
     imageAlt: "Abstract navy gradient — placeholder pending a supplied photo of professionals working with AI tools",
     author: AUTHORS.team,
@@ -277,7 +291,7 @@ const giftingPosts: Post[] = [
 
       <p>If you're not sure which method fits your product, quantity and timeline, our team can recommend one before production starts. <strong>Talk to Sales</strong> and share your logo, preferred products and order details, and we'll confirm the branding approach together.</p>`,
     date: "2026-09-21",
-    image: asset("assets/branding/screen-printed-tees-sorted-by-size.jpg"),
+    image: mockImageAsset("assets/branding/screen-printed-tees-sorted-by-size.jpg"),
     imageAlt: "Stacks of screen-printed T-shirts in navy, grey, teal and white, folded and sorted by size label from S to XL, arranged on a workroom table alongside kraft shipping boxes and packaging ready for a bulk order.",
     author: AUTHORS.team,
     readTimeMinutes: 6,
