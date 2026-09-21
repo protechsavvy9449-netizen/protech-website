@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
 import { ArrowRightIcon } from "../ui/icons";
 import { routes } from "../../config/routes";
+import { getBlogSection } from "../../config/blog";
 import { usePostsByCategory } from "../../hooks/usePosts";
 import PostCard from "./PostCard";
 import PostCardSkeleton from "./PostCardSkeleton";
-import PostGrid from "./PostGrid";
+import EmptyState from "./EmptyState";
+import ErrorState from "./ErrorState";
 import type { PostCategory } from "../../types/posts";
 
 interface CategorySectionProps {
@@ -38,8 +40,21 @@ export default function CategorySection({
   onRequestProposal,
   showCategoryChip = true,
 }: CategorySectionProps) {
-  const { status, posts, retry } = usePostsByCategory(slug, { limit: gridCount + 1 });
+  const { posts, retry, isLoading, isError, isEmpty } = usePostsByCategory(slug, { limit: gridCount + 1 });
   const [featured, ...rest] = posts;
+  const section = getBlogSection(slug);
+  const categoryLabel = section?.label ?? slug;
+
+  /* isEmpty (from the hook) means zero posts fetched for the whole
+     section, not "the grid below the featured post happens to be empty"
+     -- those are different things. A section with exactly one post has
+     featured set and rest.length === 0, which is a normal, intentional
+     layout (one featured card, no grid beneath it), not an empty
+     section. Previously this distinction didn't exist here: the grid
+     component received `rest` and rendered EmptyState whenever THAT was
+     empty, so any section with <= gridCount posts showed "New Stories
+     Are on the Way" even though it had content. */
+  const showContent = !isLoading && !isError && !isEmpty;
 
   return (
     <section className="blog-cat-section" id={slug} aria-labelledby={`${slug}-heading`}>
@@ -50,7 +65,7 @@ export default function CategorySection({
           <p className="blog-cat-section-desc">{description}</p>
         </div>
 
-        {status === "loading" && (
+        {isLoading && (
           <>
             <PostCardSkeleton variant="featured" />
             <div className="post-grid">
@@ -59,19 +74,27 @@ export default function CategorySection({
           </>
         )}
 
-        {status !== "loading" && featured && (
-          <PostCard post={featured} variant="featured" showCategoryChip={showCategoryChip} />
-        )}
-
-        {status !== "loading" && (
-          <PostGrid
-            status={status}
-            posts={rest}
-            category={slug}
+        {isError && (
+          <ErrorState
+            categoryLabel={categoryLabel}
             onRetry={retry}
             onRequestProposal={onRequestProposal}
-            showCategoryChip={showCategoryChip}
           />
+        )}
+
+        {isEmpty && <EmptyState categoryLabel={categoryLabel} />}
+
+        {showContent && (
+          <>
+            {featured && <PostCard post={featured} variant="featured" showCategoryChip={showCategoryChip} />}
+            {rest.length > 0 && (
+              <div className="post-grid">
+                {rest.map((post) => (
+                  <PostCard key={post.id} post={post} variant="compact" showCategoryChip={showCategoryChip} />
+                ))}
+              </div>
+            )}
+          </>
         )}
 
         <Link className="blog-cat-section-viewall" to={routes.blogSection(slug)}>

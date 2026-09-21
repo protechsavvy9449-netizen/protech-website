@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="aiNetTitle">
+  <title id="aiNetTitle">Abstract illustration of a connected network of nodes and lines on a navy background</title>
+  <defs>
+    <linearGradient id="aiNetBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1E3D"/>
+      <stop offset="1" stop-color="#1A3560"/>
+    </linearGradient>
+    <radialGradient id="aiNetGlow" cx="0.72" cy="0.32" r="0.65">
+      <stop offset="0" stop-color="#4D7CFF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#4D7CFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="aiNetLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D4AE72" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#D4AE72" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#D4AE72" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#aiNetBg)"/>
+  <rect width="1600" height="900" fill="url(#aiNetGlow)"/>
+
+  <!-- connecting lines, drawn first so nodes sit on top -->
+  <g stroke="#4D7CFF" stroke-width="1.4" opacity="0.4" fill="none">
+    <path d="M240 640 L470 460 L720 560 L980 360 L1230 420 L1400 260"/>
+    <path d="M470 460 L560 260 L720 560"/>
+    <path d="M720 560 L900 700 L980 360"/>
+    <path d="M980 360 L1120 180 L1230 420"/>
+    <path d="M240 640 L360 780"/>
+    <path d="M1230 420 L1360 560 L1400 260"/>
+    <path d="M560 260 L780 140 L1120 180"/>
+    <path d="M900 700 L1140 760"/>
+  </g>
+
+  <!-- a few brighter accent connections -->
+  <g stroke="url(#aiNetLine)" stroke-width="2.2" fill="none">
+    <path d="M470 460 L720 560 L980 360"/>
+    <path d="M980 360 L1230 420"/>
+    <path d="M560 260 L780 140 L1120 180 L1230 420"/>
+  </g>
+
+  <!-- nodes -->
+  <g>
+    <circle cx="240" cy="640" r="9" fill="#0B1E3D" stroke="#80C4FF" stroke-width="2"/>
+    <circle cx="360" cy="780" r="6" fill="#1A3560" stroke="#4D7CFF" stroke-width="1.6"/>
+    <circle cx="470" cy="460" r="12" fill="#0052FF"/>
+    <circle cx="560" cy="260" r="7" fill="#1A3560" stroke="#80C4FF" stroke-width="1.6"/>
+    <circle cx="720" cy="560" r="14" fill="#D4AE72"/>
+    <circle cx="780" cy="140" r="6" fill="#1A3560" stroke="#4D7CFF" stroke-width="1.6"/>
+    <circle cx="900" cy="700" r="8" fill="#0B1E3D" stroke="#4D7CFF" stroke-width="2"/>
+    <circle cx="980" cy="360" r="16" fill="#0052FF"/>
+    <circle cx="1120" cy="180" r="8" fill="#1A3560" stroke="#80C4FF" stroke-width="1.6"/>
+    <circle cx="1140" cy="760" r="6" fill="#1A3560" stroke="#4D7CFF" stroke-width="1.6"/>
+    <circle cx="1230" cy="420" r="11" fill="#D4AE72"/>
+    <circle cx="1360" cy="560" r="7" fill="#1A3560" stroke="#80C4FF" stroke-width="1.6"/>
+    <circle cx="1400" cy="260" r="10" fill="#0052FF"/>
+  </g>
+
+  <!-- soft geometric accent shapes, layered for depth -->
+  <g opacity="0.14">
+    <polygon points="80,80 260,40 220,220" fill="#D4AE72"/>
+    <polygon points="1340,720 1560,660 1520,860" fill="#4D7CFF"/>
+  </g>
+  <g opacity="0.08" stroke="#D4AE72" stroke-width="1.5" fill="none">
+    <circle cx="1180" cy="620" r="120"/>
+    <circle cx="340" cy="220" r="90"/>
+  </g>
+</svg>
