@@ -35,6 +35,21 @@
   --nav-link-gap:2px;
   --footer-padding-block:58px 26px;
 
+  /* Real, on-screen header height (content height + the 1px border-bottom
+     every header bar has), measured with Playwright's boundingBox() rather
+     than assumed equal to --header-height: 69px desktop, redefined to 65px
+     under the same 767px breakpoint every header/hero media query on this
+     site already uses (see .main-nav below). Currently only .hero
+     (Training) uses this -- its padding-top was exactly --header-height
+     with zero slack, so the eyebrow pill sat flush against the header on
+     some viewports. .hv-hero (Home) and .gh (Gifting) were checked and
+     already have generous, header-independent padding, so they were left
+     alone. --header-height itself is untouched -- changing it would
+     affect the ~15 existing call sites (.main-nav, .tsn, sticky
+     scroll-margins, etc.) that were tuned against the content-box value,
+     one px less. */
+  --header-h:69px;
+
   /* Animated hero backgrounds (HeroBackground component) -- Home, Training
      and Gifting heroes only. Distinct from --navy/--navy2/--gold/--gold2
      above (those are the site's general UI palette) because the shader
@@ -49,4 +64,8 @@
   --hero-gold:#B99150;
   --hero-gold-soft:#D2A55F;
   --hero-dot-blue:rgba(170,200,255,1);
+}
+
+@media(max-width:767px){
+  :root{ --header-h:65px; }
 }

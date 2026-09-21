@@ -34,7 +34,11 @@
 }
 
 /* ── SKILLSTREAM SERVICES STRIP ───────────────────────────────────────────── */
-.tsv{background:#fff;border-top:1px solid var(--bdrH);border-bottom:1px solid var(--bdr);padding:72px max(5%,calc((100% - var(--layout-max-width))/2)) 66px}
+/* scroll-margin-top: the Training hero's "Explore Programs" button
+   scrolls here via scrollIntoView(), and .tsn above is sticky at top:0 --
+   without this, the section's own top edge (not just its content, which
+   already had its own padding) lands flush behind the sticky nav. */
+.tsv{background:#fff;border-top:1px solid var(--bdrH);border-bottom:1px solid var(--bdr);padding:72px max(5%,calc((100% - var(--layout-max-width))/2)) 66px;scroll-margin-top:var(--header-h)}
 .tsv-hdr{text-align:center;max-width:640px;margin:0 auto}
 .tsv-hdr .sec-tag{justify-content:center}
 .tsv-hdr .sec-sub{margin:0 auto;text-align:center}

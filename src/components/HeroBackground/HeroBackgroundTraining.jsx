@@ -5,25 +5,44 @@ import { GrainOverlay } from "./GrainOverlay";
 const COLOR_VARS = ["--hero-navy-deep", "--hero-blue-mid", "--hero-dot-blue", "--hero-gold"];
 
 const GRID = 22; // px between dots
-const DOT_RADIUS = 1.2; // px, resting radius
-const CURSOR_RADIUS = 140; // px, influence range
+const DOT_RADIUS = 1.4; // px, resting radius
+const CURSOR_RADIUS = 180; // px, influence range -- wide enough that the
+  // falloff reads as light passing over the grid rather than a stamped
+  // circle with a hard edge.
 const CURSOR_MAX_DOT_RADIUS = 3; // px, at the cursor's exact position
-const CURSOR_MAX_PUSH = 6; // px, max outward displacement
-const IDLE_ALPHA_MIN = 0.1;
-const IDLE_ALPHA_MAX = 0.28;
+const CURSOR_MAX_PUSH = 3; // px, max outward displacement -- kept small
+  // deliberately: a bigger push visibly evacuates a ring of dots around
+  // the cursor, which is what read as "a separate shape" rather than a
+  // highlight sitting on top of the grid.
+const CURSOR_POINTER_EASE = 0.1; // per-frame lerp toward the real pointer
+  // position -- the cursor's effective position trails the actual mouse
+  // softly instead of snapping to it every frame.
+const GOLD_NEAREST_COUNT = 3; // only the ~2-4 closest dots shift toward gold
+const IDLE_ALPHA_MIN = 0.18;
+const IDLE_ALPHA_MAX = 0.4;
 const EASE = 0.12; // per-frame lerp factor toward target -- softens the cursor response
 const MOBILE_BREAKPOINT = 768;
 const MOBILE_GRID = 30; // wider spacing -> fewer dots on small screens
 
 /** Text-side fade: dots are invisible for the first ~28% of the width,
- *  ramp to full strength by ~73%, so the headline column never has a dot
- *  rendered under it. */
+ *  ramp to full strength by ~60%, so the headline column never has a dot
+ *  rendered under it while more of the right half shows the grid at full
+ *  strength than before. */
 function fadeMaskAlpha(xFraction) {
   const FADE_START = 0.28;
-  const FADE_END = 0.73;
+  const FADE_END = 0.6;
   if (xFraction <= FADE_START) return 0;
   if (xFraction >= FADE_END) return 1;
   return (xFraction - FADE_START) / (FADE_END - FADE_START);
+}
+
+/** Smoothstep (3t^2 - 2t^3) -- an S-curve falloff whose slope is zero at
+ *  both ends, so a dot's size/alpha/push blends into its neighbours
+ *  gradually at the influence radius's edge instead of the visible knee
+ *  a plain (1 - d/r) or even (1 - d/r)^2 falloff leaves there. */
+function smoothstep(t) {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * (3 - 2 * x);
 }
 
 /**
@@ -55,6 +74,11 @@ export function HeroBackgroundTraining({ reducedMotion, isVisible }) {
     grid: GRID,
     pointer: { x: 0, y: 0, active: false },
     virtual: { x: 0, y: 0, t: 0 },
+    // The cursor position actually used for dot influence, eased toward
+    // pointer/virtual.{x,y} each frame (see draw()) rather than snapping
+    // straight to them -- this is what makes the highlight trail softly
+    // behind the real pointer instead of jumping frame to frame.
+    easedCursor: { x: 0, y: 0, initialized: false },
     startTime: 0,
     raf: null,
     colors: { navyDeep: "#10224A", blueMid: "#224496", dotBlue: "rgba(170,200,255,1)", gold: "#B99150" },
@@ -126,22 +150,75 @@ export function HeroBackgroundTraining({ reducedMotion, isVisible }) {
       // No real pointer (mouse left / touch device): drift a virtual
       // cursor slowly around the right half so the interaction is still
       // visible to someone just watching the page.
-      let cursorX, cursorY, cursorActive;
+      let rawX, rawY, cursorActive;
       if (!state.isMobile && state.pointer.active) {
-        cursorX = state.pointer.x;
-        cursorY = state.pointer.y;
+        rawX = state.pointer.x;
+        rawY = state.pointer.y;
         cursorActive = true;
       } else if (!state.isMobile && !reducedMotion) {
         state.virtual.t += 0.0016;
         const t = state.virtual.t;
-        cursorX = width * (0.62 + 0.22 * Math.sin(t * 1.3));
-        cursorY = height * (0.45 + 0.28 * Math.cos(t * 0.9));
+        rawX = width * (0.62 + 0.22 * Math.sin(t * 1.3));
+        rawY = height * (0.45 + 0.28 * Math.cos(t * 0.9));
         cursorActive = true;
       } else {
         cursorActive = false;
       }
 
+      // Ease the effective cursor position toward the raw pointer/virtual
+      // target rather than using it directly, so the highlight trails
+      // softly behind the real pointer instead of jumping to it every
+      // frame. Snaps to the first real position on activation so the
+      // highlight doesn't visibly slide in from wherever it happened to
+      // be (e.g. (0,0)) the first time the pointer enters.
+      const ec = state.easedCursor;
+      let cursorX, cursorY;
+      if (cursorActive) {
+        if (!ec.initialized) {
+          ec.x = rawX;
+          ec.y = rawY;
+          ec.initialized = true;
+        } else {
+          ec.x += (rawX - ec.x) * CURSOR_POINTER_EASE;
+          ec.y += (rawY - ec.y) * CURSOR_POINTER_EASE;
+        }
+        cursorX = ec.x;
+        cursorY = ec.y;
+      } else {
+        ec.initialized = false;
+      }
+
       const diagWave = reducedMotion ? 0.5 : (Math.sin(elapsed * 0.18) + 1) / 2; // 0..1, very slow
+
+      // Which dots count as "nearest the cursor" (only these turn gold) is
+      // found analytically from the cursor position instead of scanning
+      // every dot on the canvas: on a regular grid, the closest dots to
+      // any point are always among the 3x3 grid cells surrounding it, so
+      // only those candidates need checking. Avoids a second full canvas
+      // pass (and any per-frame array allocation) just to find a handful
+      // of nearby keys.
+      let nearestKeys = null;
+      if (cursorActive) {
+        nearestKeys = new Set();
+        const candidates = [];
+        const centerCx = Math.round(cursorX / grid);
+        const centerCy = Math.round(cursorY / grid);
+        for (let dcy = -1; dcy <= 1; dcy++) {
+          for (let dcx = -1; dcx <= 1; dcx++) {
+            const cx = centerCx + dcx;
+            const cy = centerCy + dcy;
+            if (cx < 0 || cy < 0 || cx >= cols || cy >= rows) continue;
+            const x = cx * grid;
+            const y = cy * grid;
+            const dist = Math.hypot(x - cursorX, y - cursorY);
+            candidates.push({ key: cx * 100000 + cy, dist });
+          }
+        }
+        candidates.sort((a, b) => a.dist - b.dist);
+        for (let i = 0; i < Math.min(GOLD_NEAREST_COUNT, candidates.length); i++) {
+          nearestKeys.add(candidates[i].key);
+        }
+      }
 
       for (let cy = 0; cy < rows; cy++) {
         for (let cx = 0; cx < cols; cx++) {
@@ -168,8 +245,11 @@ export function HeroBackgroundTraining({ reducedMotion, isVisible }) {
             const dy = y - cursorY;
             const dist = Math.sqrt(dx * dx + dy * dy);
             if (dist < CURSOR_RADIUS) {
-              const proximity = 1 - dist / CURSOR_RADIUS; // 1 at cursor, 0 at edge of influence
-              const eased = proximity * proximity; // ease so falloff feels soft, not linear/snappy
+              // Smoothstep falloff: zero slope at both ends of the
+              // influence radius, so size/alpha/push blend gradually into
+              // the surrounding idle grid instead of leaving a visible
+              // edge where a linear or squared falloff would.
+              const eased = smoothstep(1 - dist / CURSOR_RADIUS);
               targetRadius = DOT_RADIUS + (CURSOR_MAX_DOT_RADIUS - DOT_RADIUS) * eased;
               targetAlpha = Math.max(targetAlpha, idleWave + (1 - idleWave) * eased * 0.85);
               const push = CURSOR_MAX_PUSH * eased;
@@ -177,7 +257,12 @@ export function HeroBackgroundTraining({ reducedMotion, isVisible }) {
                 targetDx = (dx / dist) * push;
                 targetDy = (dy / dist) * push;
               }
-              targetGold = eased > 0.55 ? (eased - 0.55) / 0.45 : 0; // only the closest dots turn gold
+              // Only the handful of dots nearest the cursor (found above,
+              // not a radius-percentage band) shift toward gold, and only
+              // once solidly inside the influence radius.
+              if (nearestKeys.has(key) && eased > 0.5) {
+                targetGold = (eased - 0.5) / 0.5;
+              }
             }
           }
 
