@@ -1,0 +1,125 @@
+/* ── Product Branding Methods page ────────────────────────────────────
+   Reuses the site's existing tokens/patterns throughout: .company-section's
+   padding/divider rhythm, .legal-content's table styling, .pgrid-card's
+   card visual language. Nothing here introduces a new type scale, spacing
+   unit or colour. */
+
+/* Hero: intro copy beside a photo (no text over image, no scrim). */
+.bm-hero{padding:56px max(5%,calc((100% - var(--layout-max-width))/2));background:var(--cream);border-bottom:1px solid var(--bdrH)}
+.bm-hero-grid{max-width:var(--layout-max-width);margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.bm-hero-copy h1{font-family:var(--font-display);font-weight:400;font-size:clamp(30px,4vw,44px);color:var(--navy);margin-bottom:16px;line-height:1.15}
+.bm-hero-copy p{font-size:15.5px;color:var(--muted);line-height:1.75;margin-bottom:14px;max-width:540px}
+.bm-hero-img{border-radius:var(--rl);overflow:hidden;box-shadow:0 20px 50px rgba(11,30,61,.14)}
+.bm-hero-img img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* "Important" callout -- a direct child of .bm-hero now (not a sibling
+   overlapping it via negative margin), so it always sits on the hero's
+   own background and never straddles the section boundary below it. */
+.bm-callout{max-width:var(--layout-max-width);margin:32px auto 0;background:#fff;border:1px solid var(--bdr);border-left:3px solid var(--gold);border-radius:var(--r);padding:16px 20px;font-size:14px;line-height:1.7;color:var(--ink)}
+.bm-callout strong{color:var(--navy)}
+
+/* Section groups (the three headings from the source doc) */
+.bm-group{padding:56px max(5%,calc((100% - var(--layout-max-width))/2))}
+.bm-group:not(:last-of-type){border-bottom:1px solid var(--bdrH)}
+.bm-group-hdr{max-width:var(--layout-max-width);margin:0 auto 32px}
+.bm-group-eyebrow{font-family:var(--font-body);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold3);margin-bottom:8px}
+.bm-group-title{font-family:var(--font-display);font-size:clamp(22px,2.6vw,30px);font-weight:500;color:var(--navy);line-height:1.2}
+.bm-group-count{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px;color:var(--muted)}
+.bm-group-count::before{content:'';width:32px;height:1.5px;background:var(--gold);border-radius:2px}
+
+/* Method cards — text-only by design (see App.jsx comment on BrandingMethodCard).
+   Modeled on .pgrid-card's border/radius/hover language but no image slot. */
+.bm-method-grid{max-width:var(--layout-max-width);margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.bm-method-card{background:#fff;border:1px solid var(--bdrH);border-radius:var(--rl);padding:26px 28px;transition:border-color .18s,box-shadow .18s}
+.bm-method-card:hover{border-color:rgba(184,146,74,.4);box-shadow:0 8px 26px rgba(11,30,61,.08)}
+.bm-method-hdr{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.bm-method-num{font-family:var(--font-display);font-size:13px;font-weight:600;color:var(--gold3);flex-shrink:0}
+.bm-method-name{font-family:var(--font-display);font-size:19px;font-weight:500;color:var(--navy);line-height:1.3}
+.bm-method-tagline{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);background:var(--bp);border-radius:999px;padding:4px 11px;margin-bottom:14px}
+.bm-method-desc{font-size:14px;line-height:1.7;color:var(--ink);margin-bottom:14px}
+.bm-method-block{margin-bottom:14px}
+.bm-method-block-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.bm-method-block p{font-size:13.5px;line-height:1.6;color:var(--ink)}
+.bm-method-adv{list-style:none;display:flex;flex-direction:column;gap:6px}
+.bm-method-adv li{display:flex;gap:8px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.bm-method-adv li::before{content:'';flex-shrink:0;width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:7px}
+.bm-method-note{font-size:12.5px;line-height:1.6;color:var(--muted);background:var(--cream);border-radius:9px;padding:10px 13px;margin-top:2px}
+.bm-method-note-label{font-weight:700;color:var(--gold3);text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;margin-right:6px}
+
+/* Photo break between groups (the unboxed-gift-box image). aspect-ratio
+   gives the container a definite height so the img's object-fit:cover
+   has something real to size against -- max-height alone left the
+   percentage-height image unresolved and the box collapsed to a large
+   empty gap in some layouts. */
+.bm-photo-break{max-width:var(--layout-max-width);margin:44px auto 0;border-radius:var(--rl);overflow:hidden;aspect-ratio:21/9;max-height:360px}
+.bm-photo-break img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Text-only pull-quote break between card groups (no photo available for
+   this position -- see the constraint against reusing the three photos).
+   Same device as .company-proof elsewhere on the site: an italic display
+   line on a tinted card, giving the eye a rest between two dense runs of
+   method cards without inventing new content. */
+.bm-pullquote{max-width:820px;margin:44px auto 0;background:var(--cream);border-radius:var(--rl);padding:32px 40px;text-align:center}
+.bm-pullquote p{font-family:var(--font-display);font-style:italic;font-size:clamp(17px,2.2vw,21px);color:var(--navy);line-height:1.5;margin:0}
+
+/* Comparison table — reuses .legal-content table's exact visual language */
+.bm-table-wrap{max-width:var(--layout-max-width);margin:0 auto;overflow-x:auto}
+.bm-table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+.bm-table th,.bm-table td{text-align:left;padding:12px 16px;border:1px solid var(--bdrH)}
+.bm-table th{background:var(--cream);font-weight:600;color:var(--navy)}
+.bm-table td:first-child{color:var(--ink)}
+.bm-table td:last-child{color:var(--navy);font-weight:500}
+
+/* Numbered "how we recommend" steps + bulleted guideline lists — same
+   list/marker language as .company-list. */
+.bm-steps{max-width:var(--layout-max-width);margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.bm-step{display:flex;gap:14px}
+.bm-step-num{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:14px;font-weight:600}
+.bm-step-title{font-size:14.5px;font-weight:600;color:var(--navy);margin-bottom:3px}
+.bm-step-detail{font-size:13.5px;line-height:1.6;color:var(--muted)}
+
+.bm-list{max-width:var(--layout-max-width);margin:0 auto;list-style:none;display:grid;gap:12px}
+.bm-list li{display:flex;gap:10px;font-size:14.5px;line-height:1.6;color:var(--ink)}
+.bm-list li::before{content:'';flex-shrink:0;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:8px}
+
+/* max-width matches every other section body (.bm-group-hdr, .bm-list,
+   .bm-steps, .bm-table-wrap, etc.) so this section's left edge lines up
+   with its own heading and with every other section on the page; the
+   prose itself is still capped to a readable measure via the child <p>
+   rule below, not by narrowing this wrapper. */
+.bm-prose{max-width:var(--layout-max-width);margin:0 auto}
+.bm-prose p{max-width:760px;font-size:15px;line-height:1.8;color:var(--ink);margin-bottom:16px}
+
+/* Closing CTA — reuses .company-cta's button treatment */
+.bm-cta{padding:56px max(5%,calc((100% - var(--layout-max-width))/2));background:var(--navy)}
+.bm-cta-inner{max-width:var(--layout-max-width);margin:0 auto;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.bm-cta-copy h2{font-family:var(--font-display);font-size:clamp(24px,3vw,32px);font-weight:400;color:#fff;margin-bottom:14px;line-height:1.25}
+.bm-cta-copy p{font-size:15px;color:rgba(255,255,255,.7);line-height:1.7;margin-bottom:8px}
+.bm-cta-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin:18px 0 26px}
+.bm-cta-list li{display:flex;gap:8px;font-size:13.5px;color:rgba(255,255,255,.85)}
+.bm-cta-list li::before{content:'';flex-shrink:0;width:5px;height:5px;border-radius:50%;background:var(--gold2);margin-top:7px}
+.bm-cta-btn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--navy);border:none;border-radius:var(--r);padding:14px 28px;font-size:14.5px;font-weight:600;cursor:pointer;transition:transform .18s}
+.bm-cta-btn:hover{transform:translateY(-1px)}
+.bm-cta-img{border-radius:var(--rl);overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.bm-cta-img img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Closing fine-print (Production & Commercial Note) */
+.bm-fineprint{max-width:var(--layout-max-width);margin:0 auto;padding-top:8px}
+.bm-fineprint p{font-size:12.5px;line-height:1.7;color:var(--muted);margin-bottom:10px}
+
+@media(max-width:900px){
+  .bm-hero-grid{grid-template-columns:1fr;gap:32px}
+  .bm-hero-img{order:-1}
+  .bm-cta-inner{grid-template-columns:1fr;gap:32px}
+  .bm-cta-img{order:-1;max-height:260px}
+  .bm-method-grid{grid-template-columns:1fr}
+  .bm-steps{grid-template-columns:1fr}
+}
+
+@media(max-width:600px){
+  .bm-hero,.bm-group,.bm-cta{padding:40px 5%}
+  .bm-hero-copy h1{font-size:clamp(26px,7vw,34px)}
+  .bm-method-card{padding:22px 20px}
+  .bm-cta-list{grid-template-columns:1fr}
+  .bm-photo-break{margin-top:32px;max-height:220px}
+}

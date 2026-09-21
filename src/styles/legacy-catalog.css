@@ -37,8 +37,9 @@
 .cat-search-clr:hover{background:rgba(255,255,255,.26)}
 
 /* ── STICKY TOPIC PILL BAR ── */
-.cat-tabs-wrap{position:sticky;top:68px;z-index:150;background:rgba(250,248,245,.96);
+.cat-tabs-wrap{position:sticky;top:var(--header-height);z-index:150;background:rgba(250,248,245,.96);
   backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);padding:12px 0 0}
+@media(max-width:767px){.cat-tabs-wrap{top:var(--header-height-mobile)}}
 .cat-tabs-row{position:relative;display:flex;align-items:center;max-width:1280px;margin:0 auto;padding:0 5%}
 .cat-tabs-arrow{flex-shrink:0;width:28px;height:28px;display:flex;align-items:center;justify-content:center;
   color:var(--muted);border-radius:50%;transition:background .16s,color .16s;background:none;border:none;cursor:pointer}
@@ -56,9 +57,10 @@
 /* ── CONTINUOUS BODY ── */
 .cat-body{max-width:1280px;margin:0 auto;padding:26px 5% 80px}
 .cat-section{display:grid;grid-template-columns:320px 1fr;gap:52px;align-items:start;
-  padding:56px 0;border-bottom:1px solid var(--bdrH);scroll-margin-top:150px}
+  padding:56px 0;border-bottom:1px solid var(--bdrH);scroll-margin-top:calc(var(--header-height) + 74px)}
+@media(max-width:767px){.cat-section{scroll-margin-top:calc(var(--header-height-mobile) + 74px)}}
 .cat-section:last-child{border-bottom:none}
-.cat-left{position:sticky;top:170px}
+.cat-left{position:sticky;top:calc(var(--header-height) + 94px)}
 .cat-idx{font-family:var(--font-body);font-size:12.5px;letter-spacing:.14em;
   color:var(--gold3);margin-bottom:20px}
 .cat-sec-title{font-family:var(--font-display);font-weight:500;color:var(--navy);

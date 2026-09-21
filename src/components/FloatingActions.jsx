@@ -20,8 +20,8 @@ const FloatingActions = () => {
   const course = courseMatch ? getCourse(courseMatch[1]) : null;
 
   const message = course
-    ? `Hi ProTechSavvy, I'd like details on "${course.name}" — schedule, pricing and corporate batch options.`
-    : `Hi ProTechSavvy, I'd like to know more about your corporate training programmes.`;
+    ? `Hi ProTechSavvy, I'd like to know more about what you currently offer.`
+    : `Hi ProTechSavvy, I'd like some more information about your available options.` ;
 
   const href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
 

@@ -1,20 +1,16 @@
 /**
- * Blog section metadata. The two sections map 1:1 to WordPress category
- * slugs that must exist in WP admin (Posts -> Categories) with exactly
- * these slugs -- see src/api/posts.js for why. Nothing else in the app
- * needs to change once those categories exist and have posts; the
- * empty state below is what renders until they do.
+ * Blog section metadata. The section maps 1:1 to a WordPress category slug
+ * that must exist in WP admin (Posts -> Categories) with exactly this
+ * slug -- see src/api/posts.js for why. Nothing else in the app needs to
+ * change once that category exists and has posts; the empty state below
+ * is what renders until it does.
  */
 export const BLOG_SECTIONS = [
   {
     slug: "training",
     label: "Training",
-    description: "Guides, product updates and perspectives on corporate learning and upskilling.",
-  },
-  {
-    slug: "gifting",
-    label: "Gifting",
-    description: "Ideas, trends and behind-the-scenes stories from corporate gifting.",
+    eyebrow: "Training Insights",
+    description: "Practical training know-how, from onboarding design to measuring ROI.",
   },
 ];
 

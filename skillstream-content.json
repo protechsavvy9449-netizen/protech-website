@@ -1,0 +1,125 @@
+{
+  "source": "https://protech-savvy.com/skillstream/",
+  "fetchedOn": "2026-09-19",
+  "notes": [
+    "The old listing page has exactly 4 sessions and nothing further down the page or behind pagination — confirmed by the original full-page WebFetch, which returned only these 4 entries plus the site's global nav/footer links (phone, email, LinkedIn, nav menu, theme credits). No 'load more', numbered pages, or additional session markup was present.",
+    "'status' and CTA label ('REGISTER NOW' / 'VIEW RECORDING') have been REMOVED from this data per instruction. All 4 sessions are Jan–Mar 2025, i.e. all in the past relative to today (2026-09-19) — the old site's buttons were simply stale. The new site must compute status from `date` at render time and show a register CTA only when date is in the future, a recording CTA only when `recordingUrl` is non-null.",
+    "'type' values below have been changed to match the NEW SITE's existing badge wording, not the old poster's own label, per instruction: Emotional Intelligence = Webinar, Terraform = Workshop (poster said 'Live Webinar'), Power BI = Recording (previously listed here as Workshop — corrected), Generative AI = Recording.",
+    "Neither of the two originally-'Register Now' detail pages exposes date/time/speaker as page TEXT — that information is only printed on the poster/flyer graphics. Resolved by downloading each poster at full resolution from the old domain and reading the text off the image directly (see each session's dateTimeSource/speaker.notes).",
+    "The two originally-'View Recording' sessions have no separate detail page on the old site — all their content lives on the listing page itself plus their poster graphic.",
+    "Poster image URLs still point to protech-savvy.com (old domain) and were only downloaded to a local scratchpad for inspection — NOT yet copied into the repo or referenced by any code. That happens in a later step, after code-side planning.",
+    "IMPORTANT CAVEAT: the Power BI poster's on-page listing thumbnail (300x169) was too blurry to read the date reliably; a higher-resolution original (no dimension suffix) exists at the same path on the old domain and was used as source of truth: https://protech-savvy.com/duoup/2025/02/Power-of-Data-Visualization-with-Power-BI-20th-Feb-25.png",
+    "PROVENANCE CHECK (session 4, requested): 'Leveraging Generative AI to Enhance Your Business' IS one of the 4 sessions on the old listing page (it was item #4 in the original listing fetch, with poster URL https://protech-savvy.com/duoup/2025/01/www.protech-savvy.com_-1024x731.png and recording link https://youtu.be/vya_ov5KnHQ, both taken from that same fetch). Its date ('22nd Jan 2025 / 11:00 am') and speaker name ('Chaitanya Bailey') were both read directly off that exact poster image file, downloaded from that same old-site URL — same method used for every other session, not sourced from the new site and not inferred. Verified by re-checking the downloaded file against the URL the original listing fetch returned. My earlier message asserting this session 'isn't in the old page's visible listing' was my own mistake, not a data problem.",
+    "UNVERIFIED: whether 'Chaitanya' (session: automating-kubernetes-terraform) and 'Chaitanya Bailey' (session: generative-ai-business) are the same person. Session 2's poster gives only a first name with no surname anywhere on it, so this cannot be confirmed from source material — treated as two distinct, unconfirmed identities rather than merged."
+  ],
+  "sessions": [
+    {
+      "id": "master-emotional-intelligence-women",
+      "title": "Master Emotional Intelligence for Growth & Resilience – An Exclusive Webinar for Women",
+      "listingPageTitleVariant": "Master Emotional Intelligence -An Exclusive Webinar for Women",
+      "type": "Webinar",
+      "date": "Thursday, 6 March 2025",
+      "startTime": "11:00 AM",
+      "endTime": "12:30 PM",
+      "timezone": "IST (assumed, not printed)",
+      "dateTimeSource": "Read directly off poster image (calendar/clock icons): 'THURSDAY / 6TH MARCH 2025' and 'START AT / 11:00AM - 12:30PM'.",
+      "speaker": {
+        "name": "Ammita",
+        "role": null,
+        "photoUrl": "https://protech-savvy.com/duoup/2025/02/Pink-Modern-Women-Entrepreneurs-Conference-Instagram-Post-1024x1024.jpg",
+        "notes": "First name only, as printed on poster under her photo. No last name, role/title, or company given anywhere. Photo exists only embedded in the poster graphic, not as a separate headshot asset (per instruction, not cropping it out — posters only)."
+      },
+      "description": "This workshop is for every woman looking to grow and innovate.",
+      "detailPageDescription": "Promotes an exclusive webinar for women professionals at all career levels, focused on emotional intelligence development and workplace resilience, tied to Women's Day celebration.",
+      "targetAudience": "Women professionals across all levels looking to grow, lead, and thrive in today's dynamic workplace",
+      "whatsInStore": [
+        "Understand the 5 key elements of Emotional Intelligence",
+        "Engage in interactive discussions, case studies, and self-assessments",
+        "Discover how to use EQ for better communication, leadership, and decision-making",
+        "Get practical strategies to strengthen self-awareness, empathy, and influence"
+      ],
+      "posterImageUrl": "https://protech-savvy.com/duoup/2025/02/Pink-Modern-Women-Entrepreneurs-Conference-Instagram-Post-1024x1024.jpg",
+      "posterImageUrlListingThumb": "https://protech-savvy.com/duoup/2025/02/Pink-Modern-Women-Entrepreneurs-Conference-Instagram-Post-300x300.jpg",
+      "detailPageUrl": "https://protech-savvy.com/masteremotionalintelligenceforgrowthresilienceanexclusivewebinarforwomen/",
+      "registerUrl": "https://forms.office.com/Pages/ResponsePage.aspx?id=B8PAPH5w10CCVn1H8MLzYDwMUo__JphJnUJ4QM7yfYxUMzdHWkRCUVNGSUVDVzBJUTA5TkRTTFcyRi4u",
+      "recordingUrl": null
+    },
+    {
+      "id": "automating-kubernetes-terraform",
+      "title": "Automating Kubernetes Infrastructure with Terraform",
+      "type": "Workshop",
+      "date": "Friday, 7 March 2025",
+      "startTime": "11:00 AM",
+      "endTime": "12:30 PM",
+      "timezone": "IST (assumed, not printed)",
+      "dateTimeSource": "Read directly off poster image: '11:00am - 12:30pm | 7th March, 2025'. Poster itself is headed 'Live Webinar' — new site's own 'Workshop' badge wording is used instead per instruction.",
+      "speaker": {
+        "name": "Chaitanya",
+        "role": null,
+        "photoUrl": "https://protech-savvy.com/duoup/2025/02/Blue-and-White-Modern-Business-Webinar-Instagram-Post-819x1024.jpg",
+        "notes": "First name only, as printed on poster under his photo. No last name, role/title, or company given anywhere on this poster. UNVERIFIED whether this is the same person as 'Chaitanya Bailey' on the generative-ai-business session — not assumed same."
+      },
+      "description": "This workshop is perfect for anyone looking to upskill, reskill, or explore the potential of Automating Kubernetes Infrastructure with Terraform.",
+      "detailPageDescription": "Marketing copy describing learning outcomes for a hands-on Terraform + Kubernetes workshop, with a call to register. No logistical/personnel details in the page text itself (only on the poster graphic).",
+      "targetAudience": null,
+      "whatsInStore": [
+        "Implement Terraform Scripts to create, modify, and scale Kubernetes resources",
+        "Master Best Practices for managing state files, remote storage (e.g., S3), and team collaboration",
+        "Modularize Terraform Configurations for better reusability and maintainability",
+        "Enhance Security with best practices for managing Kubernetes using Terraform",
+        "Leverage Helm to automate application deployments on Kubernetes via Terraform",
+        "Gain Confidence in extending Terraform for real-world use cases"
+      ],
+      "posterImageUrl": "https://protech-savvy.com/duoup/2025/02/Blue-and-White-Modern-Business-Webinar-Instagram-Post-819x1024.jpg",
+      "posterImageUrlListingThumb": "https://protech-savvy.com/duoup/2025/02/Blue-and-White-Modern-Business-Webinar-Instagram-Post-240x300.jpg",
+      "detailPageUrl": "https://protech-savvy.com/automating_kubernetes_infrastructure_with_terraform/",
+      "registerUrl": "https://forms.office.com/r/mMxMN8F2Cj",
+      "recordingUrl": null
+    },
+    {
+      "id": "power-bi-data-visualization",
+      "title": "Power of Data Visualization with Power BI",
+      "type": "Recording",
+      "date": "Thursday, 20 Feb 2025",
+      "startTime": "11:00 AM",
+      "endTime": null,
+      "timezone": "IST (assumed, not printed)",
+      "dateTimeSource": "Read directly off FULL-RESOLUTION poster image (the listing thumbnail was 300x169 and too blurry to read reliably): 'THURSDAY / 20 FEB 2025 / 11.00 AM'. Full-res source: https://protech-savvy.com/duoup/2025/02/Power-of-Data-Visualization-with-Power-BI-20th-Feb-25.png",
+      "speaker": {
+        "name": "Karthik",
+        "role": "Power BI",
+        "photoUrl": "https://protech-savvy.com/duoup/2025/02/Power-of-Data-Visualization-with-Power-BI-20th-Feb-25.png",
+        "notes": "First name only + 'Power BI' tag/logo next to his name on poster (likely denoting his specialty, not a job title). No last name or company given."
+      },
+      "description": "This workshop is perfect for anyone looking to upskill, reskill, or explore the potential of Power BI.",
+      "whatsInStore": [],
+      "posterImageUrl": "https://protech-savvy.com/duoup/2025/02/Power-of-Data-Visualization-with-Power-BI-20th-Feb-25.png",
+      "posterImageUrlListingThumb": "https://protech-savvy.com/duoup/2025/02/Power-of-Data-Visualization-with-Power-BI-20th-Feb-25-300x169.png",
+      "detailPageUrl": null,
+      "registerUrl": null,
+      "recordingUrl": "https://youtu.be/DyEuxMyhgpU?si=_PlwehJsrAYbqA1q"
+    },
+    {
+      "id": "generative-ai-business",
+      "title": "Leveraging Generative AI to Enhance Your Business",
+      "type": "Recording",
+      "date": "22 Jan 2025",
+      "startTime": "11:00 AM",
+      "endTime": null,
+      "timezone": "IST (assumed, not printed)",
+      "dateTimeSource": "Confirmed on old listing page (item #4 of original fetch) AND read directly off poster image downloaded from that same listing entry's poster URL: '22nd Jan 2025 / 11:00 am'.",
+      "speaker": {
+        "name": "Chaitanya Bailey",
+        "role": null,
+        "photoUrl": "https://protech-savvy.com/duoup/2025/01/www.protech-savvy.com_-1024x731.png",
+        "notes": "Full name printed under his photo on this poster (the only session poster with a surname shown). No role/title or company given. UNVERIFIED whether same person as 'Chaitanya' on automating-kubernetes-terraform — not assumed same."
+      },
+      "description": "Understanding AI's transformative potential, its tools, and why adopting it is crucial for businesses today.",
+      "whatsInStore": [],
+      "posterImageUrl": "https://protech-savvy.com/duoup/2025/01/www.protech-savvy.com_-1024x731.png",
+      "detailPageUrl": null,
+      "registerUrl": null,
+      "recordingUrl": "https://youtu.be/vya_ov5KnHQ"
+    }
+  ]
+}

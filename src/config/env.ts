@@ -16,6 +16,16 @@ export const WP_API_URL: string = (
 export const IS_DEV: boolean = import.meta.env.DEV;
 
 /**
+ * Serve blog posts from src/data/mockPosts.ts instead of the live WP API.
+ * Defaults on because the "training" WP category doesn't exist yet (see
+ * src/api/posts.js) — every live fetch legitimately returns zero posts
+ * today. Flip VITE_USE_MOCK_POSTS=false in .env once WP has real content.
+ * See README's "Pointing getPosts at the real content source" section.
+ */
+export const USE_MOCK_POSTS: boolean =
+  (import.meta.env.VITE_USE_MOCK_POSTS ?? "true") !== "false";
+
+/**
  * Resolve a file in /public against the deploy base path.
  *   asset("logo.png") -> "/logo.png"  or  "/subfolder/logo.png"
  *

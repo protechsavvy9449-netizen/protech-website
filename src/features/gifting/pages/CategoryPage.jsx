@@ -53,7 +53,10 @@ export default function CategoryPage({ navigate }) {
     );
   }
 
-  const products = getProductsByCategory(category.slug);
+  // Placeholder entries with no photos yet render as an empty box with
+  // nothing to click into meaningfully -- hide them from the grid until
+  // extract-products.mjs (or a hand edit) gives them real images.
+  const products = getProductsByCategory(category.slug).filter((p) => p.images.length > 0);
 
   return (
     <>

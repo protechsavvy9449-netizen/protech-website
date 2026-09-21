@@ -1,5 +1,53 @@
 import { slugify } from "../../../lib/slug";
 import { GIFT_CATEGORIES } from "./categories";
+import scrapedImages from "./scrapedImages.json" with { type: "json" };
+
+/**
+ * Written and updated only by scripts/extract-images.mjs -- keyed by
+ * product slug. Never edit by hand; re-running the script upserts entries
+ * in place rather than duplicating them.
+ */
+type ScrapedEntry = {
+  images: string[];
+  /** Size chart / measurement-guide image, kept separate from the photo
+   *  gallery in `images` -- see extract-products.mjs's classifyGalleryImage. */
+  sizeChart?: string;
+  sourceUrl: string;
+  /** Only needed when this slug has no matching SEEDS entry -- used to
+   *  build a brand-new GiftProduct below. Ignored for seeded products. */
+  name?: string;
+  categorySlug?: string;
+  groupName?: string;
+  /** True for entries written by scripts/extract-products.ts that haven't
+   *  had description/MOQ/features filled in by hand yet. */
+  draft?: boolean;
+  /** Written by scripts/extract-specs.mjs. See GiftProduct for the same
+   *  fields' meaning -- description/specs/descriptionSource are mirrored
+   *  through unchanged. */
+  description?: string;
+  specs?: Record<string, string>;
+  descriptionSource?: "auto" | "manual";
+  /** Written by scripts/extract-products.mjs -- which platform this entry
+   *  came from ("shopify" | "woocommerce" | "odoo" | "html"), consulted by
+   *  extract-specs.mjs to pick the right spec-parsing path. Not otherwise
+   *  used by the app. */
+  sourceType?: string;
+  /** WooCommerce-only: raw fields extract-specs.mjs needs, cached at
+   *  ingestion time (see extract-products.mjs). Not used by the app UI. */
+  wooRaw?: unknown;
+  /** fuzo.in (Odoo)-only: raw product page HTML, cached at ingestion time
+   *  for extract-specs.mjs's fpd-sk/fpd-sv parser. Not used by the app UI. */
+  odooRaw?: unknown;
+  /** fuzo.in (Odoo)-only: the source's own retail price/GST, reference
+   *  only -- NEVER rendered on our product pages (it isn't our pricing).
+   *  See extract-specs.mjs's extractOdooProduct. */
+  sourcePricing?: { mrp?: string; gstRate?: string };
+  /** fuzo.in (Odoo)-only: Product Code / HSN-SAC, kept for matching back
+   *  to the source catalog -- not a shopper-facing spec, so kept out of
+   *  `specs`. See extract-specs.mjs's extractOdooProduct. */
+  sourceMetadata?: { productCode?: string; hsn?: string };
+};
+const SCRAPED_IMAGES: Record<string, ScrapedEntry> = scrapedImages;
 
 /**
  * STUB DATA — product names are real (pulled from the existing GIFT_MEGA
@@ -16,10 +64,28 @@ export type GiftProduct = {
   categoryName: string;
   groupName: string;
   description: string;
+  /** Factual attributes only (material, capacity, etc.), parsed from the
+   *  source page -- see scripts/extract-specs.mjs. Keys are display labels;
+   *  a missing attribute is simply absent, never a placeholder value. */
+  specs: Record<string, string>;
+  /** 'auto' = description was template-generated from `specs` and may be
+   *  regenerated on a future backfill. 'manual' = hand-written; the backfill
+   *  script must never overwrite it. */
+  descriptionSource: "auto" | "manual";
   images: string[];
+  /** Size chart / measurement-guide image for this product, if the scraper
+   *  found one in its gallery. Not part of `images` -- see ScrapedEntry. */
+  sizeChart?: string;
   moq: number | null;
   customizable: boolean;
   features: string[];
+  /** Page this product's images were extracted from (scripts/extract-images.mjs
+   *  or scripts/extract-products.ts). Absent for hand-authored entries that
+   *  predate the ingestion pipeline. */
+  sourceUrl?: string;
+  /** True for scraper-sourced entries pending manual review (description/
+   *  MOQ/features not yet filled in). Absent/false for reviewed entries. */
+  draft?: boolean;
 };
 
 type StubSeed = {
@@ -32,48 +98,6 @@ type StubSeed = {
 };
 
 const SEEDS: StubSeed[] = [
-  // Apparel
-  {
-    categoryName: "Apparel",
-    groupName: "Custom T-Shirts",
-    name: "Corporate T-Shirt",
-    moq: 50,
-    customizable: true,
-    features: ["100% cotton, breathable fabric", "Logo embroidery or print", "Available in 6 sizes", "Bulk colour options"],
-  },
-  {
-    categoryName: "Apparel",
-    groupName: "Custom T-Shirts",
-    name: "Polo T-Shirts",
-    moq: 50,
-    customizable: true,
-    features: ["Pique knit fabric", "Collar and cuff detailing", "Logo embroidery included", "Unisex fit"],
-  },
-  {
-    categoryName: "Apparel",
-    groupName: "Custom Uniforms",
-    name: "Corporate Uniforms",
-    moq: 25,
-    customizable: true,
-    features: ["Tailored fit options", "Durable workwear fabric", "Name and logo embroidery", "Multiple department colour-coding"],
-  },
-  {
-    categoryName: "Apparel",
-    groupName: "Custom Winterwear",
-    name: "Jackets & Hoodies",
-    moq: 25,
-    customizable: true,
-    features: ["Fleece-lined for warmth", "Zippered or pullover styles", "Embroidered branding", "Unisex sizing"],
-  },
-  {
-    categoryName: "Apparel",
-    groupName: "Apparel Accessories",
-    name: "Custom Caps",
-    moq: 50,
-    customizable: true,
-    features: ["Adjustable strap", "Embroidered or printed logo", "Cotton twill construction", "Multiple colourways"],
-  },
-
   // Stationery & Office Accessories
   {
     categoryName: "Stationery & Office Accessories",
@@ -211,12 +235,13 @@ const SEEDS: StubSeed[] = [
   },
 ];
 
-export const GIFT_PRODUCTS: GiftProduct[] = SEEDS.map((seed) => {
+const SEEDED_PRODUCTS: GiftProduct[] = SEEDS.map((seed) => {
   const category = GIFT_CATEGORIES.find((c) => c.name === seed.categoryName);
   if (!category) {
     throw new Error(`Unknown gifting category in product seed: ${seed.categoryName}`);
   }
   const slug = slugify(seed.name);
+  const scraped = SCRAPED_IMAGES[slug];
   return {
     id: slug,
     slug,
@@ -224,13 +249,52 @@ export const GIFT_PRODUCTS: GiftProduct[] = SEEDS.map((seed) => {
     categorySlug: category.slug,
     categoryName: category.name,
     groupName: seed.groupName,
-    description: `${seed.name} — customised with your company logo and branding, sourced directly from trusted manufacturers for consistent quality at scale.`,
-    images: [],
+    description: scraped?.description ?? "",
+    specs: scraped?.specs ?? {},
+    descriptionSource: scraped?.descriptionSource ?? "auto",
+    images: scraped?.images ?? [],
+    sizeChart: scraped?.sizeChart,
     moq: seed.moq,
     customizable: seed.customizable,
     features: seed.features,
+    sourceUrl: scraped?.sourceUrl,
   };
 });
+
+/**
+ * Products the scraper discovered that don't match any hand-authored SEEDS
+ * entry (matched by slugify(name)) become their own minimal GiftProduct --
+ * moq/customizable/features are left as safe defaults for manual follow-up,
+ * matching the SEEDED_PRODUCTS description convention above.
+ */
+const DISCOVERED_PRODUCTS: GiftProduct[] = Object.entries(SCRAPED_IMAGES)
+  .filter(([slug]) => !SEEDED_PRODUCTS.some((p) => p.slug === slug))
+  .map(([slug, scraped]): GiftProduct | null => {
+    if (!scraped.name || !scraped.categorySlug) return null;
+    const category = GIFT_CATEGORIES.find((c) => c.slug === scraped.categorySlug);
+    if (!category) return null;
+    return {
+      id: slug,
+      slug,
+      name: scraped.name,
+      categorySlug: category.slug,
+      categoryName: category.name,
+      groupName: scraped.groupName ?? "",
+      description: scraped.description ?? "",
+      specs: scraped.specs ?? {},
+      descriptionSource: scraped.descriptionSource ?? "auto",
+      images: scraped.images,
+      sizeChart: scraped.sizeChart,
+      moq: null,
+      customizable: true,
+      features: [],
+      sourceUrl: scraped.sourceUrl,
+      draft: scraped.draft,
+    };
+  })
+  .filter((p): p is GiftProduct => p !== null);
+
+export const GIFT_PRODUCTS: GiftProduct[] = [...SEEDED_PRODUCTS, ...DISCOVERED_PRODUCTS];
 
 export function getProductsByCategory(categorySlug: string): GiftProduct[] {
   return GIFT_PRODUCTS.filter((p) => p.categorySlug === categorySlug);

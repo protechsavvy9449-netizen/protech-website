@@ -1,9 +1,9 @@
 .cr-page{background:var(--ivory);min-height:100vh}
 
 /* Hero — matches tr-hero / ab-hero pattern */
-.cr-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1E3A7A 100%);padding:64px 5% 48px;position:relative;overflow:hidden}
+.cr-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1E3A7A 100%);padding:64px max(5%,calc((100% - var(--layout-max-width))/2)) 48px;position:relative;overflow:hidden}
 .cr-hero::before{content:'';position:absolute;top:-90px;right:-90px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.13),transparent 70%);pointer-events:none}
-.cr-hero-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.cr-hero-inner{position:relative;z-index:1}
 .cr-hero .hero-badge{margin-bottom:22px}
 .cr-hero h1{font-family:var(--font-display);font-size:clamp(32px,4.6vw,52px);font-weight:300;color:#fff;margin-bottom:16px;line-height:1.12;max-width:780px}
 .cr-hero h1 em{font-style:italic;color:#80C4FF}

@@ -1,16 +1,17 @@
 /* ── TRAINING SUB-NAV ─────────────────────────────────────────────────────── */
-/* Single row, one container, three zones: brand — nav links — contact cluster.
-   Padding lives on .tsn (outer), matching the sitewide .sec / .sec-wrap split —
-   .tsn-inner only centers and caps width, so the two never compound into a
-   second inset and stay pixel-aligned with page content below the header. */
-.tsn{position:sticky;top:0;z-index:150;background:rgba(250,248,245,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);padding:0 5%}
-.tsn-inner{max-width:1200px;margin:0 auto;height:76px;display:flex;align-items:center;gap:40px}
-.tsn .nav-logo-img{height:36px}
+/* Single row, one container. Inset lives on .tsn itself via the shared
+   max(5%, calc((100% - layout-max-width)/2)) formula — same mechanism as
+   .main-nav/.cd-nav/.gn — so the logo's left edge lands at the same x
+   as every other header at every viewport width. .tsn-inner just sets
+   the row height/gap; it no longer carries its own width constraint. */
+.tsn{position:sticky;top:0;z-index:150;background:rgba(250,248,245,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);padding:0 max(5%,calc((100% - var(--layout-max-width))/2))}
+.tsn-inner{height:var(--header-height);display:flex;align-items:center;gap:40px}
+.tsn .nav-logo-img{height:var(--nav-logo-h)}
 
 /* Pinned right now that the contact cluster (formerly here, right of the
    links) has moved to the footer. */
 .tsn-links{display:flex;align-items:center;gap:32px;margin-left:auto}
-.tsn-link{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:15px;font-weight:500;color:var(--ink);padding:8px 0;transition:color .16s;white-space:nowrap;cursor:pointer;background:none;border:none}
+.tsn-link{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:var(--nav-link-size);font-weight:500;color:var(--ink);padding:8px 0;transition:color .16s;white-space:nowrap;cursor:pointer;background:none;border:none}
 .tsn-link:hover,.tsn-link.open{color:var(--blue)}
 .tsn-link .chev{transition:transform .22s;stroke:currentColor}
 .tsn-link.open .chev{transform:rotate(180deg)}
@@ -19,26 +20,26 @@
 
 /* the Courses mega panel reuses nm2-* styles — just pushed below the sub-nav.
    Matches .tsn-inner's height at each breakpoint so it never overlaps the header. */
-.nm2-menu--sub{top:76px}
-@media(max-width:767px){.nm2-menu--sub{top:64px}}
+.nm2-menu--sub{top:var(--header-height)}
+@media(max-width:767px){.nm2-menu--sub{top:var(--header-height-mobile)}}
 
 @media(max-width:1199px){
   .tsn-inner{gap:24px}
   .tsn-links{gap:24px}
 }
 @media(max-width:767px){
-  .tsn-inner{height:64px;gap:16px}
+  .tsn-inner{height:var(--header-height-mobile);gap:16px}
   .tsn-links{gap:18px;overflow-x:auto;scrollbar-width:none}
   .tsn-links::-webkit-scrollbar{display:none}
 }
 
 /* ── SKILLSTREAM SERVICES STRIP ───────────────────────────────────────────── */
-.tsv{background:#fff;border-top:1px solid var(--bdrH);border-bottom:1px solid var(--bdr);padding:72px 5% 66px}
+.tsv{background:#fff;border-top:1px solid var(--bdrH);border-bottom:1px solid var(--bdr);padding:72px max(5%,calc((100% - var(--layout-max-width))/2)) 66px}
 .tsv-hdr{text-align:center;max-width:640px;margin:0 auto}
 .tsv-hdr .sec-tag{justify-content:center}
 .tsv-hdr .sec-sub{margin:0 auto;text-align:center}
 .tsv-cta-row{display:flex;justify-content:center;margin-top:24px}
-.tsv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:48px;max-width:1200px;margin-left:auto;margin-right:auto}
+.tsv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:48px}
 .tsv-card{display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 14px 24px;border-radius:var(--rl);border:1px solid transparent;background:transparent;cursor:pointer;font-family:var(--font-body);
   transition:border-color .18s ease-out,background-color .18s ease-out,transform .18s ease-out;
 }
@@ -49,16 +50,21 @@
    border+background): reset.css turns off the UA default with
    button:focus{outline:none} sitewide, so it's restored here explicitly. */
 .tsv-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.tsv-ic{width:66px;height:66px;border-radius:50%;background:var(--cream);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;color:var(--navy);flex-shrink:0;
-  transition:border-color .18s ease-out,background-color .18s ease-out,color .18s ease-out,transform .18s ease-out;
+/* tsv-ic-wrap is the fixed-size positioning box; tsv-ic-bg is the motion
+   layoutId layer (background/border, slides between tabs); tsv-ic is just
+   the icon itself, stacked on top and transform-only so JS-driven hover
+   scale/lift never fights the layoutId's own transform. */
+.tsv-ic-wrap{position:relative;width:66px;height:66px;flex-shrink:0}
+.tsv-ic-bg{position:absolute;inset:0;border-radius:50%;background:#fff;border:1px solid var(--gold);
+  transition:background-color .18s ease-out,border-color .18s ease-out;
 }
-.tsv-card:hover .tsv-ic,.tsv-card:focus-visible .tsv-ic{background:var(--bp);border-color:var(--bb);color:var(--blue);transform:scale(1.05)}
-.tsv-card.active .tsv-ic{background:#fff;color:var(--gold3);border-color:var(--gold)}
-/* Confirming motion when a tab becomes the active one: a brief scale
-   settle on its icon. Runs once per activation (animation, not a :hover
-   transition) so it plays even though it's operated via click/keyboard,
-   not a pointer that could stay hovering. */
-.tsv-card.active .tsv-ic{animation:tsvIconSettle .3s cubic-bezier(.34,1.56,.64,1)}
+.tsv-ic{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--navy)}
+.tsv-card:not(.active) .tsv-ic-wrap::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--cream);border:1px solid var(--bdr);
+  transition:border-color .18s ease-out,background-color .18s ease-out,color .18s ease-out;
+}
+.tsv-card:hover .tsv-ic,.tsv-card:focus-visible .tsv-ic{color:var(--blue)}
+.tsv-card:hover:not(.active) .tsv-ic-wrap::before,.tsv-card:focus-visible:not(.active) .tsv-ic-wrap::before{background:var(--bp);border-color:var(--bb)}
+.tsv-card.active .tsv-ic{color:var(--gold3)}
 .tsv-ic svg{stroke:currentColor}
 .tsv-name{font-size:13.5px;font-weight:600;color:var(--blue);text-align:center;line-height:1.4}
 .tsv-card.active .tsv-name{color:var(--gold3)}
@@ -87,7 +93,6 @@
 .tsv-detail-ic svg{stroke:currentColor}
 .tsv-detail-title{font-family:var(--font-display);font-weight:500;font-size:24px;color:var(--navy);margin:0 0 8px}
 .tsv-detail-desc{font-family:var(--font-body);font-size:14.5px;line-height:1.7;color:var(--muted);margin:0}
-@keyframes tsvIconSettle{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 @media(max-width:600px){.tsv-detail{flex-direction:column;padding:24px;gap:14px}}
 
 @media(prefers-reduced-motion:reduce){
@@ -96,8 +101,7 @@
      query doesn't change how CSS specificity ties are broken -- a
      bare .tsv-card here would lose to .tsv-card.active elsewhere in
      the file regardless of this block coming later. */
-  .tsv-card,.tsv-card.active,.tsv-ic,.tsv-card.active .tsv-ic,.tsv-detail{transition:none!important;animation:none!important}
+  .tsv-card,.tsv-card.active,.tsv-ic-bg,.tsv-ic-wrap::before,.tsv-detail{transition:none!important;animation:none!important}
   .tsv-card:hover,.tsv-card:focus-visible,.tsv-card.active:hover,.tsv-card.active:focus-visible{transform:none!important}
-  .tsv-card:hover .tsv-ic,.tsv-card:focus-visible .tsv-ic{transform:none!important}
   .tsv-detail{transform:none!important}
 }

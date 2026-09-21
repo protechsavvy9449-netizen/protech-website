@@ -1,11 +1,14 @@
 ﻿
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate, useLocation, useParams } from "react-router-dom";
+import { motion, useReducedMotion } from "motion/react";
+import { GraduationCap, Presentation, CloudSync, ClipboardCheck, TaskList, GitBranch } from "iconoir-react";
 import "./styles/index.css";
 import FloatingActions from "./components/FloatingActions";
 import { routes, routePatterns } from "./config/routes";
 import CategoryPage from "./features/gifting/pages/CategoryPage";
 import ProductDetailPage from "./features/gifting/pages/ProductDetailPage";
+import BrandingMethodsPage from "./features/gifting/pages/BrandingMethodsPage";
 import { GiftNav } from "./features/gifting/components/GiftNav";
 import { GiftFooter } from "./features/gifting/components/GiftFooter";
 import { getCourse, listCourses, routeSlugFor, REMOVED_COURSE_SLUGS } from "./data/courses";
@@ -17,13 +20,29 @@ import FormStatus from "./components/ui/FormStatus";
 import Testimonials from "./components/Testimonials";
 import { SiteFooter } from "./components/SiteFooter";
 import { TRAINING_FOOTER } from "./config/footer";
-import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, CONTACT_EMAIL, GIFTING_PHONE } from "./config/contact";
+import {
+  CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, CONTACT_EMAIL, GIFTING_PHONE,
+  TRAINING_PHONE, CONTACT_EMAIL_GIFTING_CORPORATE, CONTACT_EMAIL_GENERAL,
+  CONTACT_EMAIL_SUPPORT, COMPANY_ADDRESS, COMPANY_ADDRESS_MAPS_URL,
+} from "./config/contact";
+import ContactForm from "./components/ContactForm";
 import { site } from "./config/site";
 import { JsonLd } from "./components/JsonLd";
 import Breadcrumb from "./components/ui/Breadcrumb";
-import { CalendarIcon, ImageSlotIcon } from "./components/ui/icons";
+import { CalendarIcon } from "./components/ui/icons";
 import { BLOG_SECTIONS, getBlogSection } from "./config/blog";
-import { usePostsByCategory, usePostBySlug } from "./hooks/usePosts";
+import { usePostBySlug } from "./hooks/usePosts";
+import { getPosts } from "./lib/posts";
+import CategorySection from "./components/blog/CategorySection";
+import PostCard from "./components/blog/PostCard";
+import NewsletterCta from "./components/blog/NewsletterCta";
+import { LinkedInIcon as BlogLinkedInIcon, LinkIcon, ClockIcon as BlogClockIcon, WhatsAppIcon } from "./components/ui/icons";
+import { useDocumentMeta } from "./hooks/useDocumentMeta";
+import { FaqAccordion } from "./components/FaqAccordion";
+import { LegalLayout } from "./components/LegalLayout";
+import { COMPANY_SECTIONS } from "./data/company";
+import { faqTraining } from "./data/faqTraining";
+import { faqGifting } from "./data/faqGifting";
 
 const SITE_ORIGIN = "https://protechsavvy.com";
 
@@ -70,15 +89,17 @@ const IcMon = ({ s = 18 }) => <Ic size={s} d={<><rect x="2" y="3" width="20" hei
 const IcZap = ({ s = 16 }) => <Ic size={s} d={<path d="M13 2L3 14h9l-1 8 10-12h-9z"/>} />;
 const IcEdit = ({ s = 20 }) => <Ic size={s} d={<><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></>} />;
 const IcHeart = ({ s = 20 }) => <Ic size={s} d={<><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></>} />;
+const IcCalendar = ({ s = 14 }) => <Ic size={s} d={<><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></>} />;
+const IcUserSmall = ({ s = 14 }) => <Ic size={s} d={<><circle cx="12" cy="8" r="4"/><path d="M4 21v-1.5c0-3 3.6-5 8-5s8 2 8 5V21"/></>} />;
 
 /* ─── TRAINING SUB-NAV + SKILLSTREAM STYLES ──────────────────────────────── */
 
 /* ─── ABOUT NAV DROPDOWN ──────────────────────────────────────────────────── */
 const ABOUT_NAV_ITEMS = [
-  { label: "Company", go: "careers" },
+  { label: "Company", go: "company" },
   { label: "Testimonials", go: "testimonials" },
   { label: "Gallery", go: "careers" },
-  { label: "Contact Us", go: "careers" },
+  { label: "Contact Us", go: "contact" },
   { label: "Careers", go: "careers" },
   { label: "Blog", go: "blog" },
 ];
@@ -277,8 +298,8 @@ const Nav = ({ onNavigate, scrollToForm }) => {
 /* ─── HERO ────────────────────────────────────────────────────────────────── */
 const HERO_STATS = [
   { num: "100+", label: "Corporate Clients" },
-  { num: "10K+", label: "Professionals Trained" },
-  { num: "5+",   label: "Certified Programs" },
+  { num: "10k+", label: "Professionals Trained" },
+  { num: "1k+",   label: "Gifting options" },
 ];
 const HERO_PILLS = ["PMP Certified", "AWS Partner", "ISO Aligned", "AI & Cloud", "Blended Learning", "Custom LMS"];
 
@@ -296,29 +317,13 @@ const Hero = ({ scrollToForm }) => (
         <button className="btn-outline-w" onClick={() => document.getElementById("tr-skillstream")?.scrollIntoView({ behavior: "smooth" })}>Explore Programs</button>
       </div>
     </div>
-    <div className="hero-visual">
-      <div className="hero-card-main">
-        <div className="hc-label">Our Impact at a Glance</div>
-        <div className="hs-grid">
-          {HERO_STATS.map(({ num, label }) => (
-            <div key={label} className="hs-item">
-              <div className="hs-num" style={{ color: "var(--gold2)" }}>{num}</div>
-              <div className="hs-label">{label}</div>
-            </div>
-          ))}
-        </div>
-        <div className="hero-tags">
-          {HERO_PILLS.map(p => <span key={p} className="hero-tag">{p}</span>)}
-        </div>
-      </div>
-    </div>
   </section>
 );
 
 /* ─── STATS BAR ───────────────────────────────────────────────────────────── */
 const StatsBar = () => (
   <div className="stats-bar">
-    {[["100", "+", "Corporate Clients"], ["10", "K+", "Professionals Trained"], ["5", "+", "Certified Programs"]].map(([n, s, l]) => (
+    {[["50", "+", "Corporate Clients"], ["5", "K+", "Professionals Trained"], ["8", "hr", "Turnaround Time"]].map(([n, s, l]) => (
       <div key={l} className="stat-item">
         <div className="stat-num">{n}<span>{s}</span></div>
         <div className="stat-label">{l}</div>
@@ -492,9 +497,23 @@ const ProposalForm = ({ formRef }) => {
 };
 
 /* ─── FOOTER ──────────────────────────────────────────────────────────────── */
-const Footer = ({ onNavigate }) => (
-  <SiteFooter navigate={onNavigate} config={TRAINING_FOOTER} />
+const Footer = ({ onNavigate, config = TRAINING_FOOTER }) => (
+  <SiteFooter navigate={onNavigate} config={config} />
 );
+
+const HOME_FOOTER = {
+  ...TRAINING_FOOTER,
+  email: "info@protechsavvy.com",
+  quickLinks: [
+    { label: "Training Catalog", go: "catalog" },
+    { label: "Gifting", go: "gifting" },
+    { label: "Company", go: "company" },
+    { label: "Testimonials", go: "testimonials" },
+    { label: "Careers", go: "careers" },
+    { label: "Contact Us", go: "contact" },
+    { label: "Blog", go: "blog" },
+  ],
+};
 
 /* ════════════════════════════════════════════════════════════════════════════
    HOME PAGE V2 — structure modeled on 4syz.com, rebuilt in the navy/gold/blue
@@ -549,9 +568,9 @@ const HeroV2 = ({ navigate, scrollToForm }) => (
       </div>
       <div className="hv-trust">
         <span className="hv-trust-lbl">Trusted by</span>
-        <span className="hv-trust-item"><b>100+</b> Corporate Clients</span>
+        <span className="hv-trust-item"><b>50+</b> Corporate Clients</span>
         <span className="hv-trust-sep" />
-        <span className="hv-trust-item"><b>10K+</b> Professionals Trained</span>
+        <span className="hv-trust-item"><b>5k+</b> Professionals Trained</span>
       </div>
     </div>
 
@@ -599,21 +618,19 @@ const BrandArch = () => (
       </div>
       <div className="hv-brand-grid">
         <div className="hv-bcard parent">
-          <div className="hv-bcard-tag">✦ Parent Brand · Single Point of Accountability</div>
+          <div className="hv-bcard-tag">✦ One Partner · Multiple Solutions</div>
           <h3>ProTechSavvy</h3>
           <div className="hv-bcard-sub">Unified Learning &amp; Gifting</div>
           <p>The brand that orchestrates it all. Professional, reliable and outcome-driven — one contract, one SLA, one team answerable for everything.</p>
           <span className="hv-bcard-mono">PS</span>
         </div>
         <div className="hv-bcard train">
-          <div className="hv-bcard-tag">Vertical 01 · Learning</div>
           <h3>Training</h3>
           <div className="hv-bcard-sub">Programs · Workshops</div>
           <p>Customised induction, project-based and new-age technology programs, delivered by expert industry practitioners.</p>
           <span className="hv-bcard-mono">T</span>
         </div>
         <div className="hv-bcard gift">
-          <div className="hv-bcard-tag">Vertical 02 · Gifting</div>
           <h3>Gifting</h3>
           <div className="hv-bcard-sub">Hampers · Merchandise · Festive</div>
           <p>Premium bulk corporate gifting — curated hampers, branded merchandise and festive collections, sourced direct from manufacturers.</p>
@@ -653,7 +670,7 @@ const HV_SERVICES = [
     features: [
       { t: "50,000+ Products Curated", d: "Apparel, tech, drinkware, bags and stationery from trusted brands." },
       { t: "Full Custom Branding", d: "Logo and message customisation on every item, at any volume." },
-      { t: "Direct-from-Manufacturer", d: "Bulk pricing backed by direct brand tie-ups — save up to 70%." },
+      { t: "Direct-from-Manufacturer", d: "Bulk pricing backed by direct brand tie-ups" },
       { t: "100% On-Time Delivery", d: "Reliable dispatch, every time." },
     ],
     cta: { label: "Browse the Gifting Marketplace", go: "gifting" },
@@ -725,9 +742,9 @@ const ServicesTabs = ({ navigate, scrollToForm }) => {
 
 /* ─── 8. WHY V2 ────────────────────────────────────────────────────────────── */
 const HV_WHY_STATS = [
-  { num: "100+", lbl: "Corporate Clients" },
-  { num: "10K+", lbl: "Professionals Trained" },
-  { num: "24hr", lbl: "Proposal Turnaround" },
+  { num: "50+", lbl: "Corporate Clients" },
+  { num: "5k+", lbl: "Professionals Trained" },
+  { num: "8hr", lbl: "Proposal Turnaround" },
 ];
 const HV_WHY_POINTS = [
   { t: "One Partner, Zero Juggling", d: "Training and gifting — one team, one SLA. No more vendor chaos across your L&D and admin calendar." },
@@ -871,7 +888,7 @@ const HomePage = ({ navigate }) => {
       <HowItWorks />
       <Testimonials limit={6} />
       <ProposalForm formRef={formRef} />
-      <Footer onNavigate={navigate} />
+      <Footer onNavigate={navigate} config={HOME_FOOTER} />
     </>
   );
 };
@@ -1013,8 +1030,8 @@ const Chrome = ({ children, crumbDomain, crumbName, onBack, navigate, scrollToEn
         ProTechSavvy
       </button>
       <div className="cd-nav-right">
-        <button className="cd-back" onClick={() => navigate?.("catalog")}>
-          <IcChevD s={16} style={{ transform: "rotate(90deg)" }} /> All Programs
+        <button className="cd-back" onClick={() => navigate?.("catalog")} aria-label="All Programs">
+          <IcChevD s={16} style={{ transform: "rotate(90deg)" }} /> <span>All Programs</span>
         </button>
         <button className="cd-enq-btn" onClick={scrollToEnq}>Enquire Now</button>
       </div>
@@ -2011,27 +2028,27 @@ const TrainingSubNav = ({ onNavigate }) => {
 
 const TSV_ITEMS = [
   {
-    name: "Corporate Training", ic: <IcCorpTrain />,
+    name: "Corporate Training", ic: <GraduationCap strokeWidth={1.5} />,
     desc: "Empower your workforce with customized, instructor-led training designed for today's business needs. We deliver practical, industry-focused programs that improve skills, productivity, and performance.",
   },
   {
-    name: "Professional Upskilling", ic: <IcLateral />,
+    name: "Professional Upskilling", ic: <Presentation strokeWidth={1.5} />,
     desc: "Help experienced professionals stay ahead with advanced technical training and emerging technologies. Build expertise, enhance capabilities, and accelerate career growth.",
   },
   {
-    name: "Cloud Labs", ic: <IcCloudLab />,
+    name: "Cloud Labs", ic: <CloudSync strokeWidth={1.5} />,
     desc: "Gain hands-on experience through secure cloud-based lab environments that simulate real-world scenarios. Learn by doing with guided exercises and practical projects.",
   },
   {
-    name: "Skill Assessments", ic: <IcAssess />,
+    name: "Skill Assessments", ic: <ClipboardCheck strokeWidth={1.5} />,
     desc: "Measure technical proficiency with comprehensive assessments tailored to your organization's requirements. Identify skill gaps and make data-driven training decisions.",
   },
   {
-    name: "Project-Based Training", ic: <IcProjectTr />,
+    name: "Project-Based Training", ic: <TaskList strokeWidth={1.5} />,
     desc: "Bridge the gap between learning and implementation through real-world projects and industry use cases. Develop practical experience while working on business-relevant solutions.",
   },
   {
-    name: "Train & Transition", ic: <IcTransition />,
+    name: "Train & Transition", ic: <GitBranch strokeWidth={1.5} />,
     desc: "Prepare talent for seamless workplace integration through structured training aligned with industry expectations. Enable professionals to contribute confidently from day one.",
   },
 ];
@@ -2042,6 +2059,7 @@ const TSV_PANEL_ID = (i) => `tsv-panel-${i}`;
 const TrainingServices = ({ scrollToForm }) => {
   const [active, setActive] = useState(0);
   const tabRefs = useRef([]);
+  const reduceMotion = useReducedMotion();
 
   const focusTab = (i) => tabRefs.current[i]?.focus();
 
@@ -2082,7 +2100,23 @@ const TrainingServices = ({ scrollToForm }) => {
             onClick={() => setActive(i)}
             onKeyDown={(e) => onTabKeyDown(e, i)}
           >
-            <span className="tsv-ic">{s.ic}</span>
+            <span className="tsv-ic-wrap">
+              {i === active && (
+                <motion.span
+                  className="tsv-ic-bg"
+                  layoutId={reduceMotion ? undefined : "tsv-ic-bg"}
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              <motion.span
+                className="tsv-ic"
+                whileHover={reduceMotion ? undefined : { scale: 1.06, y: -2 }}
+                whileFocus={reduceMotion ? undefined : { scale: 1.06, y: -2 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+              >
+                {s.ic}
+              </motion.span>
+            </span>
             <span className="tsv-name">{s.name}</span>
           </button>
         ))}
@@ -2098,7 +2132,19 @@ const TrainingServices = ({ scrollToForm }) => {
             aria-hidden={i !== active}
             className={`tsv-detail ${i === active ? "active" : ""}`}
           >
-            <div className="tsv-detail-ic">{s.ic}</div>
+            {i === active ? (
+              <motion.div
+                key={active}
+                className="tsv-detail-ic"
+                initial={reduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.04, duration: 0.18, ease: "easeOut" }}
+              >
+                {s.ic}
+              </motion.div>
+            ) : (
+              <div className="tsv-detail-ic">{s.ic}</div>
+            )}
             <div>
               <h3 className="tsv-detail-title">{s.name}</h3>
               <p className="tsv-detail-desc">{s.desc}</p>
@@ -2130,6 +2176,7 @@ const TrainingPage = ({ navigate }) => {
       <WhyUs />
       <CtaBanner scrollToForm={scrollToForm} />
       <ProposalForm formRef={formRef} />
+      <BlogHub navigate={navigate} only="training" onRequestProposal={scrollToForm} />
       <Footer onNavigate={navigate} />
     </>
   );
@@ -2362,11 +2409,6 @@ const CareersPage = ({ navigate }) => {
           </div>
           <h1>Build the Future of <em>Corporate Learning</em><br />and Gifting With Us</h1>
           <p>We're one of the fastest-growing B2B training and gifting platforms. We're always looking for talented, committed trainers, consultants, and operators to join us — full-time, freelance, or project-based.</p>
-          <div className="cr-hero-stats">
-            <div><div className="cr-hstat-num">100+</div><div className="cr-hstat-label">Corporate Clients</div></div>
-            <div><div className="cr-hstat-num">3</div><div className="cr-hstat-label">Markets Served</div></div>
-            <div><div className="cr-hstat-num">{JOB_OPENINGS.length}</div><div className="cr-hstat-label">Open Roles</div></div>
-          </div>
         </div>
       </section>
 
@@ -2507,36 +2549,313 @@ const CareersPage = ({ navigate }) => {
    Webinars, workshops, and curated course lists — matches protech-savvy.com/skillstream
    ════════════════════════════════════════════════════════════════════════════ */
 
+// Each session's `date`/`endDate` are ISO strings (date only, no time — the
+// old posters never printed a timezone, so we don't invent one) compared
+// against Date.now() at render time to decide upcoming vs. past; nothing
+// here is a static "status" flag. `registerUrl` is present only where the
+// old site gave us a verified form link — never guessed.
 const SS_WEBINARS = [
   {
+    id: "master-emotional-intelligence-women",
     tag: "Webinar", title: "Master Emotional Intelligence", sub: "An Exclusive Webinar for Women",
     desc: "A focused session on building emotional intelligence for growth, leadership, and innovation in the workplace.",
-    action: "Know More", icon: <IcHeart s={30} />, grad: "linear-gradient(135deg,#B8924A,#8A6A2E)",
+    icon: <IcHeart s={30} />, grad: "linear-gradient(135deg,#B8924A,#8A6A2E)",
+    date: "2025-03-06", startTime: "11:00 AM", endTime: "12:30 PM",
+    speaker: { name: "Ammita", role: null },
+    posterImage: "/assets/skillstream/emotional-intelligence-women.jpg",
+    posterCardImage: "/assets/skillstream/card/emotional-intelligence-women.jpg",
+    posterAlt: "Event poster: Master Emotional Intelligence for Growth & Resilience, an exclusive Women's Day webinar with speaker Ammita, Thursday 6th March 2025, 11:00am–12:30pm.",
+    whatsInStore: [
+      "Understand the 5 key elements of Emotional Intelligence",
+      "Engage in interactive discussions, case studies, and self-assessments",
+      "Discover how to use EQ for better communication, leadership, and decision-making",
+      "Get practical strategies to strengthen self-awareness, empathy, and influence",
+    ],
+    targetAudience: "Women professionals across all levels looking to grow, lead, and thrive in today's dynamic workplace",
+    registerUrl: "https://forms.office.com/Pages/ResponsePage.aspx?id=B8PAPH5w10CCVn1H8MLzYDwMUo__JphJnUJ4QM7yfYxUMzdHWkRCUVNGSUVDVzBJUTA5TkRTTFcyRi4u",
+    videoUrl: null,
   },
   {
+    id: "automating-kubernetes-terraform",
     tag: "Workshop", title: "Automating Kubernetes Infrastructure", sub: "with Terraform",
     desc: "Hands-on session for professionals looking to upskill or reskill in cloud-native infrastructure automation.",
-    action: "Know More", icon: <IcCloudLab s={30} />, grad: "linear-gradient(135deg,var(--blue),var(--navy2))",
+    icon: <IcCloudLab s={30} />, grad: "linear-gradient(135deg,var(--blue),var(--navy2))",
+    date: "2025-03-07", startTime: "11:00 AM", endTime: "12:30 PM",
+    speaker: { name: "Chaitanya", role: null },
+    posterImage: "/assets/skillstream/kubernetes-terraform.jpg",
+    posterCardImage: "/assets/skillstream/card/kubernetes-terraform.jpg",
+    posterAlt: "Event poster: Live Webinar, Automating Kubernetes Infrastructure with Terraform, with speaker Chaitanya, 7th March 2025, 11:00am–12:30pm.",
+    whatsInStore: [
+      "Implement Terraform scripts to create, modify, and scale Kubernetes resources",
+      "Master best practices for managing state files, remote storage (e.g., S3), and team collaboration",
+      "Modularize Terraform configurations for better reusability and maintainability",
+      "Enhance security with best practices for managing Kubernetes using Terraform",
+      "Leverage Helm to automate application deployments on Kubernetes via Terraform",
+      "Gain confidence in extending Terraform for real-world use cases",
+    ],
+    targetAudience: null,
+    registerUrl: "https://forms.office.com/r/mMxMN8F2Cj",
+    videoUrl: null,
   },
   {
+    id: "power-bi-data-visualization",
     tag: "Recording", title: "The Power of Data Visualization", sub: "with Power BI",
     desc: "Explore how Power BI turns raw data into decisions — for analysts and business teams exploring its potential.",
-    action: "View Recording", icon: <IcMon s={30} />, grad: "linear-gradient(135deg,#1A3560,#0B1E3D)",
+    icon: <IcMon s={30} />, grad: "linear-gradient(135deg,#1A3560,#0B1E3D)",
+    date: "2025-02-20", startTime: "11:00 AM", endTime: null,
+    speaker: { name: "Karthik", role: "Power BI" },
+    posterImage: "/assets/skillstream/power-bi-data-visualization.jpg",
+    posterCardImage: "/assets/skillstream/card/power-bi-data-visualization.jpg",
+    posterAlt: "Event poster: Live SkillStream, Power of Data Visualization with Power BI, with speaker Karthik, Thursday 20 Feb 2025, 11:00am.",
+    whatsInStore: [],
+    targetAudience: null,
+    registerUrl: undefined,
+    videoUrl: "https://youtu.be/DyEuxMyhgpU?si=_PlwehJsrAYbqA1q",
   },
   {
+    id: "generative-ai-business",
     tag: "Recording", title: "Leveraging Generative AI", sub: "to Enhance Your Business",
     desc: "A look at GenAI's transformative potential and a practical path to adoption inside your organisation.",
-    action: "View Recording", icon: <IcZap s={30} />, grad: "linear-gradient(135deg,#4D7CFF,#0052FF)",
+    icon: <IcZap s={30} />, grad: "linear-gradient(135deg,#4D7CFF,#0052FF)",
+    date: "2025-01-22", startTime: "11:00 AM", endTime: null,
+    // Name read off the poster graphic only (old site has no page-text
+    // source for it) — unverified against any other record. Also unknown
+    // whether this is the same person as "Chaitanya" on the
+    // automating-kubernetes-terraform session above: that poster gives only
+    // a first name, so identity can't be confirmed either way.
+    speaker: { name: "Chaitanya Bailey", role: null },
+    posterImage: "/assets/skillstream/generative-ai-business.jpg",
+    posterCardImage: "/assets/skillstream/card/generative-ai-business.jpg",
+    posterAlt: "Event poster: SkillStream, Leveraging Generative AI to Enhance Your Business, with speaker Chaitanya Bailey, 22nd Jan 2025, 11:00am.",
+    whatsInStore: [],
+    targetAudience: null,
+    registerUrl: undefined,
+    videoUrl: "https://youtu.be/vya_ov5KnHQ",
   },
 ];
+
+/** Session dates are ISO date-only strings (no time/timezone — the old
+ *  posters never printed one), so "future" just means later than today. */
+const isSessionFuture = (w) => Boolean(w.date) && new Date(w.date).getTime() > Date.now();
+
+/** Given a session, decide which single CTA it gets: a recording link
+ *  always wins if present, then a future date offers registration,
+ *  otherwise it's a past session with no video — "Know More" only, no
+ *  register/recording link to show. */
+const sessionCta = (w) => {
+  if (w.videoUrl) return "recording";
+  if (isSessionFuture(w) && w.registerUrl) return "register";
+  return "info";
+};
+const SS_CTA_LABEL = { recording: "View Recording", register: "Register Now", info: "Know More" };
 
 const SS_USEFUL_COURSES = ["Cloud Computing", "Snowflake", "Google Cloud Architect", "Google Cloud Data Engineer", "OpenStack", "Terraform", "Serverless"];
 const SS_POPULAR_COURSES = ["Big Data / Hadoop", "Apache Spark & Kafka", "Power BI", "Tableau", "Business Analytics", "Kubernetes"];
 
+/** "https://youtu.be/ID?si=..." / "https://www.youtube.com/watch?v=ID" ->
+ *  privacy-enhanced embed src on youtube-nocookie.com, or null if the URL
+ *  isn't a recognizable YouTube link (so callers can fall back to a plain
+ *  "watch on YouTube" link instead of a broken embed). */
+const youtubeEmbedSrc = (url) => {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    let id = null;
+    if (u.hostname === "youtu.be") id = u.pathname.slice(1);
+    else if (u.hostname.includes("youtube.com")) id = u.searchParams.get("v");
+    return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+  } catch {
+    return null;
+  }
+};
+
+const SS_DATE_FMT = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+const SessionDetailModal = ({ session: w, onClose, triggerRef }) => {
+  const panelRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const cta = sessionCta(w);
+  const isFuture = isSessionFuture(w);
+  const embedSrc = youtubeEmbedSrc(w.videoUrl);
+
+  // Body scroll lock while open, matching MobileNav's pattern.
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prevOverflow; };
+  }, []);
+
+  // Escape to close + focus trap, matching MobileNav's pattern. Returns
+  // focus to whatever card opened the modal on close/unmount.
+  useEffect(() => {
+    const panel = panelRef.current;
+    const focusable = () =>
+      panel
+        ? [...panel.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        : [];
+
+    (closeBtnRef.current ?? focusable()[0])?.focus();
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      triggerRef?.current?.focus();
+    };
+  }, [onClose, triggerRef]);
+
+  const titleId = `ss-modal-title-${w.id}`;
+
+  return (
+    <>
+      <div className="ss-modal-overlay" onClick={onClose} />
+      <div
+        className="ss-modal"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
+        <div className="ss-modal-hdr" style={{ background: w.grad }}>
+          <span className="ss-wcard-badge ss-modal-badge">{w.tag}</span>
+          <button ref={closeBtnRef} className="ss-modal-close" onClick={onClose} aria-label="Close">
+            <IcX s={16} />
+          </button>
+          <h3 id={titleId}>{w.title}<br />{w.sub}</h3>
+        </div>
+
+        <div className="ss-modal-body">
+          <div className="ss-modal-meta">
+            {w.date && (
+              <span className="ss-modal-meta-item"><IcCalendar s={14} /> {SS_DATE_FMT.format(new Date(w.date))}{w.startTime ? ` · ${w.startTime}${w.endTime ? `–${w.endTime}` : ""}` : ""}</span>
+            )}
+            {w.speaker?.name && (
+              <span className="ss-modal-meta-item"><IcUserSmall s={14} /> {w.speaker.name}{w.speaker.role ? ` · ${w.speaker.role}` : ""}</span>
+            )}
+          </div>
+
+          <p className="ss-modal-desc">{w.desc}</p>
+
+          {w.whatsInStore?.length > 0 && (
+            <div className="ss-modal-block">
+              <h4>What's in Store</h4>
+              <ul className="ss-modal-list">
+                {w.whatsInStore.map((li, i) => <li key={i}>{li}</li>)}
+              </ul>
+            </div>
+          )}
+
+          {w.targetAudience && (
+            <div className="ss-modal-block">
+              <h4>Who Should Attend</h4>
+              <p>{w.targetAudience}</p>
+            </div>
+          )}
+
+          {!isFuture && (
+            <p className="ss-modal-past-note">This session has already taken place.</p>
+          )}
+
+          {embedSrc ? (
+            <div className="ss-modal-video">
+              <iframe
+                src={embedSrc}
+                title={`Recording: ${w.title} ${w.sub}`}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+          ) : w.posterImage && (
+            <img className="ss-modal-poster" src={w.posterImage} alt={w.posterAlt} />
+          )}
+
+          {cta === "recording" && !embedSrc && (
+            <a className="ss-modal-cta" href={w.videoUrl} target="_blank" rel="noopener noreferrer">
+              Watch on YouTube <IcArrow s={13} />
+            </a>
+          )}
+          {cta === "register" && (
+            <a className="ss-modal-cta" href={w.registerUrl} target="_blank" rel="noopener noreferrer">
+              Register Now <IcArrow s={13} />
+            </a>
+          )}
+        </div>
+      </div>
+    </>
+  );
+};
+
+/** One SkillStream card. Shows the session's poster in the card art,
+ *  letterboxed to a fixed aspect-ratio so every card in the row lines up
+ *  regardless of each poster's own aspect ratio — falling back to the
+ *  original gradient+icon treatment if there's no poster or the image
+ *  fails to load. The poster is decorative here (alt=""); its real,
+ *  descriptive alt text lives on the modal's copy of the same image, which
+ *  is what a screen reader user actually wants read out — announcing it
+ *  twice (once per card, again on open) would be redundant. Keeps its own
+ *  trigger ref so the modal can return focus here. */
+const SessionCard = ({ session: w, onOpen }) => {
+  const triggerRef = useRef(null);
+  const cta = sessionCta(w);
+  const open = () => onOpen({ session: w, triggerRef });
+  const [imgFailed, setImgFailed] = useState(false);
+  const showPoster = Boolean(w.posterCardImage) && !imgFailed;
+
+  return (
+    <div
+      ref={triggerRef}
+      className="ss-wcard"
+      onClick={open}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }}
+      role="button"
+      tabIndex={0}
+    >
+      <div className="ss-wcard-art" style={showPoster ? undefined : { background: w.grad }}>
+        {showPoster && (
+          <img
+            className="ss-wcard-poster"
+            src={w.posterCardImage}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onError={() => setImgFailed(true)}
+          />
+        )}
+        <span className="ss-wcard-badge">{w.tag}</span>
+        {!showPoster && w.icon}
+      </div>
+      <div className="ss-wcard-body">
+        <div className="ss-wcard-title">{w.title}<br />{w.sub}</div>
+        <p className="ss-wcard-desc">{w.desc}</p>
+        <span className="ss-wcard-cta">{SS_CTA_LABEL[cta]} <IcArrow s={13} /></span>
+      </div>
+    </div>
+  );
+};
+
 const SkillStreamPage = ({ navigate }) => {
   const formRef = useRef(null);
-  const scrollToForm = useCallback(() => formRef.current?.scrollIntoView({ behavior: "smooth" }), []);
   const goCourse = name => navigate("course", { name });
+  const [activeSession, setActiveSession] = useState(null);
 
   return (
     <div className="ss-page">
@@ -2561,21 +2880,19 @@ const SkillStreamPage = ({ navigate }) => {
           </div>
           <div className="ss-wgrid">
             {SS_WEBINARS.map(w => (
-              <div key={w.title} className="ss-wcard" onClick={scrollToForm} role="button" tabIndex={0}>
-                <div className="ss-wcard-art" style={{ background: w.grad }}>
-                  <span className="ss-wcard-badge">{w.tag}</span>
-                  {w.icon}
-                </div>
-                <div className="ss-wcard-body">
-                  <div className="ss-wcard-title">{w.title}<br />{w.sub}</div>
-                  <p className="ss-wcard-desc">{w.desc}</p>
-                  <span className="ss-wcard-cta">{w.action} <IcArrow s={13} /></span>
-                </div>
-              </div>
+              <SessionCard key={w.id} session={w} onOpen={setActiveSession} />
             ))}
           </div>
         </div>
       </section>
+
+      {activeSession && (
+        <SessionDetailModal
+          session={activeSession.session}
+          triggerRef={activeSession.triggerRef}
+          onClose={() => setActiveSession(null)}
+        />
+      )}
 
       <section className="ss-about">
         <div className="ss-about-inner">
@@ -2814,24 +3131,401 @@ const TestimonialsPage = ({ navigate }) => (
   </div>
 );
 
-/* ─── PLACEHOLDER PAGE (footer links with no dedicated page yet) ─────────── */
-const PLACEHOLDER_COPY = {
-  "printing-methods": { title: "Printing Methods", body: "Details on our branding and printing methods for corporate gifting are coming soon." },
-  terms: { title: "Terms of Use", body: "Our full Terms of Use are being finalised and will be published here shortly." },
-  privacy: { title: "Privacy Policy", body: "Our full Privacy Policy is being finalised and will be published here shortly." },
-};
+/* ─── COMPANY PAGE ────────────────────────────────────────────────────────── */
+const CompanySection = ({ section, navigate }) => (
+  <section className="company-section" id={section.id}>
+    <div className="company-eyebrow">{section.eyebrow}</div>
+    <h2>{section.title}</h2>
+    <p className="company-intro">{section.intro}</p>
+    <div className="company-body">
+      {section.body.map((p, i) => <p key={i}>{p}</p>)}
+    </div>
+    {section.list && (
+      <>
+        <div className="company-list-title">{section.listTitle}</div>
+        <ul className="company-list">
+          {section.list.map((li, i) => <li key={i}>{li}</li>)}
+        </ul>
+      </>
+    )}
+    {section.closingLead && <p style={{ fontSize: 15, lineHeight: 1.8, color: "var(--ink)", maxWidth: 760, marginBottom: 16 }}>{section.closingLead}</p>}
+    {section.proofQuote && (
+      <div className="company-proof">
+        <div className="company-proof-quote">{section.proofQuote}</div>
+        <p>{section.proofBody}</p>
+      </div>
+    )}
+    {section.extraBody && (
+      <div className="company-body">
+        {section.extraBody.map((p, i) => <p key={i}>{p}</p>)}
+      </div>
+    )}
+    {section.closingQuote && <div className="company-proof-quote" style={{ maxWidth: 760 }}>{section.closingQuote}</div>}
+    <p className="company-closing">{section.closingLine}</p>
+    <button
+      className="company-cta"
+      onClick={() => navigate("home", { anchor: "form-section" })}
+    >
+      {section.ctaLabel} <IcArrow s={15} />
+    </button>
+  </section>
+);
 
-const PlaceholderPage = ({ navigate, slug }) => {
-  const copy = PLACEHOLDER_COPY[slug] ?? { title: "Coming Soon", body: "This page is coming soon." };
+const CompanyPage = ({ navigate }) => {
+  useDocumentMeta({
+    title: "Company — ProTechSavvy",
+    description: "ProTechSavvy runs two B2B lines — corporate training and corporate gifting — for enterprise clients across India, the Middle East, the UK and Europe.",
+  });
+
   return (
     <div className="ab-page">
       <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
       <section className="ab-hero">
         <div className="ab-hero-inner">
-          <h1>{copy.title}</h1>
-          <p>{copy.body}</p>
+          <h1>The Company <em>Behind Both Lines</em></h1>
+          <p>ProTechSavvy runs two B2B businesses — corporate training and corporate gifting — each built the same way: no off-the-shelf catalogue, no generic delivery.</p>
         </div>
       </section>
+      {COMPANY_SECTIONS.map((section) => (
+        <CompanySection key={section.id} section={section} navigate={navigate} />
+      ))}
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+};
+
+/* ─── CONTACT US ──────────────────────────────────────────────────────────── */
+const IcPin = ({ s = 15 }) => <Ic size={s} d={<><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0116 0z"/><circle cx="12" cy="10" r="3"/></>} />;
+
+const ContactPage = ({ navigate }) => {
+  useDocumentMeta({
+    title: "Contact Us — ProTechSavvy",
+    description: "Get in touch with ProTechSavvy for training, corporate gifting, general enquiries or support — phone, email and office address.",
+  });
+
+  return (
+    <div className="ab-page">
+      <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
+      <section className="ab-hero">
+        <div className="ab-hero-inner">
+          <Breadcrumb items={[{ label: "Home", href: routes.home() }, { label: "Contact Us" }]} />
+          <h1>Get in <em>Touch</em></h1>
+          <p>Training, corporate gifting, or something else entirely — tell us what you need and we'll route it to the right team.</p>
+        </div>
+      </section>
+
+      <section className="contact-sec">
+        <div className="contact-card">
+          <div className="contact-info">
+            <div className="contact-info-inner">
+              <h2>Contact Details</h2>
+              <p>We reply within 24 business hours.</p>
+
+              <div className="contact-block">
+                <div className="contact-block-label">Office</div>
+                <div className="contact-line">
+                  <span className="contact-line-ic"><IcPin s={15} /></span>
+                  <span className="contact-line-text contact-line-addr">
+                    <a href={COMPANY_ADDRESS_MAPS_URL} target="_blank" rel="noopener noreferrer">
+                      {COMPANY_ADDRESS}
+                    </a>
+                  </span>
+                </div>
+              </div>
+
+              <div className="contact-block">
+                <div className="contact-block-label">Phone</div>
+                <div className="contact-line">
+                  <span className="contact-line-ic"><IcPhone s={14} /></span>
+                  <span className="contact-line-text">
+                    <span className="contact-line-lbl">India</span>
+                    <a href={TRAINING_PHONE.india.href}>{TRAINING_PHONE.india.display}</a>
+                  </span>
+                </div>
+                <div className="contact-line">
+                  <span className="contact-line-ic"><IcGlobe s={14} /></span>
+                  <span className="contact-line-text">
+                    <span className="contact-line-lbl">International</span>
+                    <a href={TRAINING_PHONE.international.href}>{TRAINING_PHONE.international.display}</a>
+                  </span>
+                </div>
+              </div>
+
+              <div className="contact-block">
+                <div className="contact-block-label">Email</div>
+                <div className="contact-line">
+                  <span className="contact-line-ic"><Ic size={14} d={<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></>} /></span>
+                  <span className="contact-line-text">
+                    <span className="contact-line-lbl">Training / Courses</span>
+                    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                  </span>
+                </div>
+                <div className="contact-line">
+                  <span className="contact-line-ic"><IcGift s={14} /></span>
+                  <span className="contact-line-text">
+                    <span className="contact-line-lbl">Corporate Gifting</span>
+                    <a href={`mailto:${CONTACT_EMAIL_GIFTING_CORPORATE}`}>{CONTACT_EMAIL_GIFTING_CORPORATE}</a>
+                  </span>
+                </div>
+                <div className="contact-line">
+                  <span className="contact-line-ic"><Ic size={14} d={<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></>} /></span>
+                  <span className="contact-line-text">
+                    <span className="contact-line-lbl">General Enquiries</span>
+                    <a href={`mailto:${CONTACT_EMAIL_GENERAL}`}>{CONTACT_EMAIL_GENERAL}</a>
+                  </span>
+                </div>
+                <div className="contact-line">
+                  <span className="contact-line-ic"><IcLock s={14} /></span>
+                  <span className="contact-line-text">
+                    <span className="contact-line-lbl">Grievances / Legal / Support</span>
+                    <a href={`mailto:${CONTACT_EMAIL_SUPPORT}`}>{CONTACT_EMAIL_SUPPORT}</a>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="contact-form-panel">
+            <h3>Send Us a Message</h3>
+            <ContactForm />
+          </div>
+        </div>
+      </section>
+
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+};
+
+/* ─── FAQ PAGES ───────────────────────────────────────────────────────────── */
+const faqPageJsonLd = (items) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+});
+
+const TrainingFaqPage = ({ navigate }) => {
+  useDocumentMeta({
+    title: "Training FAQs — ProTechSavvy",
+    description: "Answers to common questions about ProTechSavvy's corporate training programs — industries, delivery formats, proposals, and how we measure impact.",
+  });
+
+  return (
+    <div className="ab-page">
+      <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
+      <JsonLd data={faqPageJsonLd(faqTraining)} />
+      <section className="ab-hero">
+        <div className="ab-hero-inner">
+          <h1>Training <em>FAQs</em></h1>
+          <p>Questions about our corporate training programs, answered.</p>
+        </div>
+      </section>
+      <div className="faq-page-body">
+        <FaqAccordion items={faqTraining} grouped />
+      </div>
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+};
+
+const GiftingFaqPage = ({ navigate }) => {
+  useDocumentMeta({
+    title: "Gifting FAQs — ProTechSavvy",
+    description: "Answers to common questions about ProTechSavvy's corporate gifting service — order minimums, branding, delivery timelines, and pricing.",
+  });
+
+  return (
+    <div className="ab-page">
+      <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
+      <JsonLd data={faqPageJsonLd(faqGifting)} />
+      <section className="ab-hero">
+        <div className="ab-hero-inner">
+          <h1>Gifting <em>FAQs</em></h1>
+          <p>Questions about our corporate gifting service, answered.</p>
+        </div>
+      </section>
+      <div className="faq-page-body">
+        <FaqAccordion items={faqGifting} />
+      </div>
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+};
+
+/* ─── TERMS & PRIVACY ─────────────────────────────────────────────────────── */
+const LAST_UPDATED = "August 15, 2026";
+
+const TERMS_SECTIONS = [
+  { id: "terms-1", title: "1. About Us" },
+  { id: "terms-2", title: "2. Services" },
+  { id: "terms-3", title: "3. Enquiries & Proposals" },
+  { id: "terms-4", title: "4. Payment Terms" },
+  { id: "terms-5", title: "5. Intellectual Property" },
+  { id: "terms-6", title: "6. Cancellations & Rescheduling" },
+  { id: "terms-7", title: "7. Limitation of Liability" },
+  { id: "terms-8", title: "8. Third-Party Vendors" },
+  { id: "terms-9", title: "9. Governing Law" },
+  { id: "terms-10", title: "10. Changes to These Terms" },
+  { id: "terms-11", title: "11. Contact" },
+];
+
+const TermsPage = ({ navigate }) => {
+  useDocumentMeta({
+    title: "Terms & Conditions — ProTechSavvy",
+    description: "Terms & Conditions governing use of the ProTechSavvy website and engagement with our Training and Corporate Gifting services.",
+  });
+
+  return (
+    <div className="ab-page">
+      <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
+      <section className="ab-hero legal-hero">
+        <div className="ab-hero-inner">
+          <Breadcrumb items={[{ label: "Home", href: routes.home() }, { label: "Terms & Conditions" }]} />
+          <h1>Terms & <em>Conditions</em></h1>
+        </div>
+      </section>
+      <LegalLayout title="Terms & Conditions — ProTech Savvy" lastUpdated={LAST_UPDATED} sections={TERMS_SECTIONS}>
+        <p>These Terms &amp; Conditions ("Terms") govern your use of the ProTech Savvy website (protechsavvy.com) and engagement with our Training and Corporate Gifting services. By accessing this website or engaging our services, you agree to be bound by these Terms.</p>
+
+        <h2 id="terms-1">1. About Us</h2>
+        <p>ProTech Savvy is a registered MSME B2B company based in Bangalore, India, offering corporate training and corporate gifting services to enterprise clients in India and internationally.</p>
+
+        <h2 id="terms-2">2. Services</h2>
+        <p>2.1 Training: Customised corporate training programs, certifications, and skilling solutions delivered virtually, in-person, or in hybrid format.</p>
+        <p>2.2 Gifting: Curated, branded, and bulk corporate gifting solutions including sourcing, customisation, and delivery/logistics.</p>
+
+        <h2 id="terms-3">3. Enquiries & Proposals</h2>
+        <p>Enquiries submitted via this website do not constitute a binding contract. A formal agreement, quotation, or purchase order signed by both parties is required before any service commences.</p>
+
+        <h2 id="terms-4">4. Payment Terms</h2>
+        <p>Payment terms, invoicing schedules, and applicable taxes (GST) will be specified in the individual client agreement/proposal. ProTech Savvy operates under the MSME Development Act, 2006, and reserves all statutory rights available thereunder regarding timely payment.</p>
+
+        <h2 id="terms-5">5. Intellectual Property</h2>
+        <p>All website content, training materials, and branded assets remain the intellectual property of ProTech Savvy unless otherwise licensed in writing. Client logos/branding used in gifting execution remain the property of the respective client.</p>
+
+        <h2 id="terms-6">6. Cancellations & Rescheduling</h2>
+        <h3>Training Program Cancellations & Rescheduling</h3>
+        <ul>
+          <li><strong>Rescheduling:</strong> Training programs may be rescheduled with a minimum of 1 week's notice, subject to trainer/slot availability.</li>
+          <li><strong>Cancellation:</strong>
+            <ul>
+              <li>Cancelled 2 weeks or more before the scheduled start date: 50% of the total billing amount is payable.</li>
+              <li>Cancelled between 1–2 weeks before the scheduled start date: 75% of the total billing amount is payable.</li>
+              <li><em>If cancelled with less than 1 week's notice — full 100% billing.</em></li>
+            </ul>
+          </li>
+        </ul>
+        <h3>Gifting Order Cancellations & Rescheduling</h3>
+        <ul>
+          <li><strong>Rescheduling:</strong> Delivery dates for gifting orders may be rescheduled with a minimum of 2–3 days' notice.</li>
+          <li><strong>Cancellation:</strong> Once an order is confirmed, any cancellation will be billed at actuals — i.e., costs already incurred at the time of cancellation, regardless of order size or value.</li>
+          <li><strong>Production status governs refunds:</strong> If the order has not yet entered production, cancellation is possible (billed at actuals incurred to that point). Once an order has entered production, it cannot be cancelled or refunded.</li>
+          <li><strong>Bulk production safeguard:</strong> No order proceeds to bulk production without prior client approval — this protects clients from being billed for unapproved production runs.</li>
+        </ul>
+
+        <h2 id="terms-7">7. Limitation of Liability</h2>
+        <p>ProTech Savvy will exercise reasonable skill and care in delivering services but shall not be liable for indirect, incidental, or consequential damages arising from service delivery, except where such exclusion is not permitted by law.</p>
+
+        <h2 id="terms-8">8. Third-Party Vendors</h2>
+        <p>Where services involve third-party trainers, certification bodies, or gifting vendors, ProTech Savvy will make reasonable efforts to ensure quality but is not liable for the independent actions of third parties.</p>
+
+        <h2 id="terms-9">9. Governing Law</h2>
+        <p>These Terms are governed by the laws of India, with courts in Bangalore, Karnataka having exclusive jurisdiction.</p>
+
+        <h2 id="terms-10">10. Changes to These Terms</h2>
+        <p>ProTech Savvy may update these Terms periodically. Continued use of the website after changes constitutes acceptance of the revised Terms.</p>
+
+        <h2 id="terms-11">11. Contact</h2>
+        <p>For questions regarding these Terms, contact <a href={`mailto:${CONTACT_EMAIL_GENERAL}`}>{CONTACT_EMAIL_GENERAL}</a>. For grievances or legal notices, contact <a href={`mailto:${CONTACT_EMAIL_SUPPORT}`}>{CONTACT_EMAIL_SUPPORT}</a>.</p>
+      </LegalLayout>
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+};
+
+const PRIVACY_SECTIONS = [
+  { id: "privacy-1", title: "1. Information We Collect" },
+  { id: "privacy-2", title: "2. How We Use Your Information" },
+  { id: "privacy-3", title: "3. Legal Basis for Processing" },
+  { id: "privacy-4", title: "4. Data Sharing" },
+  { id: "privacy-5", title: "5. Data Retention" },
+  { id: "privacy-6", title: "6. Your Rights" },
+  { id: "privacy-7", title: "7. Data Security" },
+  { id: "privacy-8", title: "8. Cookies" },
+  { id: "privacy-9", title: "9. International Data Transfers" },
+  { id: "privacy-10", title: "10. Changes to This Policy" },
+  { id: "privacy-11", title: "11. Contact Us" },
+];
+
+const PrivacyPage = ({ navigate }) => {
+  useDocumentMeta({
+    title: "Privacy Policy — ProTechSavvy",
+    description: "How ProTech Savvy collects, uses, stores, and protects personal data in accordance with the Digital Personal Data Protection Act, 2023.",
+  });
+
+  return (
+    <div className="ab-page">
+      <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
+      <section className="ab-hero legal-hero">
+        <div className="ab-hero-inner">
+          <Breadcrumb items={[{ label: "Home", href: routes.home() }, { label: "Privacy Policy" }]} />
+          <h1>Privacy <em>Policy</em></h1>
+        </div>
+      </section>
+      <LegalLayout title="Privacy Policy — ProTech Savvy" lastUpdated={LAST_UPDATED} sections={PRIVACY_SECTIONS}>
+        <p>This Privacy Policy explains how ProTech Savvy ("we", "us", "our") collects, uses, stores, and protects personal data in accordance with the Digital Personal Data Protection Act, 2023 and applicable Indian law.</p>
+
+        <h2 id="privacy-1">1. Information We Collect</h2>
+        <ul>
+          <li>Contact details submitted via enquiry/contact forms (name, email, phone, company)</li>
+          <li>Information provided during training or gifting engagements (billing details, delivery addresses, participant lists)</li>
+          <li>Website usage data (cookies, analytics)</li>
+        </ul>
+
+        <h2 id="privacy-2">2. How We Use Your Information</h2>
+        <ul>
+          <li>To respond to enquiries and prepare proposals</li>
+          <li>To deliver contracted training and gifting services</li>
+          <li>To send relevant updates (only with consent, where required)</li>
+          <li>To comply with legal and tax obligations</li>
+        </ul>
+
+        <h2 id="privacy-3">3. Legal Basis for Processing</h2>
+        <p>We process personal data based on your consent, and/or as necessary to perform a contract with you, and/or to comply with legal obligations under Indian law.</p>
+
+        <h2 id="privacy-4">4. Data Sharing</h2>
+        <p>We do not sell personal data. We may share data with:</p>
+        <ul>
+          <li>Certification bodies/training partners, if required to deliver certified programs by 3rd party.</li>
+          <li>Logistics/gifting fulfilment vendors, as required to deliver gifting orders</li>
+          <li>Regulatory authorities, where legally required</li>
+        </ul>
+
+        <h2 id="privacy-5">5. Data Retention</h2>
+        <p>We retain personal data only as long as necessary for the purposes outlined above, or as required by law.</p>
+
+        <h2 id="privacy-6">6. Your Rights (under DPDP Act, 2023)</h2>
+        <p>You have the right to access, correct, and request erasure of your personal data, and to withdraw consent at any time. To exercise these rights, contact <a href={`mailto:${CONTACT_EMAIL_SUPPORT}`}>{CONTACT_EMAIL_SUPPORT}</a>.</p>
+
+        <h2 id="privacy-7">7. Data Security</h2>
+        <p>We implement reasonable technical and organisational measures to protect personal data, though no method of transmission over the internet is 100% secure.</p>
+
+        <h2 id="privacy-8">8. Cookies</h2>
+        <p>This website may use cookies for analytics and functionality. You can control cookie preferences via your browser settings.</p>
+
+        <h2 id="privacy-9">9. International Data Transfers</h2>
+        <p>As we operate across India, the Middle East, and Europe, personal data may be processed in jurisdictions outside India. We take reasonable steps to ensure adequate protection in such transfers.</p>
+
+        <h2 id="privacy-10">10. Changes to This Policy</h2>
+        <p>We may update this Privacy Policy periodically. The "last updated" date will reflect the most recent revision.</p>
+
+        <h2 id="privacy-11">11. Contact Us</h2>
+        <p>For privacy-related questions or to exercise your rights, contact <a href={`mailto:${CONTACT_EMAIL_SUPPORT}`}>{CONTACT_EMAIL_SUPPORT}</a>. For general enquiries, contact <a href={`mailto:${CONTACT_EMAIL_GENERAL}`}>{CONTACT_EMAIL_GENERAL}</a>.</p>
+      </LegalLayout>
       <Footer onNavigate={navigate} />
     </div>
   );
@@ -2840,124 +3534,213 @@ const PlaceholderPage = ({ navigate, slug }) => {
 /* ─── BLOG ────────────────────────────────────────────────────────────────── */
 const BLOG_POST_DATE_FMT = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
-const BlogPostCard = ({ post, sectionSlug, navigate }) => (
-  <button className="blog-card" onClick={() => navigate("blog-post", { section: sectionSlug, slug: post.slug })}>
-    <div className="blog-card-img">
-      {post.image ? (
-        <img src={post.image} alt={post.imageAlt || post.title} loading="lazy" />
-      ) : (
-        <ImageSlotIcon size={26} />
-      )}
-    </div>
-    <div className="blog-card-body">
-      <span className="blog-card-date"><CalendarIcon size={12} />{BLOG_POST_DATE_FMT.format(new Date(post.date))}</span>
-      <h3 className="blog-card-title">{post.title}</h3>
-      <p className="blog-card-excerpt">{post.excerpt}</p>
-      <span className="blog-card-link">Read More <IcArrow s={13} /></span>
-    </div>
-  </button>
-);
+const articleJsonLd = (post, section) => ({
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: post.title,
+  description: post.excerpt,
+  image: post.image ? [post.image] : undefined,
+  datePublished: post.date,
+  dateModified: post.date,
+  author: post.author ? { "@type": "Person", name: post.author.name } : { "@type": "Organization", name: site.name },
+  publisher: { "@type": "Organization", name: site.name },
+  mainEntityOfPage: `${SITE_ORIGIN}${routes.blogPost(section.slug, post.slug)}`,
+});
 
-const BlogSectionEmpty = ({ label }) => (
-  <div className="blog-empty">
-    <ImageSlotIcon size={30} />
-    <h4>New {label} Stories, Coming Soon</h4>
-    <p>We're preparing our first {label.toLowerCase()} posts. Check back shortly.</p>
-  </div>
-);
+const scrollToForm = (navigate) => () => navigate("home", { anchor: "form-section" });
 
-const BlogSectionError = () => (
-  <div className="blog-empty">
-    <h4>Couldn't Load Posts</h4>
-    <p>Something went wrong reaching our content server. Please try again shortly.</p>
-  </div>
-);
+/**
+ * Shared blog hub/index used on /blog directly, and appended to the
+ * bottom of /training (single-category) via the `only` prop. Both call
+ * sites render the exact same <CategorySection> component — no
+ * duplicated markup. There's only one section (Training) now, so there's
+ * nothing to tab between; the category-tab UI was removed along with the
+ * Gifting section it used to switch to.
+ */
+const BlogHub = ({ navigate, only, onRequestProposal }) => {
+  const sections = only ? BLOG_SECTIONS.filter((s) => s.slug === only) : BLOG_SECTIONS;
+  const requestProposal = onRequestProposal ?? scrollToForm(navigate);
 
-const BlogSection = ({ section, navigate }) => {
-  const { posts, isLoading, isError, isEmpty } = usePostsByCategory(section.slug);
   return (
-    <section className="blog-section" id={`blog-${section.slug}`}>
-      <div className="blog-section-hdr">
-        <h2 className="blog-section-title">{section.label}</h2>
-        <p className="blog-section-desc">{section.description}</p>
+    <>
+      {sections.map((section) => (
+        <CategorySection
+          key={section.slug}
+          slug={section.slug}
+          eyebrow={section.eyebrow}
+          title={section.label}
+          description={section.description}
+          onRequestProposal={requestProposal}
+          showCategoryChip={!only}
+        />
+      ))}
+    </>
+  );
+};
+
+const BlogIndexPage = ({ navigate }) => {
+  useDocumentMeta({
+    title: "Insights — ProTechSavvy Blog",
+    description: "Practical training know-how from the ProTechSavvy team.",
+    canonical: `${SITE_ORIGIN}${routes.blog()}`,
+  });
+
+  return (
+    <div className="ab-page blog-page">
+      <Nav onNavigate={navigate} scrollToForm={scrollToForm(navigate)} />
+      <header className="blog-header">
+        <Breadcrumb items={[{ label: "Home", href: routes.home() }, { label: "Blog" }]} />
+        <h1>Insights</h1>
+        <p>Practical training know-how from the ProTechSavvy team.</p>
+      </header>
+      <BlogHub navigate={navigate} />
+      <NewsletterCta onRequestProposal={scrollToForm(navigate)} />
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+};
+
+const ShareRow = ({ title, url }) => {
+  const [copied, setCopied] = useState(false);
+  const waMessage = `${title} — ${url}`;
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard permission denied — silently no-op, link is still visible in the address bar */
+    }
+  };
+
+  return (
+    <div className="share-row" aria-label="Share this post">
+      <a
+        className="share-btn"
+        href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Share on LinkedIn"
+      >
+        <BlogLinkedInIcon size={17} />
+      </a>
+      <a
+        className="share-btn"
+        href={`https://wa.me/?text=${encodeURIComponent(waMessage)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Share on WhatsApp"
+      >
+        <WhatsAppIcon size={17} />
+      </a>
+      <button type="button" className="share-btn" onClick={copyLink} aria-label="Copy link">
+        {copied ? <IcCheck s={16} /> : <LinkIcon size={17} />}
+      </button>
+    </div>
+  );
+};
+
+const RelatedPosts = ({ category, excludeSlug }) => {
+  const [posts, setPosts] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    getPosts({ category, limit: 4 })
+      .then(({ posts: fetched }) => {
+        if (active) setPosts(fetched.filter((p) => p.slug !== excludeSlug).slice(0, 3));
+      })
+      .catch((err) => console.error("[RelatedPosts] fetch failed", err));
+    return () => { active = false; };
+  }, [category, excludeSlug]);
+
+  if (posts.length === 0) return null;
+
+  return (
+    <section className="related-posts">
+      <h3>Related Posts</h3>
+      <div className="post-grid">
+        {posts.map((post) => <PostCard key={post.id} post={post} variant="compact" />)}
       </div>
-      {isLoading && (
-        <div className="blog-grid">
-          {[0, 1, 2].map((i) => <div key={i} className="blog-card-skel" />)}
-        </div>
-      )}
-      {isError && <BlogSectionError />}
-      {isEmpty && <BlogSectionEmpty label={section.label} />}
-      {!isLoading && !isError && posts.length > 0 && (
-        <div className="blog-grid">
-          {posts.map((post) => (
-            <BlogPostCard key={post.id} post={post} sectionSlug={section.slug} navigate={navigate} />
-          ))}
-        </div>
-      )}
     </section>
   );
 };
 
-const BlogIndexPage = ({ navigate }) => (
-  <div className="ab-page blog-page">
-    <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
-    <section className="ab-hero">
-      <div className="ab-hero-inner">
-        <Breadcrumb items={[{ label: "Home", href: routes.home() }, { label: "Blog" }]} />
-        <h1>The ProTechSavvy <em>Blog</em></h1>
-        <p>Perspectives on corporate training and corporate gifting, from the teams behind both.</p>
-      </div>
-    </section>
-    {BLOG_SECTIONS.map((section) => (
-      <BlogSection key={section.slug} section={section} navigate={navigate} />
-    ))}
-    <Footer onNavigate={navigate} />
-  </div>
-);
-
 const BlogPostPage = ({ navigate }) => {
   const { section: sectionSlug, postSlug: slug } = useParams();
   const section = getBlogSection(sectionSlug);
-  const { post, isLoading, isError, isNotFound } = usePostBySlug(slug);
+  const { post, isLoading, isError, isNotFound } = usePostBySlug(sectionSlug, slug);
+  const postUrl = section ? `${SITE_ORIGIN}${routes.blogPost(section.slug, slug)}` : SITE_ORIGIN;
+
+  useDocumentMeta({
+    title: post ? `${post.title} — ProTechSavvy` : "Blog — ProTechSavvy",
+    description: post?.excerpt,
+    canonical: post ? postUrl : undefined,
+    ogImage: post?.image ?? undefined,
+  });
 
   const crumbs = [
     { label: "Home", href: routes.home() },
     { label: "Blog", href: routes.blog() },
-    ...(section ? [{ label: section.label, href: `${routes.blog()}#blog-${section.slug}` }] : []),
+    ...(section ? [{ label: section.label, href: `${routes.blog()}?category=${section.slug}` }] : []),
     { label: post?.title || "…" },
   ];
 
+  const notFound = (isError || isNotFound || !section) && !isLoading;
+
   return (
     <div className="ab-page blog-page">
-      <Nav onNavigate={navigate} scrollToForm={() => navigate("home", { anchor: "form-section" })} />
-      <section className="ab-hero blog-post-hero">
-        <div className="ab-hero-inner">
-          <Breadcrumb items={crumbs} />
-          {isLoading && <h1>Loading…</h1>}
-          {(isError || isNotFound || !section) && !isLoading && (
-            <>
-              <h1>Post Not Found</h1>
-              <p>This post may have been moved or unpublished. <Link to={routes.blog()}>Back to the blog</Link>.</p>
-            </>
-          )}
-          {post && section && !isLoading && (
-            <>
+      <Nav onNavigate={navigate} scrollToForm={scrollToForm(navigate)} />
+      {post && section && <JsonLd data={articleJsonLd(post, section)} />}
+      <div className="blog-post-crumbs">
+        <Breadcrumb items={crumbs} />
+      </div>
+
+      {isLoading && (
+        <section className="ab-hero blog-post-hero"><div className="ab-hero-inner"><h1>Loading…</h1></div></section>
+      )}
+
+      {notFound && (
+        <section className="ab-hero blog-post-hero">
+          <div className="ab-hero-inner">
+            <h1>Post Not Found</h1>
+            <p>This post may have been moved or unpublished. <Link to={routes.blog()}>Back to the blog</Link>.</p>
+          </div>
+        </section>
+      )}
+
+      {post && section && !isLoading && (
+        <>
+          <section className="ab-hero blog-post-hero">
+            <div className="ab-hero-inner">
+              <span className="post-card-chip" style={{ position: "static", display: "inline-block", marginBottom: 14 }}>{section.label}</span>
               <h1>{post.title}</h1>
               <div className="blog-post-meta">
+                {post.author && <span>{post.author.name}</span>}
                 <span><CalendarIcon size={13} />{BLOG_POST_DATE_FMT.format(new Date(post.date))}</span>
-                {post.author && <span>{post.author}</span>}
+                <span><BlogClockIcon size={13} />{post.readTimeMinutes} min read</span>
               </div>
-            </>
-          )}
-        </div>
-      </section>
-      {post && section && !isLoading && (
-        <div className="blog-post-body sec-wrap">
-          {post.image && <img className="blog-post-hero-img" src={post.image} alt={post.imageAlt || post.title} />}
-          <div className="blog-post-content" dangerouslySetInnerHTML={{ __html: post.content }} />
-        </div>
+            </div>
+          </section>
+
+          <div className="blog-post-body sec-wrap">
+            <div className="blog-post-layout">
+              <ShareRow title={post.title} url={postUrl} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                {post.image && <img className="blog-post-hero-img" src={post.image} alt={post.imageAlt || post.title} />}
+                <div className="blog-post-content" dangerouslySetInnerHTML={{ __html: post.content }} />
+              </div>
+            </div>
+          </div>
+
+          <RelatedPosts category={section.slug} excludeSlug={post.slug} />
+
+          <div className="blog-post-end-cta">
+            <button className="btn-primary" onClick={scrollToForm(navigate)}>Request a Proposal <IcArrow s={15} /></button>
+          </div>
+        </>
       )}
+
       <Footer onNavigate={navigate} />
     </div>
   );
@@ -2993,7 +3776,7 @@ function InnerApp() {
       return;
     }
 
-    const map = { home: "/", gifting: "/gifting", careers: "/careers", training: "/training", catalog: "/catalog", skillstream: "/skillstream", testimonials: "/testimonials", "printing-methods": "/printing-methods", terms: "/terms", privacy: "/privacy", blog: "/blog" };
+    const map = { home: "/", gifting: "/gifting", careers: "/careers", training: "/training", catalog: "/catalog", skillstream: "/skillstream", testimonials: "/testimonials", "printing-methods": "/printing-methods", terms: "/terms", privacy: "/privacy", contact: routes.contact(), blog: "/blog", company: "/company", "faq-training": "/faq/training", "faq-gifting": "/faq/gifting" };
     routerNavigate(map[p] ?? "/");
   }, [routerNavigate]);
 
@@ -3014,9 +3797,14 @@ function InnerApp() {
         ))}
         <Route path="/course/:slug" element={<CourseDetailPage navigate={navigate} onBack={() => navigate("home")} />} />
         <Route path="/course" element={<Navigate to="/catalog" replace />} />
-        <Route path="/printing-methods" element={<PlaceholderPage navigate={navigate} slug="printing-methods" />} />
-        <Route path="/terms" element={<PlaceholderPage navigate={navigate} slug="terms" />} />
-        <Route path="/privacy" element={<PlaceholderPage navigate={navigate} slug="privacy" />} />
+        <Route path={routePatterns.printingMethods} element={<BrandingMethodsPage navigate={navigate} />} />
+        <Route path="/company" element={<CompanyPage navigate={navigate} />} />
+        <Route path="/faq" element={<Navigate to="/faq/training" replace />} />
+        <Route path="/faq/training" element={<TrainingFaqPage navigate={navigate} />} />
+        <Route path="/faq/gifting" element={<GiftingFaqPage navigate={navigate} />} />
+        <Route path="/terms" element={<TermsPage navigate={navigate} />} />
+        <Route path="/privacy" element={<PrivacyPage navigate={navigate} />} />
+        <Route path={routePatterns.contact} element={<ContactPage navigate={navigate} />} />
         <Route path={routePatterns.blog} element={<BlogIndexPage navigate={navigate} />} />
         <Route path={routePatterns.blogPost} element={<BlogPostPage navigate={navigate} />} />
         <Route path="*" element={<HomePage navigate={navigate} />} />

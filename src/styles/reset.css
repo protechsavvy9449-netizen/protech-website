@@ -8,7 +8,6 @@ body {
   color: var(--ink);
   font-size: 15px;
   line-height: 1.6;
-  overflow-x: hidden;
 }
 
 a { text-decoration: none; color: inherit; }

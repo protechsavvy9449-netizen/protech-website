@@ -5,13 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/generate-sitemap.mjs",
+    "build": "vite build && node scripts/generate-sitemap.mjs && node scripts/generate-rss.mjs",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "extract-images": "node scripts/extract-images.mjs",
+    "extract-products": "node scripts/extract-products.mjs",
+    "prune-images": "node scripts/prune-images.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.101.4",
     "@wordpress/scripts": "^32.3.0",
+    "iconoir-react": "^7.12.1",
+    "motion": "^13.1.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-router-dom": "^7.18.1"
@@ -25,6 +30,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
+    "jsdom": "^26.1.0",
     "sharp": "^0.35.3",
     "typescript": "^6.0.3",
     "vite": "^8.0.12"

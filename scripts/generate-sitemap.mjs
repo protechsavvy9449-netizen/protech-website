@@ -34,12 +34,12 @@ function readWpApiBase() {
   return match ? match[1].trim().replace(/\/+$/, "") : null;
 }
 
-const BLOG_SECTIONS = ["training", "gifting"];
+const BLOG_SECTIONS = ["training"];
 
 /** Best-effort: build-time blog post enumeration for the sitemap. A
  *  failure here (CORS doesn't apply server-side, but the network could
- *  still be down, or the training/gifting categories may not exist yet
- *  in WordPress) must never fail the whole build -- falls back to zero
+ *  still be down, or the training category may not exist yet in
+ *  WordPress) must never fail the whole build -- falls back to zero
  *  blog URLs and logs why. */
 async function fetchBlogPostUrls(wpApiBase) {
   if (!wpApiBase) return [];
@@ -96,6 +96,9 @@ async function main() {
   const catJs = (await transformWithOxc(catSrc, "categories.ts", { sourcemap: false })).code;
   writeFileSync(path.join(TMP_DIR, "categories.mjs"), catJs);
 
+  const scrapedImagesSrc = readFileSync(path.join(ROOT, "src/features/gifting/data/scrapedImages.json"), "utf8");
+  writeFileSync(path.join(TMP_DIR, "scrapedImages.json"), scrapedImagesSrc);
+
   const prodSrc = readFileSync(path.join(ROOT, "src/features/gifting/data/products.ts"), "utf8")
     .replace('from "../../../lib/slug"', 'from "./slug.mjs"')
     .replace('from "./categories"', 'from "./categories.mjs"');
@@ -109,17 +112,18 @@ async function main() {
 
   const urls = [];
 
-  // Static pages. No /about route exists in the app (App.jsx has no
-  // <Route path="/about">) despite routes.ts defining an "about" builder --
-  // deliberately excluded rather than emitting a URL that 404s.
+  // Static pages.
   urls.push(urlEntry("/", { changefreq: "weekly", priority: "1.0" }));
   urls.push(urlEntry("/training", { changefreq: "weekly", priority: "0.9" }));
   urls.push(urlEntry("/catalog", { changefreq: "weekly", priority: "0.9" }));
   urls.push(urlEntry("/gifting", { changefreq: "weekly", priority: "0.9" }));
+  urls.push(urlEntry("/company", { priority: "0.5" }));
   urls.push(urlEntry("/careers", { priority: "0.4" }));
   urls.push(urlEntry("/testimonials", { priority: "0.4" }));
   urls.push(urlEntry("/skillstream", { priority: "0.5" }));
   urls.push(urlEntry("/printing-methods", { priority: "0.3" }));
+  urls.push(urlEntry("/faq/training", { priority: "0.4" }));
+  urls.push(urlEntry("/faq/gifting", { priority: "0.4" }));
   urls.push(urlEntry("/terms", { changefreq: "yearly", priority: "0.2" }));
   urls.push(urlEntry("/privacy", { changefreq: "yearly", priority: "0.2" }));
   urls.push(urlEntry("/blog", { changefreq: "weekly", priority: "0.6" }));
@@ -127,7 +131,7 @@ async function main() {
   // Blog posts -- fetched live from WordPress at build time, since posts
   // are published there directly with no rebuild trigger. Best-effort:
   // see fetchBlogPostUrls for what happens if WP is unreachable or the
-  // training/gifting categories don't exist yet.
+  // training category doesn't exist yet.
   const wpApiBase = readWpApiBase();
   const blogPosts = await fetchBlogPostUrls(wpApiBase);
   for (const post of blogPosts) {

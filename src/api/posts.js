@@ -9,12 +9,12 @@ import { stripHtml, decodeEntities } from "../lib/format";
  * page needs. Confirmed live at build time: cms.protechsavvy.com exposes
  * wp/v2 and currently has zero posts.
  *
- * The Training/Gifting split is by WordPress category slug ("training" /
- * "gifting"). Those two categories do not exist yet -- create them in
- * WP admin (Posts -> Categories) with exactly those slugs. Until then,
- * every fetch below legitimately returns an empty list (not an error;
- * a nonexistent category slug resolves to zero matching posts, verified
- * against the live API), which is what drives the empty state.
+ * Posts are split by WordPress category slug ("training"). That category
+ * does not exist yet -- create it in WP admin (Posts -> Categories) with
+ * exactly that slug. Until then, every fetch below legitimately returns
+ * an empty list (not an error; a nonexistent category slug resolves to
+ * zero matching posts, verified against the live API), which is what
+ * drives the empty state.
  */
 
 const WP_V2_BASE = `${API_BASE}/wp/v2`;
@@ -65,9 +65,9 @@ async function wpGet(path, { signal } = {}) {
 
 const categoryIdCache = new Map();
 
-/** Resolves a category slug ("training" | "gifting") to its numeric WP
- *  category id. Returns null if the category doesn't exist (yet) --
- *  callers treat that as "no posts", not an error. */
+/** Resolves a category slug ("training") to its numeric WP category id.
+ *  Returns null if the category doesn't exist (yet) -- callers treat that
+ *  as "no posts", not an error. */
 async function resolveCategoryId(slug, options) {
   if (categoryIdCache.has(slug)) return categoryIdCache.get(slug);
   const { data } = await wpGet(`/categories?slug=${encodeURIComponent(slug)}`, options);
@@ -76,9 +76,19 @@ async function resolveCategoryId(slug, options) {
   return id;
 }
 
+const WORDS_PER_MINUTE = 200;
+
+/** Rough reading time from plain-text word count. Never zero -- a stub/short
+ *  post still shows "1 min read" rather than "0 min read". */
+function estimateReadTime(contentHtml) {
+  const words = stripHtml(contentHtml ?? "").split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+}
+
 function mapPost(raw) {
   const featured = raw._embedded?.["wp:featuredmedia"]?.[0];
-  const authorName = raw._embedded?.author?.[0]?.name ?? null;
+  const authorRaw = raw._embedded?.author?.[0];
+  const content = raw.content?.rendered ?? "";
   return {
     id: raw.id,
     slug: raw.slug,
@@ -87,17 +97,27 @@ function mapPost(raw) {
     /** Full content HTML -- rendered via dangerouslySetInnerHTML on the
      *  post page only, deliberately not stripped/decoded like the fields
      *  above (those are for plain-text contexts: cards, <title>, meta). */
-    content: raw.content?.rendered ?? "",
+    content,
     date: raw.date,
     image: featured?.source_url ?? null,
     imageAlt: featured?.alt_text ?? "",
-    author: authorName,
+    author: authorRaw ? { name: authorRaw.name, avatar: authorRaw.avatar_urls?.["48"] ?? null } : null,
+    readTimeMinutes: estimateReadTime(content),
   };
 }
 
 /**
- * @param {"training"|"gifting"} categorySlug
- * @returns {Promise<{posts: object[], totalPages: number}>}
+ * mapPost's output is category-agnostic (WP slugs/posts don't carry a
+ * single-category field this app can trust) -- callers in src/lib/posts.ts
+ * tag `category` from the route/param before handing posts to the UI.
+ * @typedef {Omit<import("../types/posts").PostSummary, "category">} UntaggedPostSummary
+ * @typedef {Omit<import("../types/posts").Post, "category">} UntaggedPost
+ */
+
+/**
+ * @param {import("../types/posts").PostCategory} categorySlug
+ * @param {{ page?: number, perPage?: number, signal?: AbortSignal }} [options]
+ * @returns {Promise<{posts: UntaggedPostSummary[], totalPages: number}>}
  */
 export async function getPostsByCategory(categorySlug, { page = 1, perPage = 12, signal } = {}) {
   const categoryId = await resolveCategoryId(categorySlug, { signal });
@@ -110,6 +130,11 @@ export async function getPostsByCategory(categorySlug, { page = 1, perPage = 12,
   return { posts: (data ?? []).map(mapPost), totalPages };
 }
 
+/**
+ * @param {string} slug
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<UntaggedPost | null>}
+ */
 export async function getPostBySlug(slug, { signal } = {}) {
   const { data } = await wpGet(
     `/posts?slug=${encodeURIComponent(slug)}&_embed=author,wp:featuredmedia`,

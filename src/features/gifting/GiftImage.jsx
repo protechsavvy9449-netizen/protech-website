@@ -24,21 +24,27 @@ import { useState, useEffect } from "react";
 export default function GiftImage({ src, srcList, alt, fallback }) {
   const candidates = srcList?.length ? srcList : src ? [src] : [];
   const [index, setIndex] = useState(0);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setIndex(0);
+    setLoaded(false);
   }, [candidates.join("|")]);
 
   if (index >= candidates.length) return fallback;
 
   return (
-    <img
-      src={candidates[index]}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      style={{ objectFit: "cover" }}
-      onError={() => setIndex((i) => i + 1)}
-    />
+    <>
+      {!loaded && <div className="gift-img-skeleton" aria-hidden="true" />}
+      <img
+        src={candidates[index]}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        style={{ objectFit: "cover", opacity: loaded ? 1 : 0 }}
+        onLoad={() => setLoaded(true)}
+        onError={() => setIndex((i) => i + 1)}
+      />
+    </>
   );
 }

@@ -1,0 +1,532 @@
+/* Blog template: page header, CategorySection, PostCard, PostGrid states,
+   post detail page, newsletter CTA. Extends the .blog-* rules already in
+   legacy-about.css (post detail hero/body) rather than replacing them. */
+
+:root {
+  --section-gap: 96px;
+  --section-gap-mobile: 56px;
+}
+
+/* ── Page header (Insights) ─────────────────────────────────────────── */
+.blog-header {
+  padding: 48px max(5%, calc((100% - var(--layout-max-width)) / 2)) 36px;
+  border-bottom: 1px solid var(--bdrH);
+  background: var(--ivory);
+}
+.blog-header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.5vw, 48px);
+  font-weight: 500;
+  color: var(--navy);
+}
+.blog-header p {
+  margin-top: 10px;
+  font-size: 15.5px;
+  color: var(--muted);
+  max-width: 620px;
+}
+
+/* ── Category section ──────────────────────────────────────────────── */
+.blog-cat-section {
+  padding: var(--section-gap) max(5%, calc((100% - var(--layout-max-width)) / 2));
+}
+.blog-cat-section:not(:last-of-type) {
+  border-bottom: 1px solid var(--bdrH);
+}
+.blog-cat-section-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.blog-cat-section-hdr {
+  max-width: 620px;
+}
+.blog-cat-section-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold3);
+  margin-bottom: 10px;
+}
+.blog-cat-section-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.2vw, 34px);
+  font-weight: 500;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+.blog-cat-section-desc {
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.blog-cat-section-viewall {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--blue);
+  transition: gap 0.15s ease-out;
+}
+.blog-cat-section-viewall:hover {
+  gap: 10px;
+}
+@media (max-width: 640px) {
+  .blog-cat-section { padding: var(--section-gap-mobile) 5%; }
+  /* Clear the fixed WhatsApp launcher (58px + 24px offset) so the link
+     never sits under it at phone width. */
+  .blog-cat-section-viewall { margin-bottom: 72px; }
+}
+
+/* ── Post grid ──────────────────────────────────────────────────────── */
+.post-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+@media (max-width: 1024px) {
+  .post-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .post-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Post card ──────────────────────────────────────────────────────── */
+.post-card {
+  display: flex;
+  text-decoration: none;
+  color: inherit;
+  background: var(--cream);
+  border: 1px solid var(--bdrH);
+  border-radius: var(--rl);
+  overflow: hidden;
+  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out, transform 0.15s ease-out;
+}
+.post-card:hover {
+  border-color: var(--gold);
+  box-shadow: 0 8px 24px rgba(11, 30, 61, 0.08);
+  transform: translateY(-2px);
+}
+.post-card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.post-card--compact {
+  flex-direction: column;
+  width: 100%;
+}
+.post-card--compact .post-card-media {
+  aspect-ratio: 16 / 9;
+}
+.post-card--compact .post-card-body {
+  padding: 16px 18px 20px;
+}
+.post-card--compact .post-card-title {
+  font-size: 17px;
+}
+
+.post-card--featured {
+  flex-direction: row;
+  align-items: stretch;
+}
+.post-card--featured .post-card-media {
+  width: 46%;
+  flex-shrink: 0;
+  aspect-ratio: 16 / 9;
+}
+.post-card--featured .post-card-body {
+  padding: 24px 28px;
+  justify-content: center;
+  gap: 12px;
+}
+.post-card--featured .post-card-title {
+  font-size: clamp(20px, 2.4vw, 26px);
+  -webkit-line-clamp: 3;
+}
+.post-card--featured .post-card-excerpt {
+  -webkit-line-clamp: 3;
+}
+@media (max-width: 768px) {
+  .post-card--featured { flex-direction: column; }
+  .post-card--featured .post-card-media { width: 100%; }
+}
+
+.post-card-media {
+  position: relative;
+  background: var(--bdrH);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.post-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.post-card-media-empty {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--cream), var(--bdrH));
+}
+.post-card-chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.post-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.post-card-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--navy);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.post-card-excerpt {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.post-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.post-card-meta-sep {
+  color: var(--bdrH);
+}
+.post-card-author,
+.post-card-date,
+.post-card-readtime {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.post-card-avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.post-card-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Skeletons ──────────────────────────────────────────────────────── */
+@keyframes blogSkelShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+.post-card-skel {
+  border-radius: var(--rl);
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--bdrH);
+  display: flex;
+  flex-direction: column;
+}
+.post-card-skel--featured {
+  flex-direction: row;
+}
+.post-card-skel-media,
+.post-card-skel-line {
+  background: linear-gradient(90deg, var(--cream) 25%, var(--bdrH) 37%, var(--cream) 63%);
+  background-size: 400% 100%;
+  animation: blogSkelShimmer 1.4s ease infinite;
+}
+.post-card-skel-media {
+  aspect-ratio: 16 / 9;
+}
+.post-card-skel--featured .post-card-skel-media {
+  width: 46%;
+  flex-shrink: 0;
+}
+.post-card-skel-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.post-card-skel-line {
+  height: 12px;
+  border-radius: 6px;
+}
+.post-card-skel-line--title { height: 16px; width: 90%; }
+.post-card-skel-line--text { width: 100%; }
+.post-card-skel-line--meta { width: 60%; margin-top: 6px; height: 10px; }
+.post-card-skel-line.short { width: 60%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .post-card-skel-media,
+  .post-card-skel-line {
+    animation: none;
+  }
+}
+
+/* ── Empty / error states ──────────────────────────────────────────── */
+.post-state {
+  background: var(--cream);
+  border: 1px dashed var(--bdr);
+  border-radius: var(--rl);
+  padding: 44px 24px;
+  text-align: center;
+  color: var(--gold3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+.post-state h4 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--navy);
+}
+.post-state p {
+  font-size: 13.5px;
+  color: var(--muted);
+  max-width: 400px;
+}
+.post-state a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.post-state--error {
+  color: var(--gold3);
+}
+.post-state-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.post-state-link {
+  background: none;
+  border: none;
+  font-size: 13px;
+  color: var(--blue);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.btn-outline {
+  background: transparent;
+  color: var(--navy);
+  border: 1.5px solid var(--navy);
+  padding: 10px 22px;
+  border-radius: var(--r);
+  font-weight: 500;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.15s ease-out;
+}
+.btn-outline:hover {
+  background: var(--navy);
+  color: #fff;
+}
+
+/* ── Cache-fallback notice ─────────────────────────────────────────── */
+.post-cache-notice {
+  grid-column: 1 / -1;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: var(--cream);
+  border: 1px solid var(--bdrH);
+  border-radius: var(--r);
+  padding: 8px 14px;
+  margin-bottom: -6px;
+}
+
+/* ── Newsletter / CTA strip ────────────────────────────────────────── */
+.blog-cta {
+  background: var(--navy);
+  padding: 56px max(5%, calc((100% - var(--layout-max-width)) / 2));
+}
+.blog-cta-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.blog-cta-copy h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  color: #fff;
+}
+.blog-cta-copy p {
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.65);
+  max-width: 420px;
+}
+.blog-cta-form {
+  display: flex;
+  gap: 10px;
+}
+.blog-cta-form input {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--r);
+  padding: 12px 16px;
+  color: #fff;
+  font-size: 13.5px;
+  min-width: 220px;
+}
+.blog-cta-form input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+.blog-cta-secondary {
+  background: transparent;
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  padding: 12px 22px;
+  border-radius: var(--r);
+  font-weight: 500;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.15s ease-out;
+  white-space: nowrap;
+}
+.blog-cta-secondary:hover {
+  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.07);
+}
+@media (max-width: 768px) {
+  .blog-cta-inner { flex-direction: column; align-items: flex-start; }
+  .blog-cta-form { width: 100%; }
+  .blog-cta-form input { flex: 1; min-width: 0; }
+}
+
+/* ── Post detail: extra prose + share row (extends legacy-about.css) ── */
+.blog-post-content blockquote {
+  border-left: 3px solid var(--gold);
+  padding: 4px 0 4px 20px;
+  margin: 24px 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--navy);
+}
+.blog-post-content code {
+  background: var(--cream);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.blog-post-content figure {
+  margin: 24px 0;
+}
+.blog-post-content figcaption {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.blog-post-layout {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+.share-row {
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.share-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--bdrH);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy);
+  cursor: pointer;
+  transition: border-color 0.15s ease-out, color 0.15s ease-out;
+}
+.share-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold3);
+}
+@media (max-width: 900px) {
+  .share-row {
+    position: static;
+    flex-direction: row;
+    margin-bottom: 24px;
+  }
+}
+
+.related-posts {
+  padding: var(--section-gap-mobile) max(5%, calc((100% - var(--layout-max-width)) / 2));
+  border-top: 1px solid var(--bdrH);
+}
+.related-posts h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--navy);
+  margin-bottom: 20px;
+}
+
+.blog-post-end-cta {
+  padding: 40px max(5%, calc((100% - var(--layout-max-width)) / 2)) 60px;
+  text-align: center;
+}
+
+/* ── Breadcrumb on light page bodies (post detail is not dark like the
+   hero, so use the default breadcrumb coloring, not blog-page's white
+   override from legacy-about.css) ── */
+.blog-post-crumbs {
+  padding: 20px max(5%, calc((100% - var(--layout-max-width)) / 2)) 0;
+}

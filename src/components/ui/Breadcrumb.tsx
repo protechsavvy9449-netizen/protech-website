@@ -22,7 +22,7 @@ export default function Breadcrumb({ items }: { items: Crumb[] }) {
             {item.href && !isLast ? (
               <Link to={item.href}>{item.label}</Link>
             ) : (
-              <span style={isLast ? { color: "var(--ink)" } : undefined}>{item.label}</span>
+              <span className={isLast ? "bc-current" : undefined}>{item.label}</span>
             )}
             {!isLast && (
               <span className="bc-sep">

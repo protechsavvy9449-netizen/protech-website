@@ -23,4 +23,15 @@
   --font-serif:var(--font-display);
   --font-sans:var(--font-body);
   --font-mono:var(--font-body);
+
+  /* Shared header/footer layout tokens. Every header bar (.main-nav, .tsn,
+     .cd-nav, .gn-top) and .gfoot use these so height/logo/link sizing and
+     content width stay identical across routes. */
+  --header-height:68px;
+  --header-height-mobile:64px;
+  --layout-max-width:1200px;
+  --nav-logo-h:34px;
+  --nav-link-size:13.5px;
+  --nav-link-gap:2px;
+  --footer-padding-block:58px 26px;
 }

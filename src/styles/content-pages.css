@@ -1,0 +1,99 @@
+/* ── Company / FAQ / Legal pages ──────────────────────────────────────── */
+/* Shares the .ab-page / .ab-hero shell from legacy-about.css. Rules below
+   are additive, scoped to the new page bodies and shared components. */
+
+/* Company page */
+.company-section{padding:52px max(5%,calc((100% - var(--layout-max-width))/2))}
+.company-section:not(:last-of-type){border-bottom:1px solid var(--bdrH)}
+.company-eyebrow{font-family:var(--font-body);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold3);margin-bottom:10px}
+.company-section h2{font-family:var(--font-display);font-size:clamp(24px,3.2vw,34px);font-weight:500;color:var(--navy);margin-bottom:6px;line-height:1.2}
+.company-intro{font-family:var(--font-display);font-style:italic;font-size:17px;color:var(--muted);margin-bottom:24px}
+.company-body p{font-size:15px;line-height:1.8;color:var(--ink);margin-bottom:16px;max-width:760px}
+.company-list-title{font-family:var(--font-display);font-size:19px;font-weight:500;color:var(--navy);margin:28px 0 14px}
+.company-list{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:12px;max-width:760px}
+.company-list li{display:flex;gap:10px;font-size:14.5px;line-height:1.6;color:var(--ink)}
+.company-list li::before{content:'';flex-shrink:0;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:8px}
+.company-proof{background:var(--cream);border-radius:var(--rl);padding:26px 28px;max-width:760px;margin:24px 0}
+.company-proof-quote{font-family:var(--font-display);font-style:italic;font-size:18px;color:var(--navy);margin-bottom:10px}
+.company-proof p{font-size:14.5px;line-height:1.7;color:var(--muted);margin:0}
+.company-closing{font-size:15px;color:var(--ink);font-weight:500;margin:20px 0 26px}
+.company-cta{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border:none;border-radius:var(--r);padding:13px 26px;font-size:14px;font-weight:600;cursor:pointer;transition:background .16s}
+.company-cta:hover{background:var(--navy2)}
+
+@media(max-width:600px){
+  .company-section{padding:40px 5%}
+}
+
+/* FAQ accordion */
+.faq-page-body{max-width:820px;margin:0 auto;padding:44px 5% 60px}
+.faq-crosslink{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--blue);margin-bottom:36px}
+.faq-chip-row{position:sticky;top:0;z-index:2;display:flex;gap:8px;overflow-x:auto;padding:14px 0 18px;margin-bottom:8px;background:var(--ivory)}
+.faq-chip{flex-shrink:0;white-space:nowrap;font-family:var(--font-body);font-size:12.5px;font-weight:600;color:var(--navy);background:#fff;border:1px solid var(--bdrH);border-radius:999px;padding:8px 16px;cursor:pointer;transition:all .16s}
+.faq-chip:hover{border-color:var(--bb);color:var(--blue)}
+.faq-group{scroll-margin-top:calc(var(--header-height) + 16px)}
+.faq-group-title{font-family:var(--font-display);font-size:22px;font-weight:500;color:var(--navy);margin:32px 0 14px}
+.faq-group:first-of-type .faq-group-title{margin-top:8px}
+.faq-item{border-bottom:1px solid var(--bdrH);scroll-margin-top:calc(var(--header-height) + 16px)}
+@media(max-width:767px){
+  .faq-group,.faq-item{scroll-margin-top:calc(var(--header-height-mobile) + 16px)}
+}
+.faq-item-hdr{margin:0}
+.faq-item-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;background:none;border:none;text-align:left;padding:18px 4px;cursor:pointer;font:inherit}
+.faq-item-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:var(--r)}
+.faq-item-q{font-family:var(--font-body);font-size:15px;font-weight:600;color:var(--ink)}
+.faq-item-chev{flex-shrink:0;color:var(--muted);transition:transform .2s}
+.faq-item-chev.is-open{transform:rotate(180deg)}
+.faq-item-panel{overflow:hidden;max-height:0;transition:max-height .22s ease}
+.faq-item-panel.is-open{max-height:600px}
+.faq-item-a{padding:0 4px 18px;font-size:14.5px;line-height:1.75;color:var(--muted)}
+.faq-item-a a{color:var(--blue)}
+.faq-item-a ul,.faq-item-a ol{margin:8px 0 0 20px}
+
+@media(max-width:600px){
+  .faq-page-body{padding:32px 5% 48px}
+}
+
+/* Legal (Terms / Privacy) hero — compact variant of .ab-hero with a
+   breadcrumb readable on the navy gradient (the shared .breadcrumb style
+   assumes a white page background). */
+.legal-hero{padding:28px max(5%,calc((100% - var(--layout-max-width))/2)) 26px}
+.legal-hero .breadcrumb{background:transparent;border-bottom:none;padding:0 0 12px;color:rgba(255,255,255,.55)}
+.legal-hero .breadcrumb a,.legal-hero .breadcrumb button{color:rgba(255,255,255,.55)}
+.legal-hero .breadcrumb a:hover,.legal-hero .breadcrumb button:hover{color:#fff}
+.legal-hero .bc-current{color:#fff}
+.legal-hero .bc-sep svg{stroke:rgba(255,255,255,.4)}
+.legal-hero h1{margin-bottom:0}
+
+/* Legal (Terms / Privacy) layout */
+.legal-body{padding:40px max(5%,calc((100% - var(--layout-max-width))/2)) 64px;display:grid;grid-template-columns:1fr 220px;gap:48px;align-items:start}
+.legal-main{max-width:70ch}
+.legal-title{font-family:var(--font-display);font-size:clamp(26px,3.4vw,36px);font-weight:500;color:var(--navy);margin-bottom:8px}
+.legal-updated{font-size:13px;color:var(--muted);margin-bottom:36px}
+.legal-content h2{font-family:var(--font-display);font-size:21px;font-weight:500;color:var(--navy);margin:36px 0 12px;scroll-margin-top:96px}
+.legal-content h2:first-child{margin-top:0}
+.legal-content h3{font-family:var(--font-body);font-size:15px;font-weight:600;color:var(--ink);margin:20px 0 8px}
+.legal-content p{font-size:15px;line-height:1.85;color:var(--ink);margin-bottom:16px}
+.legal-content ul,.legal-content ol{margin:0 0 16px 22px;font-size:15px;line-height:1.8;color:var(--ink)}
+.legal-content li{margin-bottom:6px}
+.legal-content li em{color:var(--muted)}
+.legal-content a{color:var(--blue)}
+.legal-content table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:14px}
+.legal-content th,.legal-content td{text-align:left;padding:10px 14px;border:1px solid var(--bdrH)}
+.legal-content th{background:var(--cream);font-weight:600}
+
+.legal-toc{position:sticky;top:84px;display:none}
+.legal-toc-label{font-family:var(--font-body);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.legal-toc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.legal-toc a{display:block;padding:7px 10px;border-radius:8px;font-size:13px;color:var(--muted);line-height:1.4;transition:all .14s}
+.legal-toc a:hover{background:var(--cream);color:var(--ink)}
+.legal-toc a.is-active{background:var(--navy);color:#fff}
+
+.legal-back-to-top{position:fixed;right:24px;bottom:24px;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 24px rgba(11,30,61,.28);z-index:5}
+.legal-back-to-top:hover{background:var(--navy2)}
+
+@media(min-width:901px){
+  .legal-toc{display:block}
+}
+@media(max-width:900px){
+  .legal-body{grid-template-columns:1fr;padding:36px 5% 48px}
+}

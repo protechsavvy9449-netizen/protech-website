@@ -112,3 +112,51 @@ but your call.
 `SiteHeader`, `SiteFooter`, `TopBar`, `Ticker`, and the three layouts.
 That step removes your three duplicate footers and the chrome currently
 inlined inside `CourseDetailPage`.
+
+---
+
+## Blog: pointing `getPosts` at the real content source
+
+`/blog` (plus the Training section appended to `/training`) currently
+renders from **mock data** (`src/data/mockPosts.ts` — 6 Training posts)
+because the `training` category doesn't exist yet in WordPress, so every
+live fetch legitimately returns zero posts.
+
+Everything reads through one module, `src/lib/posts.ts`
+(`getPosts({ category, limit, page })` / `getPost({ category, slug })`), so
+switching to live content is a two-step change with no component edits:
+
+1. **In WordPress admin** (Posts → Categories), create a category with
+   exactly this slug: `training`. Publish at least one post so the empty
+   state has something to replace.
+2. **In `.env`**, add:
+   ```
+   VITE_USE_MOCK_POSTS=false
+   ```
+   (Vite only reads `.env` at startup — restart `npm run dev` after
+   changing it.) `src/config/env.ts`'s `USE_MOCK_POSTS` flag flips, and
+   `lib/posts.ts` switches from `src/data/mockPosts.ts` to the real fetch
+   in `src/api/posts.js` (WordPress's standard `wp/v2` REST API, filtered
+   by category slug, with `_embed=author,wp:featuredmedia`).
+
+No other file needs to change. The mock data's shape (`Post`/`PostSummary`
+in `src/types/posts.ts`) is exactly what `api/posts.js`'s `mapPost` produces
+from a live WP response, so every component (`PostCard`, `CategorySection`,
+the post detail page) already renders either source identically.
+
+**Resilience already in place once live:**
+- 8s timeout + 2 retries with exponential backoff (`src/api/constants.js`'s
+  `REQUEST_TIMEOUT_MS`/`RETRY`), reused from the existing lead-form fetch
+  client.
+- Last-good-response caching in `localStorage` (`lib/posts.ts`) — if a live
+  fetch fails after retries, the most recent successful response for that
+  category is served instead of an error screen, with a console-only log
+  of the real failure.
+- A true `ErrorState` (with a working "Try Again" button) only ever
+  appears when there's no cache to fall back to — typically just the very
+  first load if WordPress is unreachable.
+- `scripts/generate-sitemap.mjs` and `scripts/generate-rss.mjs` both fetch
+  blog posts from WordPress at build time already (best-effort — a failure
+  there never fails the build); `generate-rss.mjs` additionally falls back
+  to `mockPosts.ts` if the live fetch returns zero posts, so `dist/rss.xml`
+  always has content.

@@ -3,11 +3,7 @@ import {
   PhoneIcon,
   MailIcon,
   InstagramIcon,
-  FacebookIcon,
-  TwitterIcon,
   LinkedInIcon,
-  PinterestIcon,
-  YouTubeIcon,
 } from "./ui/icons";
 
 /**
@@ -79,16 +75,11 @@ export const SiteFooter = ({ navigate, config }) => {
             <p className="gfoot-subnote">{newsletterNote}</p>
             <div className="gfoot-socials">
               <span className="gfoot-social"><InstagramIcon /></span>
-              <span className="gfoot-social"><FacebookIcon /></span>
-              <span className="gfoot-social"><TwitterIcon /></span>
               <span className="gfoot-social"><LinkedInIcon /></span>
-              <span className="gfoot-social"><PinterestIcon /></span>
-              <span className="gfoot-social"><YouTubeIcon /></span>
             </div>
           </div>
         </div>
         <div className="gfoot-bottom">
-          <span className="gfoot-copy">© 2026 {wordmark}. All rights reserved.</span>
           <div className="gfoot-legal">
             {legalLinks.map(({ label, go: target, href }) => (
               <span key={label}>
@@ -96,6 +87,7 @@ export const SiteFooter = ({ navigate, config }) => {
               </span>
             ))}
           </div>
+          <span className="gfoot-copy">© 2026 {wordmark}. All rights reserved.</span>
         </div>
       </div>
     </footer>
