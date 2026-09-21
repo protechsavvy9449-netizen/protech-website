@@ -6,7 +6,10 @@
    details instead of "why us" perks. */
 
 .contact-sec{padding:64px max(5%,calc((100% - var(--layout-max-width))/2)) 90px}
-.contact-card{background:#fff;border:1px solid var(--bdr);border-radius:20px;box-shadow:0 4px 40px rgba(0,82,255,.07);overflow:hidden;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1.5fr}
+/* No max-width/margin:auto here -- .contact-sec's own gutter already caps
+   this at var(--layout-max-width), same as .ab-hero. A second, narrower
+   max-width here would re-center the card off the hero's left edge. */
+.contact-card{background:#fff;border:1px solid var(--bdr);border-radius:20px;box-shadow:0 4px 40px rgba(0,82,255,.07);overflow:hidden;display:grid;grid-template-columns:1fr 1.5fr}
 
 /* Left: contact details panel — same dark treatment as .form-info */
 .contact-info{padding:48px 40px;background:linear-gradient(160deg,var(--navy),var(--navy2));position:relative;overflow:hidden;color:#fff}
