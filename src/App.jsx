@@ -3551,11 +3551,13 @@ const scrollToForm = (navigate) => () => navigate("home", { anchor: "form-sectio
 
 /**
  * Shared blog hub/index used on /blog directly, and appended to the
- * bottom of /training (single-category) via the `only` prop. Both call
- * sites render the exact same <CategorySection> component — no
- * duplicated markup. There's only one section (Training) now, so there's
- * nothing to tab between; the category-tab UI was removed along with the
- * Gifting section it used to switch to.
+ * bottom of /training (single-category, via the `only` prop) — both call
+ * sites render the exact same <CategorySection> component, no duplicated
+ * markup. /blog with no `only` renders every BLOG_SECTIONS entry stacked
+ * (training, then gifting), each fetching and paging independently.
+ * There's no category-tab UI to switch between them -- that was removed
+ * when gifting last had no content, and hasn't been reintroduced now that
+ * it does; sections just render as stacked, always-visible blocks.
  */
 const BlogHub = ({ navigate, only, onRequestProposal }) => {
   const sections = only ? BLOG_SECTIONS.filter((s) => s.slug === only) : BLOG_SECTIONS;
@@ -3581,7 +3583,7 @@ const BlogHub = ({ navigate, only, onRequestProposal }) => {
 const BlogIndexPage = ({ navigate }) => {
   useDocumentMeta({
     title: "Insights — ProTechSavvy Blog",
-    description: "Practical training know-how from the ProTechSavvy team.",
+    description: "Practical training and corporate gifting know-how from the ProTechSavvy team.",
     canonical: `${SITE_ORIGIN}${routes.blog()}`,
   });
 
@@ -3591,7 +3593,7 @@ const BlogIndexPage = ({ navigate }) => {
       <header className="blog-header">
         <Breadcrumb items={[{ label: "Home", href: routes.home() }, { label: "Blog" }]} />
         <h1>Insights</h1>
-        <p>Practical training know-how from the ProTechSavvy team.</p>
+        <p>Practical training and corporate gifting know-how from the ProTechSavvy team.</p>
       </header>
       <BlogHub navigate={navigate} />
       <NewsletterCta onRequestProposal={scrollToForm(navigate)} />
@@ -3736,7 +3738,11 @@ const BlogPostPage = ({ navigate }) => {
           <RelatedPosts category={section.slug} excludeSlug={post.slug} />
 
           <div className="blog-post-end-cta">
-            <button className="btn-primary" onClick={scrollToForm(navigate)}>Request a Proposal <IcArrow s={15} /></button>
+            {section.slug === "gifting" ? (
+              <button className="btn-primary" onClick={() => navigate("gifting", { anchor: "gift-bulk" })}>Talk to Sales <IcArrow s={15} /></button>
+            ) : (
+              <button className="btn-primary" onClick={scrollToForm(navigate)}>Request a Proposal <IcArrow s={15} /></button>
+            )}
           </div>
         </>
       )}

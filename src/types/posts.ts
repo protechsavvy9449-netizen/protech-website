@@ -5,7 +5,7 @@
  * these shapes — see src/lib/posts.ts.
  */
 
-export type PostCategory = "training";
+export type PostCategory = "training" | "gifting";
 
 export interface PostAuthor {
   name: string;

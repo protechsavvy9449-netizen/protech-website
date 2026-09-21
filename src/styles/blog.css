@@ -500,6 +500,13 @@
   color: var(--gold3);
 }
 @media (max-width: 900px) {
+  /* .share-row's own switch to a horizontal row only helps once its
+     parent also stops laying it out side-by-side with the article --
+     without this, the row icons stayed squeezed next to a narrow image
+     column instead of sitting above the full-width article. */
+  .blog-post-layout {
+    flex-direction: column;
+  }
   .share-row {
     position: static;
     flex-direction: row;
