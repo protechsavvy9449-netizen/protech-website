@@ -2485,7 +2485,7 @@ const CareersPage = ({ navigate }) => {
               <div className="cr-thanks">
                 <div className="suc-ico"><IcCheck s={22} /></div>
                 <h4>Application Submitted</h4>
-                <p>Thank you for applying{form.position ? <> for <strong>{form.position}</strong></> : ""}. Our team will review your profile and reach out within 3–5 business days.<br /><br />Questions in the meantime? Email us at <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "var(--blue)" }}>{CONTACT_EMAIL}</a></p>
+                <p>Thank you for applying{form.position ? <> for <strong>{form.position}</strong></> : ""}. Our team will review your profile and reach out within 3–5 business days.<br /><br />Questions in the meantime? Email us at <a href={`mailto:${CONTACT_EMAIL_GENERAL}`} style={{ color: "var(--blue)" }}>{CONTACT_EMAIL_GENERAL}</a></p>
               </div>
             ) : (
               <div>
@@ -2518,7 +2518,7 @@ const CareersPage = ({ navigate }) => {
                   <div className="cr-apply-section-title">Documents</div>
                   <div className="form-group">
                     <label>Resume / CV</label>
-                    <p className="cr-file-hint">Please email your CV to <a href={`mailto:${CONTACT_EMAIL}?subject=Job%20Application%20-%20CV`}>{CONTACT_EMAIL}</a> — we'll match it to your application below using the name and email you provide.</p>
+                    <p className="cr-file-hint">Please email your CV to <a href={`mailto:${CONTACT_EMAIL_GENERAL}?subject=Job%20Application%20-%20CV`}>{CONTACT_EMAIL_GENERAL}</a> — we'll match it to your application below using the name and email you provide.</p>
                   </div>
                 </div>
 
