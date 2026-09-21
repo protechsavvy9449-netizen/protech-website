@@ -2180,7 +2180,6 @@ const TrainingPage = ({ navigate }) => {
       <WhyUs />
       <CtaBanner scrollToForm={scrollToForm} />
       <ProposalForm formRef={formRef} />
-      <BlogHub navigate={navigate} only="training" onRequestProposal={scrollToForm} />
       <Footer onNavigate={navigate} />
     </>
   );
