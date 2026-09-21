@@ -186,15 +186,10 @@
 .gfoot-col ul{list-style:none;display:flex;flex-direction:column;gap:11px}
 .gfoot-col a{font-size:13.5px;color:rgba(255,255,255,.5);transition:color .2s;cursor:pointer}
 .gfoot-col a:hover{color:#80A8FF}
-.gfoot-sub{display:flex;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;overflow:hidden;margin-bottom:16px}
-.gfoot-sub input{flex:1;background:none;border:none;outline:none;padding:12px 15px;font-size:13.5px;font-family:var(--font-body);color:#fff}
-.gfoot-sub input::placeholder{color:rgba(255,255,255,.4)}
-.gfoot-sub button{background:var(--blue);color:#fff;border:none;padding:0 22px;font-size:12.5px;font-weight:600;font-family:var(--font-body);cursor:pointer;letter-spacing:.05em;transition:background .18s}
-.gfoot-sub button:hover{background:var(--blue2)}
-.gfoot-subnote{font-size:11.5px;color:rgba(255,255,255,.35);line-height:1.6;margin-bottom:20px}
 .gfoot-socials{display:flex;gap:12px}
 .gfoot-social{width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);transition:all .2s;cursor:pointer}
 .gfoot-social:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.gfoot-social:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
 .gfoot-social svg{stroke:currentColor}
 .gfoot-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .gfoot-copy{font-size:12.5px;color:rgba(255,255,255,.28)}

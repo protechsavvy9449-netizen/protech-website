@@ -19,7 +19,6 @@ export const TRAINING_FOOTER = {
     { label: "Contact Us", go: "contact" },
     { label: "Blog", go: "blog" },
   ],
-  newsletterNote: `By subscribing you acknowledge that you've read ${site.name}'s Privacy Policy and agree to its terms.`,
   legalLinks: [
     { label: "Privacy Policy", go: "privacy" },
     { label: "Terms of Use", go: "terms" },
@@ -47,6 +46,5 @@ export const GIFTING_FOOTER = {
     { label: "Contact Us", go: "contact" },
     { label: "Blogs", go: "blog" },
   ],
-  newsletterNote: `By subscribing you acknowledge that you've read ${site.name}'s Privacy Policy and agree to its terms.`,
   legalLinks: GIFTING_LEGAL_LINKS,
 };

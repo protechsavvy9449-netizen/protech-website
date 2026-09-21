@@ -6,6 +6,16 @@ import {
   LinkedInIcon,
 } from "./ui/icons";
 
+/** Social profiles. Shared across every footer instance (training and
+ *  gifting alike) — there's no per-brand config for these, so a change
+ *  here shows up everywhere SiteFooter is rendered. Note: the Instagram
+ *  account is gifting-specific, but it's shown on training/home footers
+ *  too since the icons aren't split by business line. */
+const SOCIAL_LINKS = [
+  { Icon: InstagramIcon, href: "https://www.instagram.com/protechsavvygifting/", label: "ProTechSavvy on Instagram" },
+  { Icon: LinkedInIcon, href: "https://www.linkedin.com/company/protech-savvy", label: "ProTechSavvy on LinkedIn" },
+];
+
 /**
  * Shared footer for both business lines. Gifting was the reference design
  * (gfoot-* classes); training now reuses the same markup/CSS instead of a
@@ -18,13 +28,12 @@ import {
  *   phones: [{ label?: string, display: string, href: string }]
  *   email: string
  *   quickLinks: [{ label: string, go?: string, href?: string }]
- *   newsletterNote: string
  *   legalLinks: [{ label: string, go?: string, href?: string }]
  */
 export const SiteFooter = ({ navigate, config }) => {
   const {
     wordmark, description, office, phones, email,
-    quickLinks, newsletterNote, legalLinks,
+    quickLinks, legalLinks,
   } = config;
 
   const go = (target) => (e) => {
@@ -67,15 +76,20 @@ export const SiteFooter = ({ navigate, config }) => {
           </div>
 
           <div className="gfoot-col">
-            <h4>Stay in the Know</h4>
-            <div className="gfoot-sub">
-              <input placeholder="example@example.com" aria-label="Email address" />
-              <button>SUBSCRIBE</button>
-            </div>
-            <p className="gfoot-subnote">{newsletterNote}</p>
+            <h4>Follow Us</h4>
             <div className="gfoot-socials">
-              <span className="gfoot-social"><InstagramIcon /></span>
-              <span className="gfoot-social"><LinkedInIcon /></span>
+              {SOCIAL_LINKS.map(({ Icon, href, label }) => (
+                <a
+                  key={label}
+                  className="gfoot-social"
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                >
+                  <Icon />
+                </a>
+              ))}
             </div>
           </div>
         </div>
