@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { SearchIcon } from "../../../components/ui/icons";
 import { slugify } from "../../../lib/slug";
 import { routes } from "../../../config/routes";
+import { asset } from "../../../config/env";
 import { GNAV_CATS } from "../data/megaMenu";
 
 export const GiftNav = ({ navigate, talkToSales }) => {
@@ -11,8 +12,7 @@ export const GiftNav = ({ navigate, talkToSales }) => {
     <nav className="gn">
       <div className="gn-top">
         <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => navigate("home")}>
-          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
-          ProTechSavvy
+          <img src={asset("logo.svg")} alt="ProTechSavvy" className="nav-logo-img" />
         </button>
         <div className="gn-search">
           <input placeholder="Search for products..." aria-label="Search products" />

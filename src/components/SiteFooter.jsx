@@ -5,6 +5,7 @@ import {
   InstagramIcon,
   LinkedInIcon,
 } from "./ui/icons";
+import { asset } from "../config/env";
 
 /** Social profiles. Shared across every footer instance (training and
  *  gifting alike) — there's no per-brand config for these, so a change
@@ -47,8 +48,7 @@ export const SiteFooter = ({ navigate, config }) => {
         <div className="gfoot-grid">
           <div className="gfoot-brand">
             <button className="gfoot-logo" onClick={() => navigate("home")}>
-              <img src={`${import.meta.env.BASE_URL}logo.png`} alt={wordmark} className="nav-logo-img" />
-              {wordmark}
+              <img src={asset("logo-white.svg")} alt={wordmark} className="nav-logo-img" />
             </button>
             <p className="gfoot-desc">{description}</p>
             <div className="gfoot-contact-h">Our Contact</div>

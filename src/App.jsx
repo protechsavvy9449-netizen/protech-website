@@ -6,6 +6,7 @@ import { GraduationCap, Presentation, CloudSync, ClipboardCheck, TaskList, GitBr
 import "./styles/index.css";
 import FloatingActions from "./components/FloatingActions";
 import { routes, routePatterns } from "./config/routes";
+import { asset } from "./config/env";
 import CategoryPage from "./features/gifting/pages/CategoryPage";
 import ProductDetailPage from "./features/gifting/pages/ProductDetailPage";
 import BrandingMethodsPage from "./features/gifting/pages/BrandingMethodsPage";
@@ -45,7 +46,7 @@ import { COMPANY_SECTIONS } from "./data/company";
 import { faqTraining } from "./data/faqTraining";
 import { faqGifting } from "./data/faqGifting";
 
-const SITE_ORIGIN = "https://protechsavvy.com";
+const SITE_ORIGIN = "https://www.protechsavvy.com";
 
 /** "3 Days" / "1 Day" -> "P3D" / "P1D" (ISO 8601, what schema.org Course
  *  duration expects). courses.json only ever uses this "N Day(s)" shape
@@ -281,8 +282,7 @@ const Nav = ({ onNavigate, scrollToForm }) => {
   return (
     <nav className="main-nav">
       <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => onNavigate("home")}>
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
-        ProTechSavvy
+        <img src={asset("logo.svg")} alt="ProTechSavvy" className="nav-logo-img" />
       </button>
       <ul className="nav-links">
         <li><a href="#" onClick={e => { e.preventDefault(); onNavigate("home"); }}>Home</a></li>
@@ -1029,8 +1029,7 @@ const Chrome = ({ children, crumbDomain, crumbName, onBack, navigate, scrollToEn
   <>
     <nav className="cd-nav">
       <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={onBack}>
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
-        ProTechSavvy
+        <img src={asset("logo.svg")} alt="ProTechSavvy" className="nav-logo-img" />
       </button>
       <div className="cd-nav-right">
         <button className="cd-back" onClick={() => navigate?.("catalog")} aria-label="All Programs">
@@ -1847,6 +1846,11 @@ const GiftingPage = ({ navigate }) => {
   const [modalCat, setModalCat] = useState(null);
   const bulkRef = useRef(null);
   const talkToSales = () => bulkRef.current?.scrollIntoView({ behavior: "smooth" });
+  useDocumentMeta({
+    title: "Corporate Gifting — Custom-Branded Bulk Gifts — ProTechSavvy",
+    description: "Bulk corporate gifting with custom branding, sourced and delivered by ProTechSavvy — one team, one point of contact from design to doorstep.",
+    canonical: `${SITE_ORIGIN}${routes.gifting()}`,
+  });
 
   return (
     <>
@@ -1903,8 +1907,7 @@ const TrainingSubNav = ({ onNavigate }) => {
     <div className="tsn" onMouseLeave={closeAll}>
       <div className="tsn-inner">
         <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => { closeAll(); onNavigate("home"); }}>
-          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ProTechSavvy" className="nav-logo-img" />
-          ProTechSavvy
+          <img src={asset("logo.svg")} alt="ProTechSavvy" className="nav-logo-img" />
         </button>
         <div className="tsn-links">
           <button
@@ -2170,6 +2173,11 @@ const TrainingHeader = ({ navigate }) => (
 const TrainingPage = ({ navigate }) => {
   const formRef = useRef(null);
   const scrollToForm = useCallback(() => { formRef.current?.scrollIntoView({ behavior: "smooth" }); }, []);
+  useDocumentMeta({
+    title: "Corporate Training — AI, Cloud & DevOps — ProTechSavvy",
+    description: "Corporate training programs in AI, Cloud and DevOps for enterprise teams, delivered by ProTechSavvy with one point of contact from proposal to rollout.",
+    canonical: `${SITE_ORIGIN}${routes.training()}`,
+  });
   return (
     <>
       <TrainingHeader navigate={navigate} />
@@ -2368,6 +2376,12 @@ const CareersPage = ({ navigate }) => {
   const [activeTab, setActiveTab] = useState("internship");
   const [expandedJob, setExpandedJob] = useState(null);
   const applyRef = useRef(null);
+
+  useDocumentMeta({
+    title: "Careers — ProTechSavvy",
+    description: "Internship and full-time openings at ProTechSavvy, a Bengaluru-based corporate training and bulk gifting company.",
+    canonical: `${SITE_ORIGIN}${routes.careers()}`,
+  });
 
   const set = k => e => {
     const v = e.target.type === "checkbox" ? e.target.checked : e.target.value;

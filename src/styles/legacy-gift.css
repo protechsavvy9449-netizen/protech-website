@@ -176,7 +176,12 @@
    viewport width. */
 .gfoot{background:var(--navy);padding-block:var(--footer-padding-block);padding-inline:max(5%,calc((100% - var(--layout-max-width))/2));color:rgba(255,255,255,.55)}
 .gfoot-grid{display:grid;grid-template-columns:1.6fr 1fr 1.4fr;gap:46px;margin-bottom:42px}
-.gfoot-logo{font-family:var(--font-display);font-size:24px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:9px;margin-bottom:14px;background:none;border:none;cursor:pointer;padding:0}
+/* Footer sits on --navy, so this one uses /logo-white.svg (see
+   SiteFooter.jsx). The wordmark replaces the old mark+text lockup, so it
+   runs a little larger than the 30px header mark and the gap is dropped. */
+.gfoot-logo{font-family:var(--font-display);font-size:24px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:0;margin-bottom:14px;background:none;border:none;cursor:pointer;padding:0}
+.gfoot-logo .nav-logo-img{height:46px;width:auto;max-width:100%;display:block}
+@media(max-width:560px){.gfoot-logo .nav-logo-img{height:40px}}
 .gfoot-logo span{color:var(--blue2)}
 .gfoot-desc{font-size:13.5px;line-height:1.75;color:rgba(255,255,255,.4);max-width:340px;margin-bottom:22px}
 .gfoot-contact-h{font-family:var(--font-body);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:12px}
@@ -211,7 +216,12 @@
   .gfoot-brand{grid-column:1/-1}
 }
 @media(max-width:600px){
-  .gn-top{gap:14px}.gn-search{max-width:none}
+  /* The wordmark runs 34px tall (~74px wide) on mobile. Rather than shrink
+     it, claw back the space from the gap and the Talk to Sales padding so
+     the top row still fits on a 360px screen. */
+  .gn-top{gap:10px}.gn-search{max-width:none}
+  .gn-actions{gap:10px}
+  .gn-sales{padding:10px 14px;white-space:nowrap}
   .pcat-grid{grid-template-columns:repeat(2,1fr)}
   .bulk-row{grid-template-columns:1fr}
   .bulk-left,.bulk-right{padding:34px 26px}

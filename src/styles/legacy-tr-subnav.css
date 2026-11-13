@@ -7,6 +7,7 @@
 .tsn{position:sticky;top:0;z-index:150;background:rgba(250,248,245,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);padding:0 max(5%,calc((100% - var(--layout-max-width))/2))}
 .tsn-inner{height:var(--header-height);display:flex;align-items:center;gap:40px}
 .tsn .nav-logo-img{height:var(--nav-logo-h)}
+@media(max-width:767px){.tsn .nav-logo-img{height:var(--nav-logo-h-mobile)}}
 
 /* Pinned right now that the contact cluster (formerly here, right of the
    links) has moved to the footer. */

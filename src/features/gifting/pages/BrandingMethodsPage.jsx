@@ -13,7 +13,7 @@ import {
   BRANDING_COMMERCIAL_NOTES,
 } from "../../../data/brandingMethods";
 
-const SITE_ORIGIN = "https://protechsavvy.com";
+const SITE_ORIGIN = "https://www.protechsavvy.com";
 const ASSET = (name) => `${import.meta.env.BASE_URL}assets/branding/${name}`;
 
 /**

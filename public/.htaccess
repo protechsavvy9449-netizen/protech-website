@@ -2,6 +2,11 @@
   RewriteEngine On
   RewriteBase /
 
+  # Force https and the www subdomain so Google indexes one canonical host.
+  RewriteCond %{HTTPS} off [OR]
+  RewriteCond %{HTTP_HOST} !^www\. [NC]
+  RewriteRule ^ https://www.protechsavvy.com%{REQUEST_URI} [R=301,L]
+
   # Leave the WordPress CMS subdirectory alone
   RewriteRule ^cms/ - [L]
 

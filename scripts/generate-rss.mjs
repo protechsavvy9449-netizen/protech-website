@@ -18,7 +18,7 @@ import { pathToFileURL } from "node:url";
 import { transformWithOxc } from "vite";
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
-const SITE_ORIGIN = "https://protechsavvy.com";
+const SITE_ORIGIN = "https://www.protechsavvy.com";
 const OUT_DIR = path.join(ROOT, "dist");
 const BLOG_SECTIONS = ["training"];
 

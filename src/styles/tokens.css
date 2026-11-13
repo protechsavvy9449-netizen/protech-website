@@ -30,7 +30,17 @@
   --header-height:68px;
   --header-height-mobile:64px;
   --layout-max-width:1200px;
-  --nav-logo-h:34px;
+  /* Wordmark SVG (/logo.svg), aspect ~2.18:1 — unlike the old 1:1 PNG mark
+     this already contains the words "ProTechSavvy", so the adjacent text
+     node was dropped from every header. Height drives width via width:auto.
+     The wordmark is STACKED ("ProTech" over "savvy" inside a bracket), so
+     the letters are only ~1/3 of the total height — it needs to run taller
+     than a single-line mark would to read at the same size. 40px => ~87px
+     wide, which still clears the 68px bar (14px of breathing room).
+     The wordmark is unreadable below ~24px, so the favicon uses a separate
+     square mark (public/favicon.svg: the purple arrow on navy). */
+  --nav-logo-h:40px;
+  --nav-logo-h-mobile:34px;
   --nav-link-size:13.5px;
   --nav-link-gap:2px;
   --footer-padding-block:58px 26px;

@@ -29,14 +29,19 @@ function organizationJsonLd() {
       const siteModUrl = 'data:text/javascript;base64,' + Buffer.from(siteJs).toString('base64')
       const { site } = await import(siteModUrl)
 
-      const origin = 'https://protechsavvy.com'
+      const origin = 'https://www.protechsavvy.com'
 
       const organization = {
         '@context': 'https://schema.org',
         '@type': 'Organization',
+        '@id': `${origin}/#organization`,
         name: site.name,
         url: origin,
-        logo: `${origin}/logo.png`,
+        // icon-512.png, not logo-512.png: the latter was a byte-identical
+        // duplicate and has been deleted. Kept as the raster PNG rather
+        // than /logo.svg because Google's Organization logo guidance wants
+        // a raster image it can crop to a square.
+        logo: `${origin}/icon-512.png`,
         email: CONTACT_EMAIL,
         telephone: TRAINING_PHONE.india.href.replace(/^tel:/, ''),
         address: {
@@ -53,6 +58,7 @@ function organizationJsonLd() {
       const website = {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
+        '@id': `${origin}/#website`,
         name: site.name,
         url: origin,
       }

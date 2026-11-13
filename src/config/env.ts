@@ -27,9 +27,9 @@ export const USE_MOCK_POSTS: boolean =
 
 /**
  * Resolve a file in /public against the deploy base path.
- *   asset("logo.png") -> "/logo.png"  or  "/subfolder/logo.png"
+ *   asset("logo.svg") -> "/logo.svg"  or  "/subfolder/logo.svg"
  *
- * Replaces every inline `${import.meta.env.BASE_URL}logo.png` in App.jsx.
+ * Replaces every inline `${import.meta.env.BASE_URL}logo.svg` in App.jsx.
  */
 export function asset(fileName: string): string {
   return `${BASE_URL}${fileName.replace(/^\/+/, "")}`;
