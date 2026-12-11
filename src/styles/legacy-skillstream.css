@@ -1,11 +1,11 @@
 .ss-page{background:var(--ivory);min-height:100vh}
 
-.ss-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1E3A7A 100%);padding:64px max(5%,calc((100% - var(--layout-max-width))/2)) 48px;position:relative;overflow:hidden}
-.ss-hero::before{content:'';position:absolute;top:-90px;right:-90px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.13),transparent 70%);pointer-events:none}
-.ss-hero::after{content:'';position:absolute;bottom:-120px;left:-60px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(184,146,74,.1),transparent 70%);pointer-events:none}
+.ss-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,var(--midnight-700) 100%);padding:64px max(5%,calc((100% - var(--layout-max-width))/2)) 48px;position:relative;overflow:hidden}
+.ss-hero::before{content:'';position:absolute;top:-90px;right:-90px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(var(--violet-rgb),.13),transparent 70%);pointer-events:none}
+.ss-hero::after{content:'';position:absolute;bottom:-120px;left:-60px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(var(--violet-soft-rgb),.1),transparent 70%);pointer-events:none}
 .ss-hero-inner{position:relative;z-index:1}
-.ss-hero h1{font-family:var(--font-display);font-size:clamp(32px,4.6vw,52px);font-weight:300;color:#fff;margin-bottom:16px;line-height:1.12;max-width:760px}
-.ss-hero h1 em{font-style:italic;color:#80C4FF}
+.ss-hero h1{font-family:var(--font-display);font-size:clamp(32px,4.6vw,52px);font-weight:var(--display-weight);color:#fff;margin-bottom:16px;line-height:1.12;max-width:760px;letter-spacing:var(--display-tracking)}
+.ss-hero h1 em{font-style:normal;color:var(--violet-300);font-weight:var(--display-accent-weight)}
 .ss-hero p{color:rgba(255,255,255,.65);font-size:15.5px;max-width:600px;line-height:1.75}
 
 .ss-webinars{padding:70px max(5%,calc((100% - var(--layout-max-width))/2)) 20px}
@@ -15,12 +15,12 @@
 @media(max-width:600px){.ss-wgrid{grid-template-columns:1fr}}
 
 .ss-wcard{background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);overflow:hidden;display:flex;flex-direction:column;transition:all .22s}
-.ss-wcard:hover{border-color:rgba(0,82,255,.28);box-shadow:0 10px 34px rgba(0,82,255,.1);transform:translateY(-3px)}
+.ss-wcard:hover{border-color:rgba(var(--violet-rgb),.28);box-shadow:0 10px 34px rgba(var(--violet-rgb),.1);transform:translateY(-3px)}
 .ss-wcard-art{height:150px;display:flex;align-items:center;justify-content:center;position:relative;color:#fff}
 .ss-wcard-art svg{stroke:#fff;position:relative;z-index:1}
 .ss-wcard-badge{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.3);border-radius:100px;padding:4px 11px;font-size:10.5px;font-weight:500;letter-spacing:.04em;color:#fff;z-index:1}
 .ss-wcard-body{padding:20px 20px 22px;display:flex;flex-direction:column;flex:1}
-.ss-wcard-title{font-family:var(--font-display);font-size:19px;font-weight:500;color:var(--navy);line-height:1.3;margin-bottom:8px}
+.ss-wcard-title{font-family:var(--font-display);font-size:19px;font-weight:var(--display-weight);color:var(--navy);line-height:1.3;margin-bottom:8px}
 .ss-wcard-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px;flex:1}
 .ss-wcard-cta{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;letter-spacing:.03em;color:var(--blue);border-bottom:1.5px solid transparent;transition:border-color .18s}
 .ss-wcard:hover .ss-wcard-cta{border-color:var(--blue)}
@@ -33,7 +33,7 @@
 @media(max-width:900px){.ss-about-divider{width:100%;height:1px}}
 .ss-about-lead{grid-column:1/-1;max-width:760px;margin-bottom:8px}
 .ss-about-lead p{font-size:15px;color:var(--muted);line-height:1.8}
-.ss-courselist h3{font-family:var(--font-display);font-size:20px;font-weight:500;color:var(--navy);margin-bottom:14px}
+.ss-courselist h3{font-family:var(--font-display);font-size:20px;font-weight:var(--display-weight);color:var(--navy);margin-bottom:14px}
 .ss-courselist ul{display:flex;flex-direction:column;gap:2px}
 .ss-courselist li{list-style:none}
 .ss-courselist button{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:9px;font-size:13.5px;color:var(--ink);transition:all .16s}
@@ -46,10 +46,10 @@
 /* ─── SESSION DETAIL MODAL ────────────────────────────────────────────────
    Same visual language as the cards (gradient header, badge pill) — no new
    colors or type scale introduced. */
-.ss-modal-overlay{position:fixed;inset:0;background:rgba(11,30,61,.6);backdrop-filter:blur(4px);z-index:300}
+.ss-modal-overlay{position:fixed;inset:0;background:rgba(var(--midnight-rgb),.6);backdrop-filter:blur(4px);z-index:300}
 .ss-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:301;background:#fff;border-radius:var(--rl);width:min(560px,92vw);max-height:88vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.3)}
 .ss-modal-hdr{position:relative;padding:28px 52px 22px 24px;color:#fff}
-.ss-modal-hdr h3{font-family:var(--font-display);font-size:22px;font-weight:500;line-height:1.3;margin-top:14px}
+.ss-modal-hdr h3{font-family:var(--font-display);font-size:22px;font-weight:var(--display-weight);line-height:1.3;margin-top:14px;letter-spacing:var(--display-tracking)}
 .ss-modal-badge{position:static;display:inline-flex}
 .ss-modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;flex-shrink:0}
 .ss-modal-body{padding:22px 24px 26px}
@@ -99,6 +99,6 @@
    poster backgrounds (e.g. the pink/white Women's Day poster) — the badge
    pill itself (background/blur/border) is untouched. */
 .ss-wcard-art:has(.ss-wcard-poster) .ss-wcard-badge{
-  background:rgba(11,30,61,.55);
+  background:rgba(var(--midnight-rgb),.55);
   border-color:rgba(255,255,255,.22);
 }

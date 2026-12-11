@@ -29,19 +29,19 @@ export default function GiftEnquiryForm({ product }) {
   return (
     <form className="enq-card-form" onSubmit={handleSubmit}>
       <div className="enq-field">
-        <input type="text" placeholder="Full Name *" required value={fields.name} onChange={set("name")} disabled={isSubmitting} />
+        <input type="text" aria-label="Full name" autoComplete="name" placeholder="Full Name *" required value={fields.name} onChange={set("name")} disabled={isSubmitting} />
       </div>
       <div className="enq-field">
-        <input type="email" placeholder="Business Email *" required value={fields.email} onChange={set("email")} disabled={isSubmitting} />
+        <input type="email" aria-label="Business email" autoComplete="email" placeholder="Business Email *" required value={fields.email} onChange={set("email")} disabled={isSubmitting} />
       </div>
       <div className="enq-field">
-        <input type="text" placeholder="Company" value={fields.company} onChange={set("company")} disabled={isSubmitting} />
+        <input type="text" aria-label="Company" autoComplete="organization" placeholder="Company" value={fields.company} onChange={set("company")} disabled={isSubmitting} />
       </div>
       <div className="enq-field">
-        <input type="tel" placeholder="Phone" value={fields.phone} onChange={set("phone")} disabled={isSubmitting} />
+        <input type="tel" aria-label="Phone" autoComplete="tel" placeholder="Phone" value={fields.phone} onChange={set("phone")} disabled={isSubmitting} />
       </div>
       <div className="enq-field">
-        <textarea placeholder={`Quantity, branding details, timeline for ${product.name}...`} value={fields.message} onChange={set("message")} disabled={isSubmitting} />
+        <textarea aria-label="Enquiry details" placeholder={`Quantity, branding details, timeline for ${product.name}...`} value={fields.message} onChange={set("message")} disabled={isSubmitting} />
       </div>
       {/* honeypot — must stay empty; real users never see or fill it */}
       <input type="text" name="website" value="" onChange={() => {}} tabIndex={-1} autoComplete="off" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} aria-hidden="true" />

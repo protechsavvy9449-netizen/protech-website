@@ -3,19 +3,15 @@
  * If a value could differ between environments, it belongs here.
  */
 
-const RAW_BASE = import.meta.env.VITE_WP_API;
+import { WP_API_URL } from "../config/env";
 
-if (!RAW_BASE) {
-  throw new Error(
-    "[api] VITE_WP_API is not defined.\n" +
-      "Add this line to your .env file (next to package.json):\n" +
-      "  VITE_WP_API=https://cms.protechsavvy.com/wp-json\n" +
-      "Then STOP and restart `npm run dev` — Vite only reads .env at startup."
-  );
-}
-
-/** Base API URL, guaranteed to have no trailing slash. */
-export const API_BASE = RAW_BASE.replace(/\/+$/, "");
+/**
+ * Base API URL, guaranteed to have no trailing slash. Read through
+ * config/env.ts (the only module allowed to touch import.meta.env), which
+ * falls back to the production CMS when VITE_WP_API is unset. Throwing here
+ * at import time used to blank every route, not just the API-backed ones.
+ */
+export const API_BASE = WP_API_URL;
 
 /** Confirmed against protechsavvy-core/includes/leads.php */
 export const ENDPOINTS = {

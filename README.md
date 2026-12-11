@@ -95,15 +95,14 @@ If `tsc` complains about `App.jsx`, check that `allowJs: true` is in `tsconfig.j
 
 ---
 
-## One open decision
+## Design system
 
-`reset.css` keeps `button:focus { outline: none; }` verbatim, which removes the
-keyboard focus ring from every button on the site. That's a real accessibility
-gap, but fixing it is a visible change, so it's left as-is.
+The visual system (colour, type, focus, forms) is derived from the logo and
+documented in [DESIGN.md](DESIGN.md). Tokens live in `src/styles/tokens.css`.
 
-A `:focus-visible` rule sits commented out directly beneath it. Uncommenting is
-invisible to mouse users and only shows during keyboard navigation. Recommended,
-but your call.
+The keyboard focus ring that `reset.css` used to remove is restored: every
+control shows a `:focus-visible` ring during keyboard navigation and none on
+mouse click.
 
 ---
 

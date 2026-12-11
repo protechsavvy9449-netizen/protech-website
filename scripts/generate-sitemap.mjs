@@ -16,10 +16,11 @@
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { transformWithOxc } from "vite";
 
-const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+// fileURLToPath decodes %20 etc. (paths with spaces) and Windows drive letters.
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SITE_ORIGIN = "https://www.protechsavvy.com";
 const OUT_DIR = path.join(ROOT, "dist");
 const TMP_DIR = mkdtempSync(path.join(tmpdir(), "pts-sitemap-"));

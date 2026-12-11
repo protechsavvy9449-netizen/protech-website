@@ -1,79 +1,122 @@
-/* Design tokens. Values copied verbatim from the :root block in App.jsx.
+/* Design tokens. The system is documented in DESIGN.md at the project root.
    Never put class selectors or component rules in this file. */
 
 :root {
-  --ivory:#FAF8F5; --cream:#F2EDE4;
-  --navy:#0B1E3D; --navy2:#1A3560;
-  --blue:#0052FF; --blue2:#4D7CFF; --bp:rgba(0,82,255,.06); --bb:rgba(0,82,255,.18);
-  --gold:#B8924A; --gold2:#D4AE72; --gold3:#8A6A2E;
-  --ink:#0F172A; --muted:#64748B;
-  --bdr:rgba(184,146,74,.2); --bdrH:#E2E8F0;
+  /* ── Brand primitives ─────────────────────────────────────────────
+     The two colours of the logo, sampled from public/logo.svg. Every
+     other colour below is derived from these. */
+  --brand-midnight:#040A22;
+  --brand-violet:#6712EB;
+
+  /* Midnight: ink and dark surfaces. Same hue as the logo ink, lifted in
+     steps so cards can sit on bands and bands on the page. */
+  --midnight-950:#040A22;   /* ink, logo wordmark */
+  --midnight-900:#0A1033;   /* dark bands, primary dark buttons */
+  --midnight-800:#151C4C;   /* raised surface on a dark band */
+  --midnight-700:#262C6E;   /* far end of dark gradients */
+
+  /* Violet: the accent. 500 is the logo arrow. On light surfaces use
+     500 to 700 (all at or above 7:1 on paper). On dark surfaces use 300
+     and 200 (500 is only ~2.5:1 on midnight, too low for text). */
+  --violet-50:#F5F0FE;
+  --violet-100:#EBE0FD;
+  --violet-200:#D4BFFB;
+  --violet-300:#B897F8;
+  --violet-400:#8E5AF2;
+  --violet-500:#6712EB;
+  --violet-600:#560DC6;
+  --violet-700:#440A9C;
+
+  /* Neutrals, tinted toward the midnight hue so greys never read as
+     a third colour. */
+  --paper:#F8F7FC;          /* page */
+  --paper-2:#EFEDF7;        /* alternate section band */
+  --line:#E3E1EE;           /* hairlines, input borders */
+  --text-muted:#555B74;     /* secondary text, ≥5.7:1 on paper-2 */
+  --text-placeholder:#6E7390; /* input placeholders, ≥4.5:1 on white */
+
+  /* Channel tokens for translucent brand colour: rgba(var(--violet-rgb), .1) */
+  --midnight-rgb:10,16,51;
+  --violet-rgb:103,18,235;
+  --violet-soft-rgb:184,151,248;
+
+  /* Semantic status colours (forms, availability). */
+  --success:#15803D;
+  --danger:#C62828;
+
+  /* ── Legacy aliases ──────────────────────────────────────────────
+     ~500 call sites use these appearance-named tokens. They now point
+     at the logo-derived system above, so the names describe a role, not
+     a hue: "--blue" is the accent, "--gold" is the secondary accent
+     (violet family), "--navy" is the dark surface. New code should use
+     the primitives above directly. */
+  --ivory:var(--paper);
+  --cream:var(--paper-2);
+  --navy:var(--midnight-900);
+  --navy2:var(--midnight-800);
+  --ink:var(--midnight-950);
+  --muted:var(--text-muted);
+  --blue:var(--violet-500);
+  --blue2:var(--violet-400);
+  --bp:rgba(var(--violet-rgb),.06);
+  --bb:rgba(var(--violet-rgb),.18);
+  --gold:var(--violet-500);    /* small labels and icons on light surfaces */
+  --gold2:var(--violet-300);   /* accent text and icons on dark surfaces */
+  --gold3:var(--violet-600);   /* darker accent text on light surfaces */
+  --bdr:rgba(var(--violet-rgb),.14);
+  --bdrH:var(--line);
   --r:4px; --rl:14px;
 
-  /* Additive: font stacks were repeated ~60 times as string literals.
-     Existing feature CSS still uses the literals, so nothing shifts. */
-  --font-display:'Spectral', Georgia, serif;
+  /* ── Type ────────────────────────────────────────────────────────
+     Display is Poppins: the geometric sans the logo is drawn in. Headings
+     run at 600 like "ProTech"; the accent phrase inside a heading (<em>)
+     runs at 300 in violet, like "savvy". Body stays Instrument Sans. */
+  --font-display:'Poppins', 'Instrument Sans', system-ui, sans-serif;
   --font-body:'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --display-weight:600;
+  --display-accent-weight:300;
+  --display-tracking:-.02em;
 
-  /* Site is down to two families (display + body). These two names are
-     kept as aliases to --font-body so the ~60 existing call sites that
-     still reference the old three-family scheme (serif/sans/mono) don't
-     need editing one by one. JetBrains Mono is gone; labels that used to
-     be mono now render in Instrument Sans, still uppercased and letter-spaced. */
+  /* Older three-family names, kept as aliases for existing call sites. */
   --font-serif:var(--font-display);
   --font-sans:var(--font-body);
   --font-mono:var(--font-body);
 
-  /* Shared header/footer layout tokens. Every header bar (.main-nav, .tsn,
+  /* Focus ring, shared by every interactive element. */
+  --focus-ring:0 0 0 3px rgba(var(--violet-rgb),.35);
+
+  /* ── Layout ──────────────────────────────────────────────────────
+     Shared header/footer layout tokens. Every header bar (.main-nav, .tsn,
      .cd-nav, .gn-top) and .gfoot use these so height/logo/link sizing and
      content width stay identical across routes. */
   --header-height:68px;
   --header-height-mobile:64px;
   --layout-max-width:1200px;
-  /* Wordmark SVG (/logo.svg), aspect ~2.18:1 — unlike the old 1:1 PNG mark
-     this already contains the words "ProTechSavvy", so the adjacent text
-     node was dropped from every header. Height drives width via width:auto.
-     The wordmark is STACKED ("ProTech" over "savvy" inside a bracket), so
-     the letters are only ~1/3 of the total height — it needs to run taller
-     than a single-line mark would to read at the same size. 40px => ~87px
-     wide, which still clears the 68px bar (14px of breathing room).
-     The wordmark is unreadable below ~24px, so the favicon uses a separate
-     square mark (public/favicon.svg: the purple arrow on navy). */
+  /* Stacked wordmark (/logo.svg, aspect ~2.18:1): the letters are only ~1/3
+     of its height, so it runs taller than a single-line mark would. The
+     favicon uses the separate square mark (public/favicon.svg). */
   --nav-logo-h:40px;
   --nav-logo-h-mobile:34px;
   --nav-link-size:13.5px;
   --nav-link-gap:2px;
   --footer-padding-block:58px 26px;
 
-  /* Real, on-screen header height (content height + the 1px border-bottom
-     every header bar has), measured with Playwright's boundingBox() rather
-     than assumed equal to --header-height: 69px desktop, redefined to 65px
-     under the same 767px breakpoint every header/hero media query on this
-     site already uses (see .main-nav below). Currently only .hero
-     (Training) uses this -- its padding-top was exactly --header-height
-     with zero slack, so the eyebrow pill sat flush against the header on
-     some viewports. .hv-hero (Home) and .gh (Gifting) were checked and
-     already have generous, header-independent padding, so they were left
-     alone. --header-height itself is untouched -- changing it would
-     affect the ~15 existing call sites (.main-nav, .tsn, sticky
-     scroll-margins, etc.) that were tuned against the content-box value,
-     one px less. */
+  /* Real on-screen header height (content + 1px border-bottom), measured:
+     69px desktop, 65px under the site's 767px breakpoint. Used where content
+     must clear the sticky header exactly (.hero, .tsv scroll-margin). */
   --header-h:69px;
 
-  /* Animated hero backgrounds (HeroBackground component) -- Home, Training
-     and Gifting heroes only. Distinct from --navy/--navy2/--gold/--gold2
-     above (those are the site's general UI palette) because the shader
-     compositions need a wider tonal range -- a deeper base than --navy,
-     a mid blue between --navy2 and --blue, and a softer gold than --gold2
-     -- than the existing tokens cover. Values match the approved
-     prototype exactly. */
-  --hero-navy-base:#0C1838;
-  --hero-navy-deep:#10224A;
-  --hero-blue-mid:#224496;
-  --hero-blue-bright:#467DE1;
-  --hero-gold:#B99150;
-  --hero-gold-soft:#D2A55F;
-  --hero-dot-blue:rgba(170,200,255,1);
+  /* ── Animated hero backgrounds (HeroBackground: Home, Training,
+     Gifting). The shaders need a wider tonal range than the UI scale:
+     a deeper base, a mid indigo, and a luminous violet in place of the
+     old gold light. Read at runtime by useCssColors(). */
+  --hero-navy-base:#060B28;
+  --hero-navy-deep:#0E1442;
+  --hero-blue-mid:#2B1E86;
+  --hero-blue-bright:#7440EF;
+  --hero-gold:#8B5CF3;
+  --hero-gold-soft:#B999F8;
+  --hero-dot-blue:rgba(196,178,255,1);
 }
 
 @media(max-width:767px){

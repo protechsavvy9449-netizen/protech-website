@@ -1,5 +1,5 @@
 ﻿
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, useId } from "react";
 import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate, useLocation, useParams } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { GraduationCap, Presentation, CloudSync, ClipboardCheck, TaskList, GitBranch } from "iconoir-react";
@@ -68,7 +68,7 @@ const breadcrumbJsonLd = (items) => ({
 });
 
 /* ─── SVG ICONS (reusable) ────────────────────────────────────────────────── */
-const Ic = ({ d, size = 16, extra = "", ...p }) => (
+const Ic = ({ d, size = 16, ...p }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>
     {d}
   </svg>
@@ -97,10 +97,29 @@ const IcUserSmall = ({ s = 14 }) => <Ic size={s} d={<><circle cx="12" cy="8" r="
 /* ─── TRAINING SUB-NAV + SKILLSTREAM STYLES ──────────────────────────────── */
 
 /* ─── ABOUT NAV DROPDOWN ──────────────────────────────────────────────────── */
+/* Page name -> URL, for navigate() and for the real hrefs on nav links
+   (so "open in new tab", hover previews and crawlers all see the route). */
+const PAGE_PATHS = { home: "/", gifting: "/gifting", careers: "/careers", training: "/training", catalog: "/catalog", skillstream: "/skillstream", testimonials: "/testimonials", "printing-methods": "/printing-methods", terms: "/terms", privacy: "/privacy", contact: routes.contact(), blog: "/blog", company: "/company", "faq-training": "/faq/training", "faq-gifting": "/faq/gifting" };
+
+/* Plain left-clicks navigate in-app; modified clicks (new tab/window) fall
+   through to the browser and use the href. */
+const spaClick = (fn) => (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  fn();
+};
+
+/* Lead forms submit through a real <form>, so the browser's own constraint
+   validation (required, type="email") flags and focuses the first bad field
+   and Enter submits. */
+const onFormSubmit = (fn) => (e) => {
+  e.preventDefault();
+  fn();
+};
+
 const ABOUT_NAV_ITEMS = [
   { label: "Company", go: "company" },
   { label: "Testimonials", go: "testimonials" },
-  { label: "Gallery", go: "careers" },
   { label: "Contact Us", go: "contact" },
   { label: "Careers", go: "careers" },
   { label: "Blog", go: "blog" },
@@ -139,7 +158,12 @@ const AboutNavDropdown = ({ onNavigate }) => {
         className={`nav-drop-btn ${open ? "open" : ""}`}
         aria-expanded={open}
         aria-haspopup="true"
-        onClick={() => setOpen(o => !o)}
+        onClick={e => {
+          // Hover already opened it, so a pointer click (detail > 0) must not
+          // toggle it shut again. Keyboard activation (detail 0) toggles.
+          if (e.detail > 0) setOpen(true);
+          else setOpen(o => !o);
+        }}
       >
         About <IcChevD s={14} className="chev" />
       </button>
@@ -148,13 +172,12 @@ const AboutNavDropdown = ({ onNavigate }) => {
           {ABOUT_NAV_ITEMS.map(({ label, go }) => (
             <a
               key={label}
-              href="#"
+              href={PAGE_PATHS[go]}
               className="nav-drop-link"
-              onClick={e => {
-                e.preventDefault();
+              onClick={spaClick(() => {
                 setOpen(false);
                 onNavigate?.(go);
-              }}
+              })}
             >
               {label}
             </a>
@@ -257,11 +280,11 @@ const MobileNav = ({ onNavigate, scrollToForm }) => {
           <div className="nav-mobile-overlay" onClick={close} />
           <div id={MOBILE_NAV_ID} className="nav-mobile-panel" ref={panelRef} role="dialog" aria-modal="true" aria-label="Site navigation">
             <ul className="nav-mobile-links">
-              <li><a href="#" onClick={(e) => { e.preventDefault(); go("home"); }}>Home</a></li>
-              <li><a href="#" onClick={(e) => { e.preventDefault(); go("training"); }}>Training</a></li>
-              <li><a href="#" onClick={(e) => { e.preventDefault(); go("gifting"); }}>Gifting</a></li>
+              <li><a href={PAGE_PATHS.home} onClick={spaClick(() => go("home"))}>Home</a></li>
+              <li><a href={PAGE_PATHS.training} onClick={spaClick(() => go("training"))}>Training</a></li>
+              <li><a href={PAGE_PATHS.gifting} onClick={spaClick(() => go("gifting"))}>Gifting</a></li>
               {ABOUT_NAV_ITEMS.map(({ label, go: target }) => (
-                <li key={label}><a href="#" onClick={(e) => { e.preventDefault(); go(target); }}>{label}</a></li>
+                <li key={label}><a href={PAGE_PATHS[target]} onClick={spaClick(() => go(target))}>{label}</a></li>
               ))}
             </ul>
             <button
@@ -281,13 +304,13 @@ const MobileNav = ({ onNavigate, scrollToForm }) => {
 const Nav = ({ onNavigate, scrollToForm }) => {
   return (
     <nav className="main-nav">
-      <button className="nav-logo" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => onNavigate("home")}>
-        <img src={asset("logo.svg")} alt="ProTechSavvy" className="nav-logo-img" />
-      </button>
+      <a className="nav-logo" href={PAGE_PATHS.home} onClick={spaClick(() => onNavigate("home"))} aria-label="ProTechSavvy home">
+        <img src={asset("logo.svg")} alt="" className="nav-logo-img" />
+      </a>
       <ul className="nav-links">
-        <li><a href="#" onClick={e => { e.preventDefault(); onNavigate("home"); }}>Home</a></li>
-        <li><a href="#" onClick={e => { e.preventDefault(); onNavigate("training"); }}>Training</a></li>
-        <li><a href="#" onClick={e => { e.preventDefault(); onNavigate("gifting"); }}>Gifting</a></li>
+        <li><a href={PAGE_PATHS.home} onClick={spaClick(() => onNavigate("home"))}>Home</a></li>
+        <li><a href={PAGE_PATHS.training} onClick={spaClick(() => onNavigate("training"))}>Training</a></li>
+        <li><a href={PAGE_PATHS.gifting} onClick={spaClick(() => onNavigate("gifting"))}>Gifting</a></li>
         <AboutNavDropdown onNavigate={onNavigate} />
       </ul>
       <button className="nav-cta" onClick={scrollToForm}>Request a Proposal</button>
@@ -297,13 +320,6 @@ const Nav = ({ onNavigate, scrollToForm }) => {
 };
 
 /* ─── HERO ────────────────────────────────────────────────────────────────── */
-const HERO_STATS = [
-  { num: "100+", label: "Corporate Clients" },
-  { num: "10k+", label: "Professionals Trained" },
-  { num: "1k+",   label: "Gifting options" },
-];
-const HERO_PILLS = ["PMP Certified", "AWS Partner", "ISO Aligned", "AI & Cloud", "Blended Learning", "Custom LMS"];
-
 const Hero = ({ scrollToForm }) => (
   <section className="hero">
     <HeroBackground variant="training" />
@@ -417,6 +433,8 @@ const CtaBanner = ({ scrollToForm }) => (
 
 /* ─── PROPOSAL FORM ───────────────────────────────────────────────────────── */
 const ProposalForm = ({ formRef }) => {
+  const uid = useId();
+  const fid = (k) => `${uid}-${k}`;
   const { submit, isSubmitting, isSuccess, isError, error } = useLeadForm("training");
   const [fields, setFields] = useState({
     name: "", email: "", company: "", region: "", interests: "",
@@ -476,19 +494,19 @@ const ProposalForm = ({ formRef }) => {
                   <p>One of our training consultants will reach out within <strong>24 business hours</strong>.<br /><br />Email us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
                 </div>
               ) : (
-                <div>
+                <form onSubmit={onFormSubmit(handleSubmit)}>
                   {isError && <FormStatus type="error">{error?.message}</FormStatus>}
-                  <div className="form-group"><label>Name <span className="req">*</span></label><input type="text" placeholder="Full Name" required value={fields.name} onChange={set("name")} /></div>
-                  <div className="form-group"><label>Business Email <span className="req">*</span></label><input type="email" placeholder="Business Email" required value={fields.email} onChange={set("email")} /></div>
-                  <div className="form-group"><label>Organisation <span className="req">*</span></label><input type="text" placeholder="Organisation Name" required value={fields.company} onChange={set("company")} /></div>
-                  <div className="form-group"><label>Region</label><input type="text" placeholder="e.g. Your city or country" value={fields.region} onChange={set("region")} /></div>
+                  <div className="form-group"><label htmlFor={fid("name")}>Name <span className="req">*</span></label><input id={fid("name")} type="text" autoComplete="name" placeholder="Full Name" required value={fields.name} onChange={set("name")} /></div>
+                  <div className="form-group"><label htmlFor={fid("email")}>Business Email <span className="req">*</span></label><input id={fid("email")} type="email" autoComplete="email" placeholder="Business Email" required value={fields.email} onChange={set("email")} /></div>
+                  <div className="form-group"><label htmlFor={fid("company")}>Organisation <span className="req">*</span></label><input id={fid("company")} type="text" autoComplete="organization" placeholder="Organisation Name" required value={fields.company} onChange={set("company")} /></div>
+                  <div className="form-group"><label htmlFor={fid("region")}>Region</label><input id={fid("region")} type="text" autoComplete="address-level2" placeholder="e.g. Your city or country" value={fields.region} onChange={set("region")} /></div>
                   <div className="form-group">
-                    <label>Training Areas of Interest</label>
-                    <textarea placeholder="e.g. Induction Training, Project-Based Training, New-Age Technology, AWS Training, Custom / Bespoke..." value={fields.interests} onChange={set("interests")} />
+                    <label htmlFor={fid("interests")}>Training Areas of Interest</label>
+                    <textarea id={fid("interests")} placeholder="e.g. Induction Training, Project-Based Training, New-Age Technology, AWS Training, Custom / Bespoke..." value={fields.interests} onChange={set("interests")} />
                   </div>
-                  <button type="button" className="form-submit" disabled={isSubmitting} onClick={handleSubmit}>{isSubmitting ? "Submitting…" : "Submit Training Request"}</button>
+                  <button type="submit" className="form-submit" disabled={isSubmitting}>{isSubmitting ? "Submitting…" : "Submit Training Request"}</button>
                   <p className="form-note"><IcLock s={13} /> We respect your privacy. Never shared with third parties.</p>
-                </div>
+                </form>
               )}
             </div>
           </div>
@@ -862,7 +880,7 @@ const HowItWorks = () => (
       <div className="hv-how-grid">
         {HV_STEPS.map((s, i) => (
           <div key={s.n} className="hv-step">
-            <div className="hv-step-num">{s.n}</div>
+            <div className="hv-step-num" aria-hidden="true">{s.n}</div>
             <h4>{s.t}</h4>
             <p>{s.d}</p>
             {i < HV_STEPS.length - 1 && <span className="hv-step-arrow"><IcSteps s={22} /></span>}
@@ -931,16 +949,16 @@ const EnquiryCard = ({ courseName }) => {
           <p style={{ fontSize: 13, color: "var(--muted)" }}>We'll reach out within 24 hours.</p>
         </div>
       ) : (
-        <div>
+        <form onSubmit={onFormSubmit(handleSubmit)}>
           {isError && <FormStatus type="error">{error?.message}</FormStatus>}
-          <div className="enq-field"><input type="text" placeholder="Full Name *" required value={fields.name} onChange={set("name")} /></div>
-          <div className="enq-field"><input type="email" placeholder="Business Email *" required value={fields.email} onChange={set("email")} /></div>
-          <div className="enq-field"><input type="text" placeholder="Organisation *" required value={fields.company} onChange={set("company")} /></div>
-          <div className="enq-field"><input type="text" placeholder="Region" value={fields.region} onChange={set("region")} /></div>
-          <div className="enq-field"><select value={fields.mode} onChange={set("mode")}><option value="">Preferred Mode</option>{["Virtual ILT", "Classroom (In-Person)", "Blended"].map(o => <option key={o}>{o}</option>)}</select></div>
-          <button type="button" className="enq-submit" disabled={isSubmitting} onClick={handleSubmit}>{isSubmitting ? "Submitting…" : "Enquire Now"}</button>
+          <div className="enq-field"><input type="text" aria-label="Full name" autoComplete="name" placeholder="Full Name *" required value={fields.name} onChange={set("name")} /></div>
+          <div className="enq-field"><input type="email" aria-label="Business email" autoComplete="email" placeholder="Business Email *" required value={fields.email} onChange={set("email")} /></div>
+          <div className="enq-field"><input type="text" aria-label="Organisation" autoComplete="organization" placeholder="Organisation *" required value={fields.company} onChange={set("company")} /></div>
+          <div className="enq-field"><input type="text" aria-label="Region" autoComplete="address-level2" placeholder="Region" value={fields.region} onChange={set("region")} /></div>
+          <div className="enq-field"><select aria-label="Preferred delivery mode" value={fields.mode} onChange={set("mode")}><option value="">Preferred Mode</option>{["Virtual ILT", "Classroom (In-Person)", "Blended"].map(o => <option key={o}>{o}</option>)}</select></div>
+          <button type="submit" className="enq-submit" disabled={isSubmitting}>{isSubmitting ? "Submitting…" : "Enquire Now"}</button>
           <p className="enq-note"><IcLock s={12} /> Response within 24 hours</p>
-        </div>
+        </form>
       )}
     </div>
   );
@@ -968,31 +986,31 @@ const CdCurriculum = ({ modules }) => {
   if (!modules?.length) return null;
 
   return (
-    <div style={{ border: "1px solid rgba(11,30,61,.12)", borderRadius: 8, overflow: "hidden" }}>
+    <div style={{ border: "1px solid rgba(var(--midnight-rgb),.12)", borderRadius: 8, overflow: "hidden" }}>
       {modules.map((m, i) => {
         const isOpen = open === i;
         return (
-          <div key={m.module + i} style={{ borderTop: i ? "1px solid rgba(11,30,61,.10)" : "none" }}>
+          <div key={m.module + i} style={{ borderTop: i ? "1px solid rgba(var(--midnight-rgb),.10)" : "none" }}>
             <button
               onClick={() => setOpen(isOpen ? -1 : i)}
               style={{
                 width: "100%", display: "flex", alignItems: "center", gap: 14,
-                padding: "16px 18px", background: isOpen ? "#FAF8F5" : "transparent",
+                padding: "16px 18px", background: isOpen ? "var(--ivory)" : "transparent",
                 border: "none", cursor: "pointer", textAlign: "left", font: "inherit",
               }}
             >
               <span style={{
                 fontFamily: "var(--font-body)", fontSize: 11, letterSpacing: ".06em",
-                color: "#B8924A", flexShrink: 0, minWidth: 62, textTransform: "uppercase",
+                color: "var(--gold3)", flexShrink: 0, minWidth: 62, textTransform: "uppercase",
               }}>
                 {m.module}
               </span>
-              <span style={{ flex: 1, color: "#0B1E3D", fontWeight: 500, fontSize: 15 }}>
+              <span style={{ flex: 1, color: "var(--navy)", fontWeight: 500, fontSize: 15 }}>
                 {m.title}
               </span>
               <span style={{
                 fontFamily: "var(--font-body)", fontSize: 11,
-                color: "rgba(11,30,61,.45)", flexShrink: 0,
+                color: "var(--muted)", flexShrink: 0,
               }}>
                 {m.topics.length} topics
               </span>
@@ -1006,9 +1024,9 @@ const CdCurriculum = ({ modules }) => {
                 {m.topics.map((t) => (
                   <li key={t} style={{
                     display: "flex", gap: 10, padding: "5px 0",
-                    fontSize: 14, color: "rgba(11,30,61,.78)", lineHeight: 1.5,
+                    fontSize: 14, color: "rgba(var(--midnight-rgb),.78)", lineHeight: 1.5,
                   }}>
-                    <span style={{ color: "#B8924A", flexShrink: 0 }}>—</span>
+                    <span style={{ color: "var(--gold)", flexShrink: 0 }}>—</span>
                     <span>{t}</span>
                   </li>
                 ))}
@@ -1062,6 +1080,10 @@ const CourseDetailPage = ({ onBack, navigate }) => {
   const scrollToEnq = () => enqRef.current?.scrollIntoView({ behavior: "smooth" });
 
   const course = getCourse(slug);
+  useDocumentMeta({
+    title: course ? `${course.meta_title || course.name} — ProTechSavvy` : "Course Not Found — ProTechSavvy",
+    description: course?.meta_description,
+  });
 
   /* Root domain: the data uses "Artificial Intelligence / Security" style
      values, so split to group sensibly. */
@@ -1400,7 +1422,7 @@ const IcTruck = ({ s = 20 }) => <Ic size={s} d={<><rect x="1" y="3" width="15" h
 const GiftHeroArt = () => (
   <svg viewBox="0 0 300 280" fill="none" xmlns="http://www.w3.org/2000/svg">
     {[[40, 70], [250, 40], [220, 200], [60, 220], [150, 30]].map(([x, y], i) => (
-      <path key={i} d={`M${x} ${y}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z`} fill={i % 2 ? "#80C4FF" : "var(--gold2)"} opacity=".8" />
+      <path key={i} d={`M${x} ${y}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z`} fill={i % 2 ? "var(--violet-200)" : "var(--gold2)"} opacity=".8" />
     ))}
     {/* back box */}
     <g transform="translate(150 96)">
@@ -1413,7 +1435,7 @@ const GiftHeroArt = () => (
     <g transform="translate(80 150)">
       <rect x="-42" y="0" width="84" height="66" rx="5" fill="var(--gold)" />
       <rect x="-42" y="0" width="84" height="22" rx="5" fill="var(--gold2)" />
-      <rect x="-7" y="0" width="14" height="66" fill="rgba(11,30,61,.18)" />
+      <rect x="-7" y="0" width="14" height="66" fill="rgba(var(--midnight-rgb),.18)" />
       <path d="M0 0c-10-17-31-7-21 4 4 5 16 3 21-4 5 7 17 9 21 4 10-11-11-21-21-4z" fill="var(--ivory)" />
     </g>
   </svg>
@@ -1749,23 +1771,23 @@ const BulkForm = ({ refEl }) => {
             <>
               <h3>Request a Bulk Quote</h3>
               <p className="bulk-rs">Tell us what you need — we respond within 24 hours.</p>
-              <div>
+              <form onSubmit={onFormSubmit(handleSubmit)}>
                 {isError && <FormStatus type="error">{error?.message}</FormStatus>}
                 <div className="bulk-row">
-                  <div className="bulk-field"><input placeholder="Name *" required value={fields.name} onChange={set("name")} /></div>
-                  <div className="bulk-field"><input placeholder="Company *" required value={fields.company} onChange={set("company")} /></div>
+                  <div className="bulk-field"><input aria-label="Name" autoComplete="name" placeholder="Name *" required value={fields.name} onChange={set("name")} /></div>
+                  <div className="bulk-field"><input aria-label="Company" autoComplete="organization" placeholder="Company *" required value={fields.company} onChange={set("company")} /></div>
                 </div>
                 <div className="bulk-row">
-                  <div className="bulk-field"><input placeholder="Phone *" required value={fields.phone} onChange={set("phone")} /></div>
-                  <div className="bulk-field"><input type="email" placeholder="Email *" required value={fields.email} onChange={set("email")} /></div>
+                  <div className="bulk-field"><input type="tel" aria-label="Phone" autoComplete="tel" placeholder="Phone *" required value={fields.phone} onChange={set("phone")} /></div>
+                  <div className="bulk-field"><input type="email" aria-label="Email" autoComplete="email" placeholder="Email *" required value={fields.email} onChange={set("email")} /></div>
                 </div>
                 <div className="bulk-row">
-                  <div className="bulk-field"><input placeholder="Delivery City" value={fields.city} onChange={set("city")} /></div>
+                  <div className="bulk-field"><input aria-label="Delivery city" autoComplete="address-level2" placeholder="Delivery City" value={fields.city} onChange={set("city")} /></div>
                 </div>
-                <div className="bulk-field"><textarea placeholder="Message — products, branding, occasion, deadline..." value={fields.message} onChange={set("message")} /></div>
-                <button type="button" className="bulk-submit" disabled={isSubmitting} onClick={handleSubmit}>{isSubmitting ? "Submitting…" : "Submit"}</button>
-                <p className="bulk-legal">By submitting this form, you confirm that you've read ProTechSavvy's <a href="#">Privacy Policy</a> and accept its <a href="#">Terms &amp; Conditions</a>.</p>
-              </div>
+                <div className="bulk-field"><textarea aria-label="Message" placeholder="Message — products, branding, occasion, deadline..." value={fields.message} onChange={set("message")} /></div>
+                <button type="submit" className="bulk-submit" disabled={isSubmitting}>{isSubmitting ? "Submitting…" : "Submit"}</button>
+                <p className="bulk-legal">By submitting this form, you confirm that you've read ProTechSavvy's <a href={PAGE_PATHS.privacy}>Privacy Policy</a> and accept its <a href={PAGE_PATHS.terms}>Terms &amp; Conditions</a>.</p>
+              </form>
             </>
           )}
         </div>
@@ -1801,13 +1823,13 @@ const CatEnquiryModal = ({ cat, onClose }) => {
 
   return (
     <>
-      <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(11,30,61,.6)", backdropFilter: "blur(4px)", zIndex: 300 }} />
+      <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(var(--midnight-rgb),.6)", backdropFilter: "blur(4px)", zIndex: 300 }} />
       <div style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%,-50%)", zIndex: 301, background: "#fff", borderRadius: 20, width: "min(540px,92vw)", overflow: "hidden", boxShadow: "0 24px 80px rgba(0,0,0,.3)" }}>
         <div style={{ height: 132, position: "relative", overflow: "hidden", background: "linear-gradient(135deg,var(--navy),var(--navy2))" }}>
           <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 32px" }}>
             <div>
               <div style={{ fontFamily: "var(--font-body)", fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--gold2)", marginBottom: 6 }}>Enquire About</div>
-              <div style={{ fontFamily: "var(--font-display)", fontSize: 30, fontWeight: 300, color: "#fff" }}>{cat.name}</div>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: 30, fontWeight: "var(--display-weight)", letterSpacing: "var(--display-tracking)", color: "#fff" }}>{cat.name}</div>
             </div>
             <button onClick={onClose} style={{ width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,.15)", border: "1px solid rgba(255,255,255,.25)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", cursor: "pointer", flexShrink: 0 }}><IcX s={16} /></button>
           </div>
@@ -1820,20 +1842,20 @@ const CatEnquiryModal = ({ cat, onClose }) => {
               <p style={{ fontSize: 13.5, color: "var(--muted)" }}>We'll reach out within 24 hours with products, customisation options, and bulk pricing.</p>
             </div>
           ) : (
-            <div>
+            <form onSubmit={onFormSubmit(handleSubmit)}>
               {isError && <FormStatus type="error">{error?.message}</FormStatus>}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
-                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none" }} placeholder="Full Name *" required value={fields.name} onChange={set("name")} />
-                <input type="email" style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none" }} placeholder="Business Email *" required value={fields.email} onChange={set("email")} />
+                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none" }} aria-label="Full name" autoComplete="name" placeholder="Full Name *" required value={fields.name} onChange={set("name")} />
+                <input type="email" style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none" }} aria-label="Business email" autoComplete="email" placeholder="Business Email *" required value={fields.email} onChange={set("email")} />
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
-                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none" }} placeholder="Organisation *" required value={fields.company} onChange={set("company")} />
-                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none" }} placeholder="Approximate Quantity" value={fields.quantity} onChange={set("quantity")} />
+                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none" }} aria-label="Organisation" autoComplete="organization" placeholder="Organisation *" required value={fields.company} onChange={set("company")} />
+                <input style={{ padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none" }} aria-label="Approximate quantity" inputMode="numeric" placeholder="Approximate Quantity" value={fields.quantity} onChange={set("quantity")} />
               </div>
-              <textarea style={{ width: "100%", padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none", resize: "vertical", minHeight: 70, marginBottom: 14 }} placeholder="Any specific requirements, branding details, deadline, or delivery region..." value={fields.details} onChange={set("details")} />
-              <button type="button" disabled={isSubmitting} onClick={handleSubmit} style={{ width: "100%", background: "linear-gradient(135deg,var(--blue),var(--blue2))", color: "#fff", border: "none", borderRadius: 10, padding: 13, fontSize: 15, fontWeight: 600, fontFamily: "var(--font-body)", cursor: "pointer", boxShadow: "0 4px 18px rgba(0,82,255,.25)" }}>{isSubmitting ? "Submitting…" : "Send Enquiry"}</button>
+              <textarea style={{ width: "100%", padding: "10px 13px", border: "1.5px solid var(--bdrH)", borderRadius: 9, fontSize: 14, fontFamily: "var(--font-body)", outline: "none", resize: "vertical", minHeight: 70, marginBottom: 14 }} aria-label="Requirements" placeholder="Any specific requirements, branding details, deadline, or delivery region..." value={fields.details} onChange={set("details")} />
+              <button type="submit" disabled={isSubmitting} style={{ width: "100%", background: "linear-gradient(135deg,var(--blue),var(--blue2))", color: "#fff", border: "none", borderRadius: 10, padding: 13, fontSize: 15, fontWeight: 600, fontFamily: "var(--font-body)", cursor: "pointer", boxShadow: "0 4px 18px rgba(var(--violet-rgb),.25)" }}>{isSubmitting ? "Submitting…" : "Send Enquiry"}</button>
               <p style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", marginTop: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}><IcLock s={12} /> Response within 24 hours · Fully confidential</p>
-            </div>
+            </form>
           )}
         </div>
       </div>
@@ -1870,12 +1892,7 @@ const GiftingPage = ({ navigate }) => {
 };
 
 /* ─── TRAINING SUB-NAV + SKILLSTREAM ─────────────────────────────────────── */
-const IcLateral  = ({ s = 26 }) => <Ic size={s} d={<><path d="M2.5 3.5h19"/><rect x="4.5" y="3.5" width="15" height="10.5" rx="1"/><path d="M8.5 8h7M8.5 10.5h4.5"/><path d="M12 14v2M8.5 21l3.5-5 3.5 5"/></>} />;
-const IcAssess   = ({ s = 26 }) => <Ic size={s} d={<><rect x="8" y="2.5" width="8" height="3.4" rx="1"/><path d="M8 2.5H6a2 2 0 00-2 2v15a2 2 0 002 2h12a2 2 0 002-2v-15a2 2 0 00-2-2h-2"/><path d="M8.5 11.5l2 2 4-4.5M9 17.5h6"/></>} />;
 const IcCloudLab = ({ s = 26 }) => <Ic size={s} d={<><path d="M18 10.5h-1.26A8 8 0 109 20.5h9a5 5 0 000-10z"/><path d="M9.5 14.5l2 2 3.6-4"/></>} />;
-const IcCorpTrain = ({ s = 26 }) => <Ic size={s} d={<><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 10v6"/></>} />;
-const IcProjectTr = ({ s = 26 }) => <Ic size={s} d={<><rect x="3" y="4" width="18" height="14" rx="1.6"/><path d="M3 9h18"/><path d="M8 13.5l2 2 4-4.5"/></>} />;
-const IcTransition = ({ s = 26 }) => <Ic size={s} d={<><circle cx="7" cy="7" r="3.2"/><circle cx="17" cy="17" r="3.2"/><path d="M9.8 9l4.4 4M17 9.5V7M7 15v2.5"/></>} />;
 
 const TrainingSubNav = ({ onNavigate }) => {
   const [open, setOpen] = useState(false);
@@ -2368,6 +2385,8 @@ const JobCard = ({ job, expanded, onToggle, onApply }) => (
 
 /* ─── CAREERS PAGE ─────────────────────────────────────────────────────────── */
 const CareersPage = ({ navigate }) => {
+  const uid = useId();
+  const fid = (k) => `${uid}-${k}`;
   const { submit: submitLeadForm, isSubmitting, isSuccess, isError, error } = useLeadForm("career");
   const [form, setForm] = useState({
     fullName: "", email: "", mobile: "", linkedin: "",
@@ -2505,13 +2524,13 @@ const CareersPage = ({ navigate }) => {
                 <p>Thank you for applying{form.position ? <> for <strong>{form.position}</strong></> : ""}. Our team will review your profile and reach out within 3–5 business days.<br /><br />Questions in the meantime? Email us at <a href={`mailto:${CONTACT_EMAIL_GENERAL}`} style={{ color: "var(--blue)" }}>{CONTACT_EMAIL_GENERAL}</a></p>
               </div>
             ) : (
-              <div>
+              <form onSubmit={onFormSubmit(submit)}>
                 {isError && <FormStatus type="error">{error?.message}</FormStatus>}
                 <div className="cr-apply-section">
                   <div className="cr-apply-section-title">Position</div>
                   <div className="form-group">
-                    <label>Applying For</label>
-                    <select value={form.position} onChange={set("position")}>
+                    <label htmlFor={fid("position")}>Applying For</label>
+                    <select id={fid("position")} value={form.position} onChange={set("position")}>
                       <option value="">General Application</option>
                       <option>Trainer / Freelance Instructor</option>
                       {JOB_OPENINGS.map(j => <option key={j.title}>{j.title}</option>)}
@@ -2522,12 +2541,12 @@ const CareersPage = ({ navigate }) => {
                 <div className="cr-apply-section">
                   <div className="cr-apply-section-title">Your Information</div>
                   <div className="form-row">
-                    <div className="form-group"><label>Full Name <span className="req">*</span></label><input type="text" required value={form.fullName} onChange={set("fullName")} placeholder="Your full name" /></div>
-                    <div className="form-group"><label>Phone Number <span className="req">*</span></label><input type="tel" required value={form.mobile} onChange={set("mobile")} placeholder="+91 XXXXX XXXXX" /></div>
+                    <div className="form-group"><label htmlFor={fid("fullName")}>Full Name <span className="req">*</span></label><input id={fid("fullName")} type="text" autoComplete="name" required value={form.fullName} onChange={set("fullName")} placeholder="Your full name" /></div>
+                    <div className="form-group"><label htmlFor={fid("mobile")}>Phone Number <span className="req">*</span></label><input id={fid("mobile")} type="tel" autoComplete="tel" required value={form.mobile} onChange={set("mobile")} placeholder="+91 XXXXX XXXXX" /></div>
                   </div>
                   <div className="form-row">
-                    <div className="form-group"><label>Email <span className="req">*</span></label><input type="email" required value={form.email} onChange={set("email")} placeholder="you@email.com" /></div>
-                    <div className="form-group"><label>LinkedIn Profile <span style={{ fontWeight: 400, color: "var(--muted)" }}>(optional)</span></label><input type="url" value={form.linkedin} onChange={set("linkedin")} placeholder="https://linkedin.com/in/yourprofile" /></div>
+                    <div className="form-group"><label htmlFor={fid("email")}>Email <span className="req">*</span></label><input id={fid("email")} type="email" autoComplete="email" required value={form.email} onChange={set("email")} placeholder="you@email.com" /></div>
+                    <div className="form-group"><label htmlFor={fid("linkedin")}>LinkedIn Profile <span style={{ fontWeight: 400, color: "var(--muted)" }}>(optional)</span></label><input id={fid("linkedin")} type="url" autoComplete="url" value={form.linkedin} onChange={set("linkedin")} placeholder="https://linkedin.com/in/yourprofile" /></div>
                   </div>
                 </div>
 
@@ -2541,16 +2560,16 @@ const CareersPage = ({ navigate }) => {
 
                 <div className="cr-apply-section">
                   <div className="cr-apply-section-title">Remarks</div>
-                  <div className="form-group"><label>Anything else you'd like us to know?</label><textarea value={form.remarks} onChange={set("remarks")} placeholder="Tell us about your experience, availability, or anything relevant..." /></div>
+                  <div className="form-group"><label htmlFor={fid("remarks")}>Anything else you'd like us to know?</label><textarea id={fid("remarks")} value={form.remarks} onChange={set("remarks")} placeholder="Tell us about your experience, availability, or anything relevant..." /></div>
                 </div>
 
                 <label className="cr-consent">
                   <input type="checkbox" required checked={form.consent} onChange={set("consent")} />
                   I confirm the information provided is accurate and consent to ProTechSavvy storing and using it for hiring evaluation purposes.
                 </label>
-                <button type="button" className="form-submit" disabled={isSubmitting} onClick={submit}>{isSubmitting ? "Submitting…" : "Submit Application"}</button>
+                <button type="submit" className="form-submit" disabled={isSubmitting}>{isSubmitting ? "Submitting…" : "Submit Application"}</button>
                 <p className="form-note"><IcLock s={13} /> We respect your privacy. Never shared with third parties.</p>
-              </div>
+              </form>
             )}
           </div>
         </div>
@@ -2576,7 +2595,7 @@ const SS_WEBINARS = [
     id: "master-emotional-intelligence-women",
     tag: "Webinar", title: "Master Emotional Intelligence", sub: "An Exclusive Webinar for Women",
     desc: "A focused session on building emotional intelligence for growth, leadership, and innovation in the workplace.",
-    icon: <IcHeart s={30} />, grad: "linear-gradient(135deg,#B8924A,#8A6A2E)",
+    icon: <IcHeart s={30} />, grad: "linear-gradient(135deg,var(--violet-400),var(--violet-600))",
     date: "2025-03-06", startTime: "11:00 AM", endTime: "12:30 PM",
     speaker: { name: "Ammita", role: null },
     posterImage: "/assets/skillstream/emotional-intelligence-women.jpg",
@@ -2618,7 +2637,7 @@ const SS_WEBINARS = [
     id: "power-bi-data-visualization",
     tag: "Recording", title: "The Power of Data Visualization", sub: "with Power BI",
     desc: "Explore how Power BI turns raw data into decisions — for analysts and business teams exploring its potential.",
-    icon: <IcMon s={30} />, grad: "linear-gradient(135deg,#1A3560,#0B1E3D)",
+    icon: <IcMon s={30} />, grad: "linear-gradient(135deg,var(--navy2),var(--navy))",
     date: "2025-02-20", startTime: "11:00 AM", endTime: null,
     speaker: { name: "Karthik", role: "Power BI" },
     posterImage: "/assets/skillstream/power-bi-data-visualization.jpg",
@@ -2633,7 +2652,7 @@ const SS_WEBINARS = [
     id: "generative-ai-business",
     tag: "Recording", title: "Leveraging Generative AI", sub: "to Enhance Your Business",
     desc: "A look at GenAI's transformative potential and a practical path to adoption inside your organisation.",
-    icon: <IcZap s={30} />, grad: "linear-gradient(135deg,#4D7CFF,#0052FF)",
+    icon: <IcZap s={30} />, grad: "linear-gradient(135deg,var(--blue2),var(--blue))",
     date: "2025-01-22", startTime: "11:00 AM", endTime: null,
     // Name read off the poster graphic only (old site has no page-text
     // source for it) — unverified against any other record. Also unknown
@@ -2870,6 +2889,7 @@ const SessionCard = ({ session: w, onOpen }) => {
 };
 
 const SkillStreamPage = ({ navigate }) => {
+  useDocumentMeta({ title: "SkillStream — ProTechSavvy" });
   const formRef = useRef(null);
   const goCourse = name => navigate("course", { name });
   const [activeSession, setActiveSession] = useState(null);
@@ -2969,6 +2989,10 @@ const FcChevR = ({ s = 16 }) => (
 
 /* ─── PAGE ────────────────────────────────────────────────────────────────── */
 const FullCatalogPage = ({ navigate }) => {
+  useDocumentMeta({
+    title: "Training Catalog — AI, Cloud, DevOps & Enterprise Courses — ProTechSavvy",
+    description: "Every technology and skill ProTechSavvy delivers for enterprise teams, from AI, cloud and security to data, enterprise platforms and soft skills.",
+  });
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const tabsRef = useRef(null);
@@ -3134,7 +3158,12 @@ const FullCatalogPage = ({ navigate }) => {
 };
 
 /* ─── TESTIMONIALS PAGE ───────────────────────────────────────────────────── */
-const TestimonialsPage = ({ navigate }) => (
+const TestimonialsPage = ({ navigate }) => {
+  useDocumentMeta({
+    title: "Testimonials — ProTechSavvy",
+    description: "What learners and L&D teams say about ProTechSavvy's corporate training programs.",
+  });
+  return (
   <div className="ab-page">
     <TrainingHeader navigate={navigate} />
     <section className="ab-hero">
@@ -3146,7 +3175,8 @@ const TestimonialsPage = ({ navigate }) => (
     <Testimonials title="Learner Feedback" />
     <Footer onNavigate={navigate} />
   </div>
-);
+  );
+};
 
 /* ─── COMPANY PAGE ────────────────────────────────────────────────────────── */
 const CompanySection = ({ section, navigate }) => (
@@ -3799,8 +3829,7 @@ function InnerApp() {
       return;
     }
 
-    const map = { home: "/", gifting: "/gifting", careers: "/careers", training: "/training", catalog: "/catalog", skillstream: "/skillstream", testimonials: "/testimonials", "printing-methods": "/printing-methods", terms: "/terms", privacy: "/privacy", contact: routes.contact(), blog: "/blog", company: "/company", "faq-training": "/faq/training", "faq-gifting": "/faq/gifting" };
-    routerNavigate(map[p] ?? "/");
+    routerNavigate(PAGE_PATHS[p] ?? "/");
   }, [routerNavigate]);
 
   return (

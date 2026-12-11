@@ -9,13 +9,13 @@
 /* No max-width/margin:auto here -- .contact-sec's own gutter already caps
    this at var(--layout-max-width), same as .ab-hero. A second, narrower
    max-width here would re-center the card off the hero's left edge. */
-.contact-card{background:#fff;border:1px solid var(--bdr);border-radius:20px;box-shadow:0 4px 40px rgba(0,82,255,.07);overflow:hidden;display:grid;grid-template-columns:1fr 1.5fr}
+.contact-card{background:#fff;border:1px solid var(--bdr);border-radius:20px;box-shadow:0 4px 40px rgba(var(--violet-rgb),.07);overflow:hidden;display:grid;grid-template-columns:1fr 1.5fr}
 
 /* Left: contact details panel — same dark treatment as .form-info */
 .contact-info{padding:48px 40px;background:linear-gradient(160deg,var(--navy),var(--navy2));position:relative;overflow:hidden;color:#fff}
-.contact-info::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.15),transparent 70%);pointer-events:none}
+.contact-info::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(var(--violet-rgb),.15),transparent 70%);pointer-events:none}
 .contact-info-inner{position:relative;z-index:1}
-.contact-info h2{font-family:var(--font-display);font-size:26px;font-weight:300;color:#fff;margin-bottom:8px;line-height:1.2}
+.contact-info h2{font-family:var(--font-display);font-size:26px;font-weight:var(--display-weight);color:#fff;margin-bottom:8px;line-height:1.2;letter-spacing:var(--display-tracking)}
 .contact-info>.contact-info-inner>p{color:rgba(255,255,255,.6);font-size:14px;line-height:1.7;margin-bottom:26px}
 
 .contact-block{margin-bottom:24px}
@@ -29,13 +29,13 @@
 .contact-line-text{padding-top:5px;font-size:13.5px;line-height:1.6}
 .contact-line-text a{color:#fff;text-decoration:none;font-weight:500}
 .contact-line-text a:hover{text-decoration:underline}
-.contact-line-lbl{display:block;font-size:11.5px;color:rgba(255,255,255,.5);margin-bottom:1px}
+.contact-line-lbl{display:block;font-size:11.5px;color:rgba(255,255,255,.62);margin-bottom:1px}
 .contact-line-addr{color:rgba(255,255,255,.9)}
 .contact-line-addr a{color:#fff;font-weight:400}
 
 /* Right: form panel */
 .contact-form-panel{padding:40px 44px;background:#fff}
-.contact-form-panel h3{font-family:var(--font-display);font-size:22px;font-weight:400;color:var(--navy);margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--bdrH)}
+.contact-form-panel h3{font-family:var(--font-display);font-size:22px;font-weight:var(--display-weight);color:var(--navy);margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--bdrH);letter-spacing:var(--display-tracking)}
 
 .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 

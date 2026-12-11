@@ -4,7 +4,7 @@
    .main-nav/.cd-nav/.gn — so the logo's left edge lands at the same x
    as every other header at every viewport width. .tsn-inner just sets
    the row height/gap; it no longer carries its own width constraint. */
-.tsn{position:sticky;top:0;z-index:150;background:rgba(250,248,245,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);padding:0 max(5%,calc((100% - var(--layout-max-width))/2))}
+.tsn{position:sticky;top:0;z-index:150;background:rgba(248,247,252,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);padding:0 max(5%,calc((100% - var(--layout-max-width))/2))}
 .tsn-inner{height:var(--header-height);display:flex;align-items:center;gap:40px}
 .tsn .nav-logo-img{height:var(--nav-logo-h)}
 @media(max-width:767px){.tsn .nav-logo-img{height:var(--nav-logo-h-mobile)}}
@@ -96,7 +96,7 @@
 .tsv-detail[hidden]{display:flex}
 .tsv-detail-ic{width:52px;height:52px;border-radius:50%;background:#fff;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold3);flex-shrink:0}
 .tsv-detail-ic svg{stroke:currentColor}
-.tsv-detail-title{font-family:var(--font-display);font-weight:500;font-size:24px;color:var(--navy);margin:0 0 8px}
+.tsv-detail-title{font-family:var(--font-display);font-weight:var(--display-weight);font-size:24px;color:var(--navy);margin:0 0 8px;letter-spacing:var(--display-tracking)}
 .tsv-detail-desc{font-family:var(--font-body);font-size:14.5px;line-height:1.7;color:var(--muted);margin:0}
 @media(max-width:600px){.tsv-detail{flex-direction:column;padding:24px;gap:14px}}
 

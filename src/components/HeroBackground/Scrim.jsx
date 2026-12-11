@@ -15,7 +15,7 @@ export function Scrim() {
       style={{
         position: "absolute",
         inset: 0,
-        background: "linear-gradient(90deg, rgba(10,20,45,0.5), transparent 55%)",
+        background: "linear-gradient(90deg, rgba(6,11,40,0.5), transparent 55%)",
         pointerEvents: "none",
       }}
     />

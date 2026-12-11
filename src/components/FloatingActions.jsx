@@ -45,19 +45,19 @@ const FloatingActions = () => {
         }
         .pts-wa-label {
           background: #fff;
-          color: #0B1E3D;
+          color: var(--navy);
           padding: 11px 18px;
           border-radius: 999px;
           font-size: 14.5px;
           white-space: nowrap;
-          box-shadow: 0 4px 20px rgba(11,30,61,.16);
+          box-shadow: 0 4px 20px rgba(var(--midnight-rgb),.16);
           opacity: 0;
           transform: translateX(10px);
           transition: opacity .25s ease, transform .25s ease;
           pointer-events: none;
         }
         .pts-wa-label b { font-weight: 600; }
-        .pts-wa-label span { color: rgba(11,30,61,.55); font-weight: 400; }
+        .pts-wa-label span { color: var(--muted); font-weight: 400; }
 
         /* Visible by default on load so people notice it, then reveals on
            hover thereafter. */

@@ -7,6 +7,7 @@ import { CheckIcon, ChevronLeftIcon } from "../../../components/ui/icons";
 import { getProductBySlug, getRelatedProducts } from "../data/products";
 import { getCategoryBySlug } from "../data/categories";
 import { routes } from "../../../config/routes";
+import { useDocumentMeta } from "../../../hooks/useDocumentMeta";
 import GiftingNotFound from "../components/GiftingNotFound";
 import GiftEnquiryForm from "../components/GiftEnquiryForm";
 import GiftImage from "../GiftImage";
@@ -85,6 +86,9 @@ export default function ProductDetailPage({ navigate }) {
   const { categorySlug, productSlug } = useParams();
   const category = getCategoryBySlug(categorySlug);
   const product = category ? getProductBySlug(categorySlug, productSlug) : undefined;
+  useDocumentMeta({
+    title: product ? `${product.name} — ${category.name} — ProTechSavvy` : "Product Not Found — ProTechSavvy",
+  });
 
   if (!category || !product) {
     return (

@@ -45,7 +45,7 @@ export const LegalLayout = ({ title, lastUpdated, sections, children }) => {
   return (
     <div className="legal-body">
       <div className="legal-main">
-        <h1 className="legal-title">{title}</h1>
+        <h2 className="legal-title">{title}</h2>
         <p className="legal-updated">Last updated: {lastUpdated}</p>
         <div className="legal-content">{children}</div>
       </div>

@@ -81,7 +81,8 @@ export function HeroBackgroundTraining({ reducedMotion, isVisible }) {
     easedCursor: { x: 0, y: 0, initialized: false },
     startTime: 0,
     raf: null,
-    colors: { navyDeep: "#10224A", blueMid: "#224496", dotBlue: "rgba(170,200,255,1)", gold: "#B99150" },
+    // Placeholder until the token values resolve (next effect); kept in step with tokens.css.
+    colors: { navyDeep: "#0E1442", blueMid: "#2B1E86", dotBlue: "rgba(196,178,255,1)", gold: "#8B5CF3" },
   });
 
   // Keep resolved token colors current without re-triggering the draw loop setup.

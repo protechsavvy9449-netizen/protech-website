@@ -1,6 +1,6 @@
 .ab-page{background:var(--ivory);min-height:100vh}
-.ab-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1E3A7A 100%);padding:56px max(5%,calc((100% - var(--layout-max-width))/2)) 40px;position:relative;overflow:hidden}
-.ab-hero::before{content:'';position:absolute;top:-90px;right:-90px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(0,82,255,.13),transparent 70%);pointer-events:none}
+.ab-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,var(--midnight-700) 100%);padding:56px max(5%,calc((100% - var(--layout-max-width))/2)) 40px;position:relative;overflow:hidden}
+.ab-hero::before{content:'';position:absolute;top:-90px;right:-90px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(var(--violet-rgb),.13),transparent 70%);pointer-events:none}
 .ab-hero-inner{position:relative;z-index:1}
 /* Dark-hero breadcrumb variant -- the shared .breadcrumb style (legacy-global.css)
    is a white bar for light pages; on this navy gradient it needs to sit
@@ -11,8 +11,8 @@
 .ab-hero .breadcrumb a:hover,.ab-hero .breadcrumb button:hover{color:#fff}
 .ab-hero .bc-current{color:#fff}
 .ab-hero .bc-sep svg{stroke:rgba(255,255,255,.4)}
-.ab-hero h1{font-family:var(--font-display);font-size:clamp(30px,4.4vw,48px);font-weight:300;color:#fff;margin-bottom:12px;line-height:1.15}
-.ab-hero h1 em{font-style:italic;color:#80C4FF}
+.ab-hero h1{font-family:var(--font-display);font-size:clamp(30px,4.4vw,48px);font-weight:var(--display-weight);color:#fff;margin-bottom:12px;line-height:1.15;letter-spacing:var(--display-tracking)}
+.ab-hero h1 em{font-style:normal;color:var(--violet-300);font-weight:var(--display-accent-weight)}
 .ab-hero p{color:rgba(255,255,255,.65);font-size:15px;max-width:600px;line-height:1.7}
 
 .ab-body{padding:44px max(5%,calc((100% - var(--layout-max-width))/2)) 30px;display:grid;grid-template-columns:230px 1fr;gap:36px;align-items:start}
@@ -24,7 +24,7 @@
 
 .ab-section{margin-bottom:52px;scroll-margin-top:calc(var(--header-height) + 16px)}
 @media(max-width:767px){.ab-section{scroll-margin-top:calc(var(--header-height-mobile) + 16px)}}
-.ab-section h2{font-family:var(--font-display);font-size:28px;font-weight:500;color:var(--navy);margin-bottom:14px}
+.ab-section h2{font-family:var(--font-display);font-size:28px;font-weight:var(--display-weight);color:var(--navy);margin-bottom:14px;letter-spacing:var(--display-tracking)}
 .ab-card{background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);padding:28px;min-height:140px}
 .ab-placeholder{color:rgba(100,116,139,.55);font-style:italic;font-size:14px}
 
@@ -35,16 +35,14 @@
 }
 
 /* ── BLOG ── */
-.blog-page .breadcrumb{background:transparent;border-bottom:none;padding:0 0 18px;color:rgba(255,255,255,.55)}
-.blog-page .breadcrumb a,.blog-page .breadcrumb button{color:rgba(255,255,255,.55)}
-.blog-page .breadcrumb a:hover,.blog-page .breadcrumb button:hover{color:#fff}
-.blog-page .bc-current{color:#fff}
-.blog-page .bc-sep svg{stroke:rgba(255,255,255,.35)}
+/* Blog breadcrumbs sit on light paper (index header, post crumb strip), so
+   they keep the shared dark-on-light colours and only drop the white bar. */
+.blog-page .breadcrumb{background:transparent;border-bottom:none;padding:0 0 18px}
 
 .blog-section{padding:52px max(5%,calc((100% - var(--layout-max-width))/2))}
 .blog-section:not(:last-of-type){border-bottom:1px solid var(--bdrH)}
 .blog-section-hdr{max-width:560px;margin-bottom:28px}
-.blog-section-title{font-family:var(--font-display);font-size:clamp(24px,3vw,32px);font-weight:500;color:var(--navy);margin-bottom:8px}
+.blog-section-title{font-family:var(--font-display);font-size:clamp(24px,3vw,32px);font-weight:var(--display-weight);color:var(--navy);margin-bottom:8px;letter-spacing:var(--display-tracking)}
 .blog-section-desc{font-size:14.5px;color:var(--muted);line-height:1.7}
 
 .blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -54,7 +52,7 @@
 .blog-card-img img{width:100%;height:100%;object-fit:cover}
 .blog-card-body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:8px}
 .blog-card-date{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-family:var(--font-body)}
-.blog-card-title{font-family:var(--font-display);font-size:19px;font-weight:500;color:var(--navy);line-height:1.35}
+.blog-card-title{font-family:var(--font-display);font-size:19px;font-weight:var(--display-weight);color:var(--navy);line-height:1.35}
 .blog-card-excerpt{font-size:13.5px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .blog-card-link{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--blue);margin-top:4px}
 
@@ -62,7 +60,7 @@
 @keyframes blogSkel{0%{background-position:100% 0}100%{background-position:0 0}}
 
 .blog-empty{background:var(--cream);border:1px dashed var(--bdr);border-radius:var(--rl);padding:44px 24px;text-align:center;color:var(--gold3);display:flex;flex-direction:column;align-items:center;gap:10px}
-.blog-empty h4{font-family:var(--font-display);font-size:19px;font-weight:500;color:var(--navy)}
+.blog-empty h4{font-family:var(--font-display);font-size:19px;font-weight:var(--display-weight);color:var(--navy)}
 .blog-empty p{font-size:13.5px;color:var(--muted);max-width:360px}
 
 .blog-post-hero{padding-bottom:36px}
@@ -72,8 +70,8 @@
 .blog-post-hero-img{width:100%;border-radius:var(--rl);margin-bottom:32px}
 .blog-post-content{font-size:16px;line-height:1.8;color:var(--ink)}
 .blog-post-content p{margin-bottom:20px}
-.blog-post-content h2{font-family:var(--font-display);font-size:26px;font-weight:500;color:var(--navy);margin:36px 0 16px}
-.blog-post-content h3{font-family:var(--font-display);font-size:21px;font-weight:500;color:var(--navy);margin:28px 0 12px}
+.blog-post-content h2{font-family:var(--font-display);font-size:26px;font-weight:var(--display-weight);color:var(--navy);margin:36px 0 16px;letter-spacing:var(--display-tracking)}
+.blog-post-content h3{font-family:var(--font-display);font-size:21px;font-weight:var(--display-weight);color:var(--navy);margin:28px 0 12px}
 .blog-post-content img{max-width:100%;border-radius:var(--r);margin:20px 0}
 .blog-post-content a{color:var(--blue);text-decoration:underline}
 .blog-post-content ul,.blog-post-content ol{margin:0 0 20px 22px}

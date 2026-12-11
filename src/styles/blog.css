@@ -16,9 +16,8 @@
 .blog-header h1 {
   font-family: var(--font-display);
   font-size: clamp(32px, 4.5vw, 48px);
-  font-weight: 500;
-  color: var(--navy);
-}
+  font-weight:var(--display-weight);
+  color: var(--navy);letter-spacing:var(--display-tracking)}
 .blog-header p {
   margin-top: 10px;
   font-size: 15.5px;
@@ -53,10 +52,9 @@
 .blog-cat-section-title {
   font-family: var(--font-display);
   font-size: clamp(26px, 3.2vw, 34px);
-  font-weight: 500;
+  font-weight:var(--display-weight);
   color: var(--navy);
-  margin-bottom: 8px;
-}
+  margin-bottom: 8px;letter-spacing:var(--display-tracking)}
 .blog-cat-section-desc {
   font-size: 14.5px;
   color: var(--muted);
@@ -108,7 +106,7 @@
 }
 .post-card:hover {
   border-color: var(--gold);
-  box-shadow: 0 8px 24px rgba(11, 30, 61, 0.08);
+  box-shadow: 0 8px 24px rgba(var(--midnight-rgb), 0.08);
   transform: translateY(-2px);
 }
 .post-card:focus-visible {
@@ -179,7 +177,7 @@
   top: 12px;
   left: 12px;
   background: var(--gold);
-  color: var(--navy);
+  color: #fff;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -197,7 +195,7 @@
 }
 .post-card-title {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight:var(--display-weight);
   color: var(--navy);
   line-height: 1.35;
   display: -webkit-box;
@@ -322,7 +320,7 @@
 .post-state h4 {
   font-family: var(--font-display);
   font-size: 19px;
-  font-weight: 500;
+  font-weight:var(--display-weight);
   color: var(--navy);
 }
 .post-state p {
@@ -396,9 +394,8 @@
 .blog-cta-copy h3 {
   font-family: var(--font-display);
   font-size: 24px;
-  font-weight: 500;
-  color: #fff;
-}
+  font-weight:var(--display-weight);
+  color: #fff;letter-spacing:var(--display-tracking)}
 .blog-cta-copy p {
   margin-top: 6px;
   font-size: 13.5px;
@@ -419,7 +416,7 @@
   min-width: 220px;
 }
 .blog-cta-form input::placeholder {
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255,255,255,.62);
 }
 .blog-cta-secondary {
   background: transparent;
@@ -449,7 +446,7 @@
   padding: 4px 0 4px 20px;
   margin: 24px 0;
   font-family: var(--font-display);
-  font-style: italic;
+  
   font-size: 18px;
   color: var(--navy);
 }
@@ -521,10 +518,9 @@
 .related-posts h3 {
   font-family: var(--font-display);
   font-size: 22px;
-  font-weight: 500;
+  font-weight:var(--display-weight);
   color: var(--navy);
-  margin-bottom: 20px;
-}
+  margin-bottom: 20px;letter-spacing:var(--display-tracking)}
 
 .blog-post-end-cta {
   padding: 40px max(5%, calc((100% - var(--layout-max-width)) / 2)) 60px;

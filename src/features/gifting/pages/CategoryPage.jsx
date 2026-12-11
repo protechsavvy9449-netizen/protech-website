@@ -6,6 +6,7 @@ import { ArrowRightIcon } from "../../../components/ui/icons";
 import { getCategoryBySlug } from "../data/categories";
 import { getProductsByCategory } from "../data/products";
 import { routes } from "../../../config/routes";
+import { useDocumentMeta } from "../../../hooks/useDocumentMeta";
 import GiftingNotFound from "../components/GiftingNotFound";
 import GiftImage from "../GiftImage";
 import ImgSlot from "../ImgSlot";
@@ -42,6 +43,10 @@ function ProductCard({ product, categorySlug }) {
 export default function CategoryPage({ navigate }) {
   const { categorySlug } = useParams();
   const category = getCategoryBySlug(categorySlug);
+  useDocumentMeta({
+    title: category ? `${category.name} — Corporate Gifting — ProTechSavvy` : "Category Not Found — ProTechSavvy",
+    description: category?.description,
+  });
 
   if (!category) {
     return (

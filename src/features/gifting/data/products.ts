@@ -47,7 +47,8 @@ type ScrapedEntry = {
    *  `specs`. See extract-specs.mjs's extractOdooProduct. */
   sourceMetadata?: { productCode?: string; hsn?: string };
 };
-const SCRAPED_IMAGES: Record<string, ScrapedEntry> = scrapedImages;
+// JSON imports widen string unions (descriptionSource) to plain string.
+const SCRAPED_IMAGES = scrapedImages as Record<string, ScrapedEntry>;
 
 /**
  * STUB DATA — product names are real (pulled from the existing GIFT_MEGA

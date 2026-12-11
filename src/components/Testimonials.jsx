@@ -58,8 +58,9 @@ const Testimonials = ({ items = TESTIMONIALS, title = "What our learners say", l
           margin-bottom: 12px;
         }
         .pts-tm-title {
-          font-family: var(--font-serif);
-          font-weight: 300;
+          font-family: var(--font-display);
+          font-weight: var(--display-weight);
+          letter-spacing: var(--display-tracking);
           font-size: clamp(28px, 4vw, 38px);
           color: var(--navy);
           margin: 0;

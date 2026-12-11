@@ -1,6 +1,8 @@
-/* Base reset. Copied verbatim from App.jsx. */
+/* Base reset and browser surfaces. */
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-padding-top: var(--header-h); }
 
 body {
   font-family:var(--font-body);
@@ -8,6 +10,9 @@ body {
   color: var(--ink);
   font-size: 15px;
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 a { text-decoration: none; color: inherit; }
@@ -18,18 +23,53 @@ button {
   background: transparent;
   border: none;
   padding: 0;
+  color: inherit;
 }
 
-/* ACCESSIBILITY NOTE
-   The rule below removes the keyboard focus ring from every button on the
-   site. It is kept verbatim so this refactor changes zero pixels.
-
-   Recommended fix: uncomment the :focus-visible rule underneath. It is
-   invisible to mouse users and only appears during keyboard navigation,
-   so it restores keyboard access without changing the mouse experience. */
+/* Keyboard focus. Mouse clicks never show a ring (:focus-visible), keyboard
+   navigation always does, on every control. Inputs keep their own
+   border + glow treatment from feature CSS, so they're excluded here. */
 button:focus { outline: none; }
-
-/* button:focus-visible {
-  outline: 2px solid var(--blue);
+:where(a, button, [role="button"], [tabindex], summary, select):focus-visible {
+  outline: 2px solid var(--violet-500);
   outline-offset: 2px;
-} */
+  border-radius: var(--r);
+}
+/* On dark bands the 500 ring drops to ~2.5:1, so switch to the light tone. */
+:where(.hv-hero, .hero, .gh, .cd-hero, .cat-hero, .ab-hero, .cr-hero, .ss-hero,
+       .hv-why, .cta-section, .gfoot, .hv-ticker, .form-info)
+  :where(a, button, [role="button"], [tabindex], summary, select):focus-visible {
+  outline-color: var(--violet-200);
+}
+
+/* Browser surfaces, themed from the palette. */
+::selection { background: rgba(var(--violet-rgb), .18); color: var(--ink); }
+:where(input, textarea) { caret-color: var(--violet-500); }
+:where(input[type="checkbox"], input[type="radio"], input[type="range"], progress) { accent-color: var(--violet-500); }
+::placeholder { color: var(--text-placeholder); opacity: 1; }
+
+html { scrollbar-color: rgba(var(--midnight-rgb), .28) transparent; }
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--midnight-rgb), .24);
+  border-radius: 999px;
+  border: 3px solid var(--ivory);
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(var(--violet-rgb), .5); }
+
+/* Figures line up in every stat, price and table. */
+:where([class*="stat-num"], [class*="-num"], .acc-val, table) { font-variant-numeric: tabular-nums; }
+
+/* Display headings never strand a single word on the last line. */
+:where(h1, h2, h3) { text-wrap: balance; }
+:where(p) { text-wrap: pretty; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
